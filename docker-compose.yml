@@ -1,0 +1,44 @@
+# Local development services. Not used in production.
+# Values come from .env when present (copy .env.example); the defaults below
+# are for local development only.
+name: consilium
+
+services:
+  postgres:
+    # Postgres 18 with the pgvector extension available (enabled by the first migration).
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-consilium}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-consilium}
+      POSTGRES_DB: ${POSTGRES_DB:-consilium}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  object-storage:
+    # S3-compatible storage. MinIO community images are no longer published,
+    # so local development uses RustFS (Apache-2.0); the app only talks S3.
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-consilium}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-consilium-dev-secret}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ':9000'
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+    ports:
+      - '127.0.0.1:${S3_PORT:-9000}:9000'
+      - '127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - object-storage-data:/data
+
+volumes:
+  postgres-data:
+  object-storage-data:

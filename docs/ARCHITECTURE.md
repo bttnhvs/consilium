@@ -79,7 +79,7 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy AI-szolgáltató (Claud
 | Adatbázis | PostgreSQL 16+ pgvector kiterjesztéssel | Relációs adat, teljes szöveges keresés magyar szótövezéssel és vektorkeresés egy helyen. |
 | ORM | Drizzle ORM | Típusos SQL, a pgvector és a tsvector oszlopokat is kezeli. |
 | Háttérfeladatok | pg-boss | Postgres-alapú sor, nem kell Redis. |
-| Fájltárolás | S3-kompatibilis (lokálisan MinIO, élesben Cloudflare R2 vagy hasonló) | Titkosított objektumok, aláírt, lejáró URL-ek. |
+| Fájltárolás | S3-kompatibilis (lokálisan RustFS, élesben Cloudflare R2 vagy hasonló). A MinIO közösségi kiadása 2025 végén archiválódott, hivatalos Docker image nem jelenik meg belőle, ezért lokálisan a RustFS fut (Apache-2.0) | Titkosított objektumok, aláírt, lejáró URL-ek. |
 | LLM | Claude API, hivatalos TypeScript SDK (`@anthropic-ai/sdk`) | PDF- és képértés, tool use, strukturált kimenet. |
 | Embedding | Külön szolgáltató egy `EmbeddingProvider` interfész mögött (alapértelmezés: Voyage AI többnyelvű modell) | A Claude API nem ad embeddinget; az interfész miatt cserélhető. |
 | Auth | NestJS + Passport, argon2, httpOnly süti | Egyszerű, saját kezű, jól elmagyarázható interjún. |
@@ -435,7 +435,7 @@ Kész, ha a hat kulcsképernyő prototípusát mobilon és asztali nézetben vé
 
 | # | Fázis | Tartalom | Kész, ha |
 | --- | --- | --- | --- |
-| 0 | Alapok | Nx monorepo, Docker Compose (Postgres + pgvector, MinIO), Drizzle séma és migrációk, auth, app-keret navigációval, CI (lint, typecheck, teszt) | Regisztráció és belépés működik, az üres irányítópult betölt, a CI zöld. |
+| 0 | Alapok | Nx monorepo, Docker Compose (Postgres + pgvector, RustFS), Drizzle séma és migrációk, auth, app-keret navigációval, CI (lint, typecheck, teszt) | Regisztráció és belépés működik, az üres irányítópult betölt, a CI zöld. |
 | 1 | Dokumentumok | Feltöltés, tárolás, lista, néző, feldolgozási sor, átírás, strukturált kinyerés, kézi javítás | Egy befotózott laborlelet 1 percen belül `ready`, a típusa, dátuma és összefoglalója helyes. |
 | 2 | Keresés | Darabolás, embedding, tsvector, hibrid keresés, találati oldal kiemeléssel | Pontos szóra és körülírásra is megtalálja a jó dokumentumot, kattintásra a jó oldal nyílik. |
 | 3 | Strukturált adatok | Laboreredmények normalizálása, labortrend grafikon, idővonal, egészségprofil | Két különböző laborból származó azonos elem egy trendvonalon jelenik meg. |
@@ -480,7 +480,7 @@ If we change a decision, update docs/ARCHITECTURE.md in the same change.
   NgRx Signal Store per feature, Angular Material + Tailwind, ngx-echarts, PDF.js, Capacitor (Android app, Health Connect sync)
 - NestJS: REST under /api/v1, SSE for streaming
 - PostgreSQL 16+ with pgvector, Drizzle ORM, pg-boss for background jobs
-- S3-compatible object storage (MinIO locally)
+- S3-compatible object storage (RustFS locally)
 - Claude API via @anthropic-ai/sdk (vision, tool use, structured output)
 - Embeddings behind an EmbeddingProvider interface
 - Zod schemas in libs/shared are the single source for DTOs, validation
@@ -584,7 +584,7 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 
 ## Commands
 - pnpm install
-- docker compose up -d        (Postgres with pgvector, MinIO)
+- docker compose up -d        (Postgres with pgvector, RustFS)
 - pnpm nx serve api
 - pnpm nx serve web
 - pnpm nx run-many -t lint typecheck test

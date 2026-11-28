@@ -22,7 +22,7 @@ If we change a decision, update docs/ARCHITECTURE.md in the same change.
   PDF.js, Capacitor (Android app, Health Connect sync)
 - NestJS: REST under /api/v1, SSE for streaming
 - PostgreSQL 16+ with pgvector, Drizzle ORM, pg-boss for background jobs
-- S3-compatible object storage (MinIO locally)
+- S3-compatible object storage (RustFS locally; MinIO CE images are no longer published)
 - Claude API via @anthropic-ai/sdk (vision, tool use, structured output)
 - Embeddings behind an EmbeddingProvider interface
 - Zod schemas in libs/shared are the single source for DTOs, validation
@@ -126,7 +126,7 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 
 ## Commands
 - pnpm install
-- docker compose up -d        (Postgres with pgvector, MinIO)
+- docker compose up -d        (Postgres with pgvector, RustFS)
 - pnpm nx serve api
 - pnpm nx serve web
 - pnpm nx run-many -t lint typecheck test
