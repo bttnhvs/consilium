@@ -297,10 +297,11 @@ A backend oldalon minden adatforrás egy `MeasurementProvider`: `health_connect`
 
 ## API terv
 
-REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden végpont bejelentkezést kíván, kivéve az auth, a megosztott link és a webhook. A kérés- és választípusok a közös lib Zod sémáiból jönnek.
+REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden végpont bejelentkezést kíván, kivéve az auth, a health, a megosztott link és a webhook. A kérés- és választípusok a közös lib Zod sémáiból jönnek. Minden hiba egy alakban érkezik: `{ code, message, details? }`; a `code` gépi azonosító, a felület ebből választ fordítást.
 
 | Terület | Végpont | Mit csinál |
 | --- | --- | --- |
+| Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
 | Profil | `GET/PUT /profile`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái. |
 | Dokumentumok | `POST /documents` (multipart) | Feltöltés, feldolgozás indítása. |

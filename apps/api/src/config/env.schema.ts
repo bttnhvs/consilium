@@ -1,0 +1,38 @@
+import { z } from 'zod';
+
+/**
+ * Every environment variable the API reads, validated once at startup.
+ * A missing or malformed value stops the process with a clear message
+ * instead of failing later inside a request.
+ */
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  WEB_ORIGIN: z.url().default('http://localhost:4200'),
+  LOG_LEVEL: z
+    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+    .default('info'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export class InvalidEnvError extends Error {
+  constructor(readonly variables: string[]) {
+    super(`Invalid or missing environment variables: ${variables.join(', ')}`);
+    this.name = 'InvalidEnvError';
+  }
+}
+
+/** Parses the environment. Reports variable names only, never their values. */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const names = [
+      ...new Set(result.error.issues.map((issue) => issue.path.join('.'))),
+    ];
+    throw new InvalidEnvError(names);
+  }
+  return result.data;
+}
