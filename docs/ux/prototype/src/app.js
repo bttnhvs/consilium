@@ -1,0 +1,789 @@
+/* Consilium UX prototype. Plain JS, no framework: screens are template functions, routing is on the hash. */
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n, cls = '') => `<svg class="i ${cls}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+const MONTHS_LONG = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+const D = x => (x instanceof Date ? x : new Date(x + (String(x).length === 10 ? 'T12:00:00' : '')));
+const fmtNum = (v, dec = 0) => Number(v).toLocaleString('hu-HU', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const fmtDate = x => { const d = D(x); return `${d.getFullYear()}. ${MONTHS[d.getMonth()]} ${d.getDate()}.`; };
+const fmtDateLong = x => { const d = D(x); return `${d.getFullYear()}. ${MONTHS_LONG[d.getMonth()]} ${d.getDate()}.`; };
+const fmtShort = x => { const d = D(x); return `${MONTHS[d.getMonth()]} ${d.getDate()}.`; };
+const fmtMonthYear = x => { const d = D(x); return `${d.getFullYear()}. ${MONTHS[d.getMonth()]}`; };
+const fmtTime = x => { const d = D(x); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const fmtWhen = x => { const d = D(x); const y = new Date(TODAY); y.setDate(y.getDate() - 1);
+  if (sameDay(d, TODAY)) return `ma ${fmtTime(d)}`; if (sameDay(d, y)) return `tegnap ${fmtTime(d)}`; return `${fmtShort(d)} ${fmtTime(d)}`; };
+const flagOf = (v, lo, hi) => (v < lo ? 'low' : v > hi ? 'high' : 'in');
+const FLAG_TEXT = { low: 'alacsony', high: 'magas', in: 'tartományon belül' };
+const docById = id => DOCUMENTS.find(d => d.id === id);
+const sp = id => SPECIALISTS[id];
+
+/* ---------- prototype state ---------- */
+const S = {
+  view: 'desktop', theme: 'light', state: 'normal',
+  docFilter: 'all', docQuery: '',
+  uploads: [], failedFixed: false,
+  doc: { page: 1, edited: {} },
+  measure: { metric: 'weight', days: 30 },
+  lab: 'vitd',
+  consult: { mode: 'consilium', expert: 'lab', urgent: false, played: true, question: CONSULT_RUN.question, activityOpen: true },
+  dismissedInsight: false
+};
+
+/* ---------- small components ---------- */
+function cap(id, lg = false) { const s = sp(id); return `<span class="cap ${s.cls} ${lg ? 'lg' : ''}" aria-hidden="true">${s.short}</span>`; }
+
+function cite(docId, page, hl = '', compact = false) {
+  const d = docById(docId);
+  const short = { lab: 'Labor', discharge: 'Zárójelentés', imaging: 'MR lelet', outpatient: 'Ambuláns lap', rehab: 'Gyógytorna', referral: 'Beutaló', prescription: 'Recept' }[d.type];
+  return `<button type="button" class="cite" data-cite="${docId}" data-page="${page}" data-hl="${hl}" aria-label="Forrás: ${esc(d.title)}, ${fmtDateLong(d.date)}, ${page}. oldal. Megnyitás">
+    ${icon('file', 'sm')}<span class="t">${compact ? esc(d.inst.split(' ')[0]) : `${short}, ${fmtDate(d.date)}`}</span><span class="pg">${page}. o.</span></button>`;
+}
+function citeMeasure(label, metric) {
+  return `<button type="button" class="cite measure" data-measure="${metric}" aria-label="Forrás: ${esc(label)}. Megnyitás a Mérések oldalon">
+    ${icon('activity', 'sm')}<span class="t">${esc(label)}</span></button>`;
+}
+
+function rangeBar(v, lo, hi, unit, dec = 0, compact = false) {
+  const span = hi - lo;
+  let min = Math.min(lo - span * 0.35, v - span * 0.08); if (lo === 0) min = 0;
+  let max = Math.max(hi + span * 0.2, v + span * 0.08);
+  min = Math.max(0, min);
+  const pct = x => ((x - min) / (max - min)) * 100;
+  const flag = flagOf(v, lo, hi);
+  const label = `${fmtNum(v, dec)} ${unit}, referencia ${lo === 0 ? `${fmtNum(hi, dec)} alatt` : `${fmtNum(lo, dec)}–${fmtNum(hi, dec)}`}, ${FLAG_TEXT[flag]}`;
+  return `<div class="range" data-flag="${flag}" role="img" aria-label="${esc(label)}">
+    <div class="range-track"><div class="range-band" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></div><div class="range-dot" style="left:${Math.min(100, Math.max(0, pct(v)))}%"></div></div>
+    ${compact ? '' : `<div class="range-scale" aria-hidden="true">${lo === 0 ? '' : `<span style="left:${pct(lo)}%">${fmtNum(lo, dec)}</span>`}<span style="left:${pct(hi)}%">${fmtNum(hi, dec)}</span></div>`}
+  </div>`;
+}
+
+function flagTag(flag) {
+  if (flag === 'low') return `<span class="tag tag-warn">${icon('arrow-down', 'sm')}Alacsony</span>`;
+  if (flag === 'high') return `<span class="tag tag-warn">${icon('arrow-up', 'sm')}Magas</span>`;
+  return `<span class="tag tag-ok">Tartományon belül</span>`;
+}
+
+function spark(points, color = 'var(--hh-accent)') {
+  const vs = points.map(p => p.v); const min = Math.min(...vs), max = Math.max(...vs); const r = max - min || 1;
+  const xy = points.map((p, i) => [(i / (points.length - 1)) * 100, 30 - ((p.v - min) / r) * 26 - 2]);
+  const d = xy.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const last = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d} L100 32 L0 32 Z" fill="${color}" opacity=".08"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* ---------- chart (pixel-exact, re-rendered on resize) ---------- */
+const charts = new Map();
+const ro = new ResizeObserver(entries => entries.forEach(e => { const c = charts.get(e.target); if (c) drawChart(e.target, c); }));
+function chartSlot(key, cfg) { return `<div class="chart-slot" data-chart="${key}" style="min-height:${cfg.height || 240}px"></div>`; }
+function mountCharts(cfgs) {
+  $$('.chart-slot').forEach(el => { const cfg = cfgs[el.dataset.chart]; if (!cfg) return; charts.set(el, cfg); ro.observe(el); drawChart(el, cfg); });
+}
+function niceStep(range, n) { const raw = range / n; const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function drawChart(el, cfg) {
+  const W = Math.max(260, el.clientWidth), H = cfg.height || 240;
+  const narrow = W < 480;
+  const pad = { l: 44, r: cfg.lastLabel === false ? 16 : (narrow ? 44 : 64), t: 18, b: 30 };
+  const all = cfg.series.flatMap(s => s.points);
+  let yMin = Math.min(...all.map(p => p.v)), yMax = Math.max(...all.map(p => p.v));
+  if (cfg.band) { yMin = Math.min(yMin, cfg.band.lo); yMax = Math.max(yMax, cfg.band.hi); }
+  (cfg.refs || []).forEach(r => { yMin = Math.min(yMin, r.v); yMax = Math.max(yMax, r.v); });
+  if (cfg.minSpan && yMax - yMin < cfg.minSpan) { const c = (yMax + yMin) / 2; yMin = c - cfg.minSpan / 2; yMax = c + cfg.minSpan / 2; }
+  const yr = yMax - yMin || 1; yMin -= yr * 0.08; yMax += yr * 0.08;
+  if (cfg.zero) yMin = 0;
+  const step = niceStep(yMax - yMin, 4); yMin = Math.floor(yMin / step) * step; yMax = Math.ceil(yMax / step) * step;
+  const ts = all.map(p => +p.t); let tMin = Math.min(...ts), tMax = Math.max(...ts);
+  if (tMin === tMax) { tMin -= 864e5 * 30; tMax += 864e5 * 30; }
+  const tpad = (tMax - tMin) * (cfg.xPad || 0.03); tMin -= tpad; tMax += tpad;
+  const X = t => pad.l + ((t - tMin) / (tMax - tMin)) * (W - pad.l - pad.r);
+  const Y = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+  const dec = cfg.dec ?? 0;
+  let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria)}">`;
+  for (let v = yMin; v <= yMax + step / 2; v += step) {
+    s += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmtNum(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  if (cfg.band) {
+    const y1 = Y(Math.min(cfg.band.hi, yMax)), y2 = Y(Math.max(cfg.band.lo, yMin));
+    s += `<rect class="band" x="${pad.l}" y="${y1}" width="${W - pad.l - pad.r}" height="${y2 - y1}"/>`;
+    if (cfg.band.hi <= yMax) s += `<line class="band-edge" x1="${pad.l}" x2="${W - pad.r}" y1="${y1}" y2="${y1}"/>`;
+    if (cfg.band.lo >= yMin) s += `<line class="band-edge" x1="${pad.l}" x2="${W - pad.r}" y1="${y2}" y2="${y2}"/>`;
+    s += `<text class="band-label" x="${pad.l + 8}" y="${y1 + 15}">${esc(cfg.band.label)}</text>`;
+  }
+  (cfg.refs || []).forEach(r => { s += `<line class="ref" x1="${pad.l}" x2="${W - pad.r}" y1="${Y(r.v)}" y2="${Y(r.v)}"/><text x="${W - pad.r + 6}" y="${Y(r.v) + 4}">${esc(r.label)}</text>`; });
+  // x ticks
+  let ticks;
+  if (cfg.xTicks === 'points') ticks = [...new Set(cfg.series[0].points.map(p => +p.t))];
+  else { const n = narrow ? 3 : 5; ticks = Array.from({ length: n }, (_, i) => tMin + tpad + (i / (n - 1)) * (tMax - tMin - 2 * tpad)); }
+  ticks.forEach((t, i) => {
+    const anchor = cfg.xTicks === 'points' ? 'middle' : (i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle');
+    s += `<text x="${X(t)}" y="${H - 8}" text-anchor="${anchor}">${cfg.xTicks === 'points' ? fmtMonthYear(new Date(t)) : fmtShort(new Date(t))}</text>`;
+  });
+  cfg.series.forEach((ser, si) => {
+    const pts = ser.points; const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(+p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ');
+    if (cfg.series.filter(x => !x.dots).length === 1 && !cfg.band && !ser.dots) s += `<path class="area" fill="${ser.color}" d="${d} L${X(+pts[pts.length - 1].t)} ${H - pad.b} L${X(+pts[0].t)} ${H - pad.b} Z"/>`;
+    if (ser.dots) { pts.forEach(p => { s += `<circle class="dots" cx="${X(+p.t)}" cy="${Y(p.v)}" r="2.5" fill="${ser.color}"><title>${fmtDate(p.t)}: ${fmtNum(p.v, dec)} ${esc(cfg.unit || '')}</title></circle>`; }); return; }
+    s += `<path class="line" stroke="${ser.color}" d="${d}"/>`;
+    const showAll = pts.length <= 40;
+    pts.forEach((p, i) => {
+      const last = i === pts.length - 1;
+      if (!showAll && !last) return;
+      const out = cfg.band && (p.v < cfg.band.lo || p.v > cfg.band.hi);
+      const fill = out ? 'var(--hh-warn)' : ser.color;
+      s += `<circle class="${last ? 'pt-last' : 'pt'}" cx="${X(+p.t)}" cy="${Y(p.v)}" r="${last ? 6 : (showAll && pts.length > 12 ? 2.5 : 4.5)}" fill="${fill}"><title>${fmtDate(p.t)}: ${fmtNum(p.v, dec)} ${esc(cfg.unit || '')}</title></circle>`;
+      if (cfg.xTicks === 'points' && !last) s += `<text x="${X(+p.t)}" y="${Y(p.v) - 12}" text-anchor="middle">${fmtNum(p.v, dec)}</text>`;
+    });
+    if (cfg.lastLabel !== false) {
+      const lp = pts[pts.length - 1];
+      const dy = cfg.series.length > 1 && !cfg.series.some(x => x.dots) ? (si === 0 ? -10 : 16) : 4;
+      s += `<text class="val-label" x="${X(+lp.t) + 10}" y="${Y(lp.v) + dy}">${fmtNum(lp.v, dec)}</text>`;
+    }
+  });
+  s += '</svg>';
+  el.innerHTML = s;
+}
+
+/* ---------- state views (empty, loading, error) ---------- */
+const STATE_COPY = {
+  dashboard: { empty: ['Még nincs adatod', 'Tölts fel egy leletet vagy kösd össze a telefonodat, és itt látod a friss méréseidet és észrevételeidet.', 'Első lelet feltöltése', '#documents'],
+               error: ['Nem sikerült betölteni az áttekintést', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  documents: { empty: ['Még nincs feltöltött dokumentumod', 'Fotózd le vagy töltsd fel az első leleted. A feldolgozás pár percig tart, utána kereshetsz benne és kérdezhetsz róla.', 'Első lelet feltöltése', '#documents'],
+               error: ['Nem sikerült betölteni a dokumentumokat', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  doc: { empty: ['Ez a dokumentum már nem létezik', 'Lehet, hogy törölted. A többi dokumentumod a listában van.', 'Vissza a dokumentumokhoz', '#documents'],
+         error: ['Nem sikerült megnyitni a dokumentumot', 'Az eredeti fájl most nem érhető el. Próbáld újra pár perc múlva.'] },
+  consult: { empty: ['Kérdezz az egészségügyi adataidról', 'A szakértők a feltöltött leleteidből és a méréseidből válaszolnak, és minden állítás mellé odateszik a forrást.', null, null],
+             error: ['A szakértők most nem érhetők el', 'Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, próbáld újra pár perc múlva.'] },
+  measurements: { empty: ['Még nincs mérésed', 'Kösd össze a telefonodat a Health Connecten át, vagy add meg az első mérést kézzel.', 'Mérés hozzáadása', '#measurements'],
+                  error: ['Nem sikerült betölteni a méréseket', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  labs: { empty: ['Még nincs laboreredményed', 'Tölts fel egy laborleletet: a feldolgozás után az értékek itt jelennek meg, idővonalon és referenciatartománnyal.', 'Laborlelet feltöltése', '#documents'],
+          error: ['Nem sikerült betölteni a laboreredményeket', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] }
+};
+function stateView(screen, kind) {
+  if (kind === 'loading') {
+    return `<div class="screen" aria-busy="true"><span class="sr-only" role="status">Betöltés…</span><div class="skeleton" aria-hidden="true">
+      <div class="sk" style="height:34px;width:46%"></div><div class="sk" style="height:18px;width:70%"></div>
+      <div class="metrics">${'<div class="sk" style="height:118px"></div>'.repeat(4)}</div>
+      ${'<div class="sk" style="height:64px"></div>'.repeat(4)}</div></div>`;
+  }
+  const c = STATE_COPY[screen][kind];
+  if (kind === 'empty' && screen === 'consult') return renderConsult(true);
+  return `<div class="screen"><div class="panel state ${kind === 'error' ? 'error' : ''}">
+    <div class="ico-wrap">${icon(kind === 'error' ? 'alert' : screen === 'measurements' ? 'activity' : screen === 'labs' ? 'tube' : 'file')}</div>
+    <h1 class="section-title" tabindex="-1">${c[0]}</h1><p>${c[1]}</p>
+    ${kind === 'error' ? `<button class="btn btn-primary" data-action="retry">${icon('refresh')}Újrapróbálás</button>` : c[2] ? `<a class="btn btn-primary" href="${c[3]}" data-action="state-normal">${icon('plus')}${c[2]}</a>` : ''}
+  </div></div>`;
+}
+
+/* ---------- screens ---------- */
+function renderDashboard() {
+  const w = MEASUREMENTS.weight, bp = MEASUREMENTS.bp;
+  const w30 = w.filter(p => (TODAY - p.at) / 864e5 <= 30);
+  const lastW = w[w.length - 1], firstW = w30[0];
+  const lastBp = bp[bp.length - 1], bp30 = bp.filter(p => (TODAY - p.at) / 864e5 <= 30);
+  const vd = LAB_SERIES.vitd, vdl = vd.points[vd.points.length - 1];
+  const recent = DOCUMENTS.slice(0, 4);
+  const hour = TODAY.getHours(); const greet = hour < 10 ? 'Jó reggelt' : hour < 18 ? 'Szia' : 'Jó estét';
+  return `<div class="screen">
+    <div class="greeting"><h1 tabindex="-1">${greet}, ${PATIENT.first}</h1><p>${fmtDateLong(TODAY)}, kedd. Ma reggel szinkronizáltad a mérleget és a vérnyomásmérőt.</p></div>
+    ${S.dismissedInsight ? '' : `<section class="insight" aria-labelledby="ins-t">
+      <span class="ico">${icon('trend-down')}</span>
+      <div><h2 id="ins-t">A ferritin harmadszor is alacsonyabb az előzőnél</h2>
+      <p>34 → 22 → 15 µg/l egy év alatt; a legutóbbi érték a referenciatartomány alsó határán van. Érdemes megmutatni a háziorvosodnak. ${cite('lab-2026-10', 1, 'ferritin')}</p></div>
+      <div class="actions"><a class="btn btn-secondary btn-sm" href="#labs" data-lab="ferritin">Labortrend megnyitása</a><a class="btn btn-secondary btn-sm" href="#consult">Kérdezd a konzíliumot</a><button class="btn btn-quiet btn-sm" data-action="dismiss-insight">Elrejtés</button></div>
+    </section>`}
+    <section aria-labelledby="m-t"><div class="section-head"><h2 class="section-title" id="m-t">Friss mérések</h2><a class="link small" href="#measurements">Összes mérés</a></div>
+      <div class="metrics">
+        <a class="metric" href="#measurements" data-metric="weight"><span class="label">${icon('scale', 'sm')}Testsúly</span>
+          <span class="value">${fmtNum(lastW.v, 1)}<small>kg</small></span>
+          <span class="delta muted">${fmtNum(lastW.v - firstW.v, 1).replace('-', '−')} kg 30 nap alatt</span>${spark(w30.map(p => ({ v: p.v })))}
+          <span class="meta">${SOURCES.xiaomi}, ${fmtWhen(lastW.at)}</span></a>
+        <a class="metric" href="#measurements" data-metric="bp"><span class="label">${icon('heart', 'sm')}Vérnyomás</span>
+          <span class="value">${lastBp.sys}/${lastBp.dia}<small>Hgmm</small></span>
+          <span class="delta muted">30 napos átlag: ${Math.round(bp30.reduce((a, b) => a + b.sys, 0) / bp30.length)}/${Math.round(bp30.reduce((a, b) => a + b.dia, 0) / bp30.length)}</span>${spark(bp30.map(p => ({ v: p.sys })), 'var(--hh-sp-cardio)')}
+          <span class="meta">${SOURCES.omron}, ${fmtWhen(lastBp.at)}</span></a>
+        <a class="metric" href="#measurements" data-metric="pulse"><span class="label">${icon('activity', 'sm')}Pulzus</span>
+          <span class="value">${lastBp.pulse}<small>/perc</small></span>
+          <span class="delta muted">Nyugalmi, reggel mérve</span>${spark(bp30.map(p => ({ v: p.pulse })), 'var(--hh-sp-cardio)')}
+          <span class="meta">${SOURCES.omron}, ${fmtWhen(lastBp.at)}</span></a>
+        <a class="metric" href="#labs" data-lab="vitd"><span class="label">${icon('tube', 'sm')}D-vitamin</span>
+          <span class="value">${vdl.v}<small>nmol/l</small></span>
+          <span class="delta">${flagTag(flagOf(vdl.v, vd.lo, vd.hi))}</span>
+          <div style="margin-top:8px">${rangeBar(vdl.v, vd.lo, vd.hi, vd.unit, 0, true)}</div>
+          <span class="meta">Labor, ${fmtDate(vdl.date)}</span></a>
+      </div></section>
+    <div class="dash-grid">
+      <div style="display:grid;gap:24px">
+        <section class="panel panel-pad ask-box" aria-labelledby="ask-t">
+          <h2 class="section-title" id="ask-t">Kérdezz az adataidról</h2>
+          <form data-action="ask"><label class="sr-only" for="ask-in">Kérdés a konzíliumnak</label>
+            <input class="ask-input" id="ask-in" placeholder="Pl. hogyan változott a vérnyomásom?" autocomplete="off">
+            <button class="btn btn-primary" type="submit">${icon('send')}<span class="sr-only">Kérdés küldése</span></button></form>
+          <div class="suggestions" aria-label="Javasolt kérdések">
+            <button type="button" data-ask="Mostanában sokat fáradok. Mit mutatnak a legutóbbi leleteim?">Miért lehetek fáradt?</button>
+            <button type="button" data-ask="Mire figyeljek a csuklóműtét utáni rehabilitáció második felében?">Csukló rehabilitáció</button>
+            <button type="button" data-ask="Mit kérdezzek a háziorvosomtól a decemberi kontrollon?">Felkészülés a vizitre</button>
+          </div>
+        </section>
+        <section aria-labelledby="rd-t"><div class="section-head"><h2 class="section-title" id="rd-t">Legutóbbi dokumentumok</h2><a class="link small" href="#documents">Összes</a></div>
+          <div class="panel rows">${recent.map(docRow).join('')}</div></section>
+      </div>
+      <div style="display:grid;gap:24px">
+        <section class="panel panel-pad" aria-labelledby="rem-t"><h2 class="section-title" id="rem-t">Közelgő</h2>
+          <ul class="rows" style="list-style:none;margin-top:8px">${REMINDERS.map(r => { const d = D(r.date); return `<li class="reminder">
+            <span class="date-block"><span>${MONTHS[d.getMonth()]}</span><b>${d.getDate()}</b></span>
+            <span style="min-width:0"><b>${r.title}</b><br><span class="small muted">${r.sub}</span></span></li>`; }).join('')}</ul></section>
+        <section class="panel panel-pad" aria-labelledby="dev-t"><h2 class="section-title" id="dev-t">Eszközök</h2>
+          <p class="small muted" style="margin:6px 0 10px">Az Android app a Health Connectből olvassa a méréseket.</p>
+          <ul class="rows" style="list-style:none">
+            <li class="reading"><span><b>${SOURCES.xiaomi}</b><br><span class="source">Zepp Life, Health Connect</span></span><span class="tag tag-ok">${fmtWhen(lastW.at)}</span></li>
+            <li class="reading"><span><b>${SOURCES.omron}</b><br><span class="source">OMRON connect, Health Connect</span></span><span class="tag tag-ok">${fmtWhen(lastBp.at)}</span></li>
+          </ul></section>
+      </div>
+    </div>
+  </div>`;
+}
+
+function allDocs() {
+  const base = DOCUMENTS.slice();
+  const failed = S.failedFixed
+    ? { id: 'ref-2026-11', type: 'referral', sp: 'derm', title: 'Beutaló: bőrgyógyászat', date: '2026-11-16', inst: 'Háziorvosi rendelő, VIII. ker.', doctor: 'dr. Lengyel Anna', pages: 1, status: 'ready', fresh: true }
+    : { id: 'scan-fail', type: 'referral', sp: 'gp', title: 'beutalo_szkennelt.jpg', date: '2026-11-16', status: 'failed', pages: 1 };
+  return [...S.uploads, failed, ...base];
+}
+
+function docRow(d) {
+  const s = sp(d.sp || 'gp');
+  if (d.status === 'processing') {
+    return `<div class="doc-row" aria-live="polite"><span class="doc-thumb ${s.cls}"><span class="stripe"></span></span>
+      <span class="doc-main"><span class="doc-title">${esc(d.title)}</span>
+      <span class="doc-meta"><span class="status work"><span class="spinner"></span>${d.stepLabel}</span></span>
+      <span class="progress" role="progressbar" aria-label="Feldolgozás" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress}"><i style="width:${d.progress}%"></i></span></span>
+      <span class="doc-side"></span></div>`;
+  }
+  if (d.status === 'failed') {
+    return `<div class="doc-row failed"><span class="doc-thumb"><span class="stripe" style="background:var(--hh-critical)"></span></span>
+      <span class="doc-main"><span class="doc-title">${esc(d.title)}</span>
+      <span class="doc-meta">${icon('alert', 'sm')}Nem sikerült kiolvasni: a kép elmosódott. Fotózd le újra jó fényben, vagy próbáld újra.</span></span>
+      <span class="doc-side"><button class="btn btn-secondary btn-sm" data-action="retry-doc">${icon('refresh', 'sm')}Újra</button></span></div>`;
+  }
+  const href = DOCUMENTS.find(x => x.id === d.id) ? `#doc-${d.id}` : null;
+  const inner = `<span class="doc-thumb ${s.cls}"><span class="stripe"></span></span>
+    <span class="doc-main"><span class="doc-title">${esc(d.title)}</span>
+    <span class="doc-meta"><span>${DOC_TYPES[d.type] || 'Dokumentum'}</span><span>${fmtDate(d.date)}</span>${d.inst ? `<span>${esc(d.inst)}</span>` : ''}</span></span>
+    <span class="doc-side">${d.fresh ? '<span class="tag tag-warn">Ellenőrizd az adatokat</span>' : ''}${href ? icon('chevron-right') : ''}</span>`;
+  return href ? `<a class="doc-row" href="${href}">${inner}</a>` : `<div class="doc-row">${inner}</div>`;
+}
+
+function renderDocuments() {
+  const docs = allDocs();
+  const groups = { all: 'Mind', lab: 'Labor', discharge: 'Zárójelentés', imaging: 'Képalkotó', outpatient: 'Ambuláns', other: 'Egyéb' };
+  const typeKey = d => (['lab', 'discharge', 'imaging', 'outpatient'].includes(d.type) ? d.type : 'other');
+  const q = S.docQuery.trim().toLowerCase();
+  const list = docs.filter(d => (S.docFilter === 'all' || typeKey(d) === S.docFilter) &&
+    (!q || [d.title, d.inst, d.summary, d.doctor].join(' ').toLowerCase().includes(q)));
+  const byYear = {}; list.forEach(d => { const y = D(d.date || TODAY).getFullYear(); (byYear[y] = byYear[y] || []).push(d); });
+  const ready = docs.filter(d => d.status === 'ready').length;
+  return `<div class="screen">
+    <div class="screen-head"><div><h1 tabindex="-1">Dokumentumok</h1><p>${ready} dokumentum, a legrégebbi ${fmtDate('2025-08-28')}.</p></div></div>
+    <div class="dropzone" data-drop>
+      <span class="ico-wrap" style="color:var(--hh-accent)">${icon('upload')}</span>
+      <b>Lelet hozzáadása</b>
+      <span class="hint"><span class="desk-only">Húzd ide a fájlt, vagy válaszd ki. </span>PDF, JPG, PNG vagy HEIC, legfeljebb 25 MB. Több oldalt egy dokumentumként is feltölthetsz.</span>
+      <span class="btns">
+        <label class="btn btn-primary mobile-only" for="cam-in">${icon('camera')}Fotó készítése</label>
+        <label class="btn btn-secondary" for="file-in">${icon('upload')}Fájl kiválasztása</label>
+      </span>
+      <input id="cam-in" class="sr-only" type="file" accept="image/*" capture="environment" data-upload>
+      <input id="file-in" class="sr-only" type="file" accept=".pdf,image/*" multiple data-upload>
+    </div>
+    <div class="doc-toolbar">
+      <div class="search-field" style="display:flex">${icon('search')}<label class="sr-only" for="doc-q">Keresés a dokumentumokban</label>
+        <input id="doc-q" type="search" placeholder="Keresés a dokumentumokban, pl. ferritin, csukló" value="${esc(S.docQuery)}" data-docq></div>
+      <div class="chip-row" role="group" aria-label="Szűrés típus szerint">${Object.entries(groups).map(([k, v]) => {
+        const n = k === 'all' ? docs.length : docs.filter(d => typeKey(d) === k).length;
+        return `<button class="chip" aria-pressed="${S.docFilter === k}" data-docfilter="${k}">${v} <span class="count">${n}</span></button>`; }).join('')}</div>
+    </div>
+    ${q ? `<p class="small muted" role="status">${list.length} találat erre: „${esc(S.docQuery)}”. A keresés a befotózott leletek szövegében is keres.</p>` : ''}
+    ${list.length ? Object.keys(byYear).sort((a, b) => b - a).map(y => `<section aria-label="${y}"><h2 class="year-label">${y}</h2><div class="panel rows">${byYear[y].map(docRow).join('')}</div></section>`).join('')
+      : `<div class="panel state"><div class="ico-wrap">${icon('search')}</div><h2>Nincs találat</h2><p>Próbálj rövidebb kifejezést, vagy kapcsold ki a szűrőt.</p><button class="btn btn-secondary" data-action="clear-doc-filter">Szűrők törlése</button></div>`}
+  </div>`;
+}
+
+/* Paper renderings of the fictional documents */
+const LAB_EXTRA = {
+  'lab-2026-10': { p1: [['Hematokrit', '0,37', 'l/l', '0,36–0,46'], ['Vörösvértest', '4,21', 'T/l', '3,90–5,20'], ['Fehérvérsejt', '6,1', 'G/l', '4,0–10,0'], ['Thrombocyta', '254', 'G/l', '150–400']],
+                   p2: [['Glükóz', '4,9', 'mmol/l', '3,9–6,1'], ['Kreatinin', '68', 'µmol/l', '45–84'], ['CRP', '1,2', 'mg/l', '< 5,0']] },
+  'lab-2026-03': { p1: [['Hematokrit', '0,38', 'l/l', '0,36–0,46'], ['Fehérvérsejt', '5,8', 'G/l', '4,0–10,0'], ['Thrombocyta', '241', 'G/l', '150–400']],
+                   p2: [['Glükóz', '5,0', 'mmol/l', '3,9–6,1'], ['CRP', '0,9', 'mg/l', '< 5,0']] },
+  'lab-2025-09': { p1: [['Fehérvérsejt', '6,4', 'G/l', '4,0–10,0'], ['Glükóz', '4,8', 'mmol/l', '3,9–6,1']], p2: [] }
+};
+function labRowsFor(docId, page) {
+  const rows = [];
+  Object.entries(LAB_SERIES).forEach(([key, s]) => s.points.forEach(p => {
+    if (p.doc === docId && p.page === page) {
+      const f = flagOf(p.v, s.lo, s.hi);
+      rows.push({ key, name: p.raw || s.name, v: fmtNum(p.v, s.decimals), unit: s.unit, ref: s.lo === 0 ? `< ${fmtNum(s.hi, 1)}` : `${fmtNum(s.lo, s.decimals)}–${fmtNum(s.hi, s.decimals)}`, flag: f === 'low' ? 'L' : f === 'high' ? 'H' : '' });
+    }
+  }));
+  (LAB_EXTRA[docId]?.[`p${page}`] || []).forEach(r => rows.push({ key: '', name: r[0], v: r[1], unit: r[2], ref: r[3], flag: '' }));
+  return rows;
+}
+function paper(docId, page, hl = '') {
+  const d = docById(docId);
+  const head = `<div class="p-head"><span><b>${esc(d.inst)}</b><br>Fiktív intézmény, demo adat</span><span style="text-align:right">${page}/${d.pages}. oldal</span></div>`;
+  if (d.type === 'lab') {
+    const rows = labRowsFor(docId, page);
+    return `<div class="paper">${head}<h3>LABORATÓRIUMI LELET</h3>
+      <div class="p-meta"><span>Név:</span><b>${PATIENT.name}</b><span>Szül. dátum:</span><span>1992. 05. 11.</span><span>Mintavétel:</span><span>${fmtDate(d.date)} 07:40</span><span>Kérő orvos:</span><span>${esc(d.doctor)}</span></div>
+      <table><thead><tr><th>Vizsgálat</th><th style="text-align:right">Eredmény</th><th>Egység</th><th>Referencia</th><th></th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="${r.key && r.key === hl ? 'hl' : ''}"><td>${esc(r.name)}</td><td class="r">${r.v}</td><td>${r.unit}</td><td>${r.ref}</td><td><b>${r.flag}</b></td></tr>`).join('')}
+      </tbody></table>${page === d.pages ? `<p class="sig">Validálta: ${esc(d.doctor)}, laborszakorvos</p>` : ''}</div>`;
+  }
+  if (d.id === 'hand-2026-06') {
+    return page === 1 ? `<div class="paper">${head}<h3>ZÁRÓJELENTÉS</h3>
+      <div class="p-meta"><span>Beteg:</span><b>${PATIENT.name}</b><span>Felvétel:</span><span>2026. 06. 03.</span><span>Távozás:</span><span>2026. 06. 03.</span></div>
+      <p><b>Diagnózis:</b> G5600 Carpalis alagút szindróma, jobb oldal.</p>
+      <p><b>Műtét:</b> Jobb oldali ligamentum carpi transversum átmetszése (kéztőalagút-felszabadítás) helyi érzéstelenítésben.</p>
+      <p><b>Lefolyás:</b> A beavatkozás szövődménymentes volt. A beteg panaszmentesen, jó általános állapotban távozik.</p>
+      <p class="${hl === 'control' ? '' : ''}"><b>Javaslat:</b> Sebkötés 2 naponta, <mark>varratszedés 12–14 nap múlva</mark>. Gyógytorna a mellékelt terv szerint. <mark>Kézsebészeti kontroll 6 hónap múlva.</mark></p></div>`
+      : `<div class="paper">${head}<h3>OTTHONI TEENDŐK</h3><p>A kezet az első napokban szívmagasság fölött tartsa. A sebet ne áztassa a varratszedésig.</p><p>Erős fájdalom, láz, a seb kipirosodása vagy váladékozása esetén keresse fel az ügyeletet.</p><p class="sig">dr. Kertész Gábor, kézsebész szakorvos</p></div>`;
+  }
+  return `<div class="paper">${head}<h3>${esc(DOC_TYPES[d.type].toUpperCase())}</h3>
+    <div class="p-meta"><span>Beteg:</span><b>${PATIENT.name}</b><span>Dátum:</span><span>${fmtDate(d.date)}</span><span>Orvos:</span><span>${esc(d.doctor)}</span></div>
+    <p>${esc(d.summary)}</p><p class="sig">${esc(d.doctor)}</p></div>`;
+}
+
+function renderDocument(id) {
+  const d = docById(id);
+  if (!d) return stateView('doc', 'empty');
+  const s = sp(d.sp);
+  const page = Math.min(S.doc.page, d.pages);
+  const isLab = d.type === 'lab';
+  const doctorRaw = id === 'lab-2026-10' ? 'dr. Haiász Judit' : d.doctor;
+  const doctorVal = S.doc.edited[id] || doctorRaw;
+  const low = id === 'lab-2026-10' && !S.doc.edited[id];
+  const labRows = isLab ? Object.entries(LAB_SERIES).flatMap(([key, ser]) => ser.points.filter(p => p.doc === id).map(p => ({ key, ser, p }))) : [];
+  return `<div class="screen">
+    <div><a class="link small" href="#documents">${icon('chevron-left', 'sm')} Dokumentumok</a></div>
+    <div class="screen-head"><div><h1 tabindex="-1">${esc(d.title)}</h1>
+      <p><span class="sp-name ${s.cls}">${DOC_TYPES[d.type]}</span>, ${fmtDateLong(d.date)}, ${esc(d.inst)}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" data-ask-doc="${id}">${icon('chat')}Kérdezz erről</button>
+      <button class="btn btn-secondary" data-action="reprocess">${icon('refresh')}Újrafeldolgozás</button></div></div>
+    <div class="doc-layout">
+      <section class="viewer" aria-label="Eredeti dokumentum">
+        <div class="viewer-bar"><span>Eredeti, ${d.pages} oldal</span>
+          <span style="display:flex;align-items:center;gap:4px">
+          <button class="icon-btn" data-page="-1" aria-label="Előző oldal" ${page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}</button>
+          <span class="num">${page} / ${d.pages}</span>
+          <button class="icon-btn" data-page="1" aria-label="Következő oldal" ${page >= d.pages ? 'disabled' : ''}>${icon('chevron-right')}</button></span></div>
+        ${paper(id, page, S.doc.hl || '')}
+      </section>
+      <div class="doc-aside" style="display:grid;gap:20px">
+        <section class="panel panel-pad"><h2 class="section-title">Összefoglaló</h2><p style="margin-top:8px">${esc(d.summary)}</p>
+          <p class="xs faint" style="margin-top:10px">Gépi összefoglaló a dokumentum szövegéből. Az eredeti a bal oldalon van.</p></section>
+        <section class="panel panel-pad" aria-labelledby="ex-t"><div class="section-head" style="margin-bottom:4px"><h2 class="section-title" id="ex-t">Kinyert adatok</h2>
+          ${low ? '<span class="tag tag-warn">1 mezőt ellenőrizz</span>' : ''}</div>
+          <dl class="extract">
+            <div><dt>Típus</dt><dd>${DOC_TYPES[d.type]}</dd></div>
+            <div><dt>Dátum</dt><dd>${fmtDate(d.date)}</dd></div>
+            <div><dt>Intézmény</dt><dd>${esc(d.inst)}</dd></div>
+            <div class="${low ? 'low' : ''}"><dt>${low ? 'Orvos<br><span class="xs">Bizonytalan kiolvasás</span>' : 'Orvos'}</dt><dd>
+              ${S.doc.editing ? `<form data-action="save-field" style="display:flex;gap:6px;width:100%"><label class="sr-only" for="fld">Orvos neve</label><input id="fld" value="${esc(doctorVal)}"><button class="btn btn-primary btn-sm">Mentés</button></form>`
+              : `<span>${esc(doctorVal)} ${S.doc.edited[id] ? '<span class="tag tag-neutral">Kézzel javítva</span>' : ''}</span><button class="btn btn-quiet btn-sm" data-action="edit-field">${icon('edit', 'sm')}Javítás</button>`}</dd></div>
+            <div><dt>Szakterület</dt><dd><span class="sp-name ${s.cls}">${s.name === 'Laborértelmező' ? 'Labor' : s.name}</span></dd></div>
+          </dl></section>
+        ${isLab ? `<section class="panel panel-pad" aria-labelledby="lv-t"><h2 class="section-title" id="lv-t">Laborértékek</h2>
+          <table class="lab-table" style="margin-top:10px"><thead><tr><th>Vizsgálat</th><th>Eredmény</th><th>Referencia</th></tr></thead><tbody>
+          ${labRows.map(({ key, ser, p }) => `<tr><td><button class="link" data-lab-open="${key}">${esc(ser.name)}</button><br><span class="xs faint">${p.page}. oldal</span></td>
+            <td class="v">${fmtNum(p.v, ser.decimals)} <small>${ser.unit}</small>${flagOf(p.v, ser.lo, ser.hi) !== 'in' ? `<br>${flagTag(flagOf(p.v, ser.lo, ser.hi))}` : ''}</td>
+            <td>${rangeBar(p.v, ser.lo, ser.hi, ser.unit, ser.decimals)}</td></tr>`).join('')}
+          </tbody></table></section>` : ''}
+        ${d.id === 'hand-2026-06' ? `<section class="panel panel-pad"><h2 class="section-title">Diagnózis és teendők</h2>
+          <ul class="rows" style="list-style:none;margin-top:8px"><li class="reading"><span><b>G5600</b> Kéztőalagút szindróma, jobb</span>${cite(id, 1)}</li>
+          <li class="reading"><span>Kontroll 6 hónap múlva<br><span class="xs faint">Emlékeztető beállítva: ${fmtDate('2026-12-03')}</span></span>${cite(id, 1)}</li></ul></section>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function activityPanel(run) {
+  const r = run || { router: 'done', agents: CONSULT_RUN.agents.map(a => ({ ...a, state: 'done', shown: a.tools.length })), safety: 'done' };
+  const st = k => k === 'done' ? `<span class="status done">${icon('check', 'sm')}Kész</span>` : k === 'work' ? `<span class="status work"><span class="spinner"></span>Dolgozik</span>` : `<span class="status wait">${icon('clock', 'sm')}Vár</span>`;
+  const single = S.consult.mode === 'single';
+  const agents = single ? [{ sp: S.consult.expert, seconds: 5.4, tools: ['Keresés a dokumentumokban', 'Labortrend: Ferritin'], state: r.agents[0]?.state || 'done', shown: r.agents[0]?.shown ?? 2 }] : r.agents;
+  return `<section class="panel activity" aria-label="A szakértők munkája">
+    <div class="activity-head"><h3>${single ? 'Egy szakértő' : 'Konzílium'}: ${r.router === 'done' || single ? `${agents.length} szakértő` : 'útválasztás…'}</h3>
+      <span style="display:flex;gap:4px"><button class="btn btn-quiet btn-sm" data-action="replay">${icon('refresh', 'sm')}Futás újrajátszása</button>
+      <button class="icon-btn" data-action="toggle-activity" aria-expanded="${S.consult.activityOpen}" aria-label="Részletek ${S.consult.activityOpen ? 'elrejtése' : 'megjelenítése'}">${icon(S.consult.activityOpen ? 'chevron-up' : 'chevron-down')}</button></span></div>
+    ${S.consult.activityOpen ? `<div class="rows" style="border-top:1px solid var(--hh-line)">
+      ${single ? '' : `<div class="act-row"><span class="cap" style="--c:var(--hh-ink-3)" aria-hidden="true">${icon('route', 'sm')}</span><span><b>Útválasztó</b><br><span class="small muted">${r.router === 'done' ? `Kiválasztotta: ${CONSULT_RUN.router.map(id => sp(id).name).join(', ')}` : 'Melyik szakértő kell a kérdéshez?'}</span></span>${st(r.router)}</div>`}
+      ${agents.map(a => { const s = sp(a.sp); return `<div class="act-row ${s.cls}">${cap(a.sp)}<span><b>${s.name}</b>${a.sp === 'gp' && !single ? '<span class="small muted"> (összegző)</span>' : ''}</span>${st(a.state)}
+        ${a.shown ? `<ul class="tools">${a.tools.slice(0, a.shown).map(t => `<li>${esc(t)}</li>`).join('')}${a.state === 'done' ? `<li class="faint">${fmtNum(a.seconds, 1)} mp</li>` : ''}</ul>` : ''}</div>`; }).join('')}
+      <div class="act-row"><span class="cap" style="--c:var(--hh-ink-3)" aria-hidden="true">${icon('shield', 'sm')}</span><span><b>Biztonsági ellenőrzés</b><br><span class="small muted">${r.safety === 'done' ? 'Nincs diagnózis, nincs gyógyszer-javaslat' : 'A kész válasz átvizsgálása'}</span></span>${st(r.safety)}</div>
+    </div>` : ''}
+  </section>`;
+}
+
+function answerBlocks() {
+  const single = S.consult.mode === 'single';
+  const urgent = S.consult.urgent ? `<div class="urgent" role="alert"><span class="ico">${icon('alert')}</span><div><strong>Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t.</strong>
+    <p class="small" style="margin-top:4px">Ezt a figyelmeztetést a rendszer akkor teszi a válasz elé, ha a kérdésben vagy a friss mérésekben sürgősségre utaló jelet talál.</p></div></div>` : '';
+  if (single) {
+    const s = sp(S.consult.expert);
+    return [urgent, `<div class="answer-by ${s.cls}">${cap(s.id, true)}<span class="who"><b>${s.name}</b><span class="small muted">Egy szakértő válasza</span></span></div>`,
+      `<p class="answer-lead">${s.id === 'lab' ? 'A legutóbbi laborod négy értéke közül kettő tér el: a D-vitamin a tartomány alatt, a ferritin az alsó határán van.' : 'Ebben a prototípusban a laborértelmező válasza van előre rögzítve; a többi szakértőnél ugyanígy, a saját szempontjából válaszol.'}</p>`,
+      `<ul class="points"><li class="flag"><span>D-vitamin (25-OH): 38 nmol/l, a referenciatartomány (75–250) alatt; egy év alatt 58-ról csökkent. ${cite('lab-2026-10', 1, 'vitd')} ${cite('lab-2025-09', 1, 'vitd')}</span></li>
+       <li class="flag"><span>Ferritin: 15 µg/l, a tartomány alsó határán; 34 → 22 → 15 µg/l. ${cite('lab-2026-10', 1, 'ferritin')}</span></li></ul>`].filter(Boolean);
+  }
+  return [urgent,
+    `<div class="answer-by sp-gp">${cap('gp', true)}<span class="who"><b>Háziorvos összegzése</b><span class="small muted">A laborértelmező és a dietetikus véleménye alapján</span></span></div>`,
+    `<p class="answer-lead">A 2026. október 14-i laborod három értéke összefügghet a fáradtsággal. Hogy valóban ez okozza-e, azt csak orvos tudja megítélni.</p>`,
+    `<ul class="points">
+      <li class="flag"><span><b>D-vitamin (25-OH): 38 nmol/l.</b> A referenciatartomány (75–250) alatt van, és egy év alatt 58-ról csökkent. ${cite('lab-2026-10', 1, 'vitd')}</span></li>
+      <li class="flag"><span><b>Ferritin: 15 µg/l.</b> A tartomány alsó határán van; egy éve még 34 volt. A ferritin a szervezet vasraktárát jelzi. ${cite('lab-2026-10', 1, 'ferritin')}</span></li>
+      <li><span><b>Hemoglobin: 121 g/l.</b> A tartományon (120–160) belül van, de három mérés óta csökken. ${cite('lab-2026-10', 1, 'hgb')}</span></li>
+      <li><span><b>TSH: 2,4 mIU/l.</b> A tartományon belül; ezen a mérésen a pajzsmirigy-működés nem tér el. ${cite('lab-2026-10', 2, 'tsh')}</span></li>
+    </ul>`,
+    `<p>Érdemes ezeket együtt megmutatni a háziorvosodnak. Ő dönti el, kell-e további vizsgálat vagy pótlás, és ha igen, milyen adagban.</p>`,
+    `<details class="spec sp-lab"><summary>${cap('lab')}<span><b>Laborértelmező</b><br><span class="small muted">Trendek a három laborleletben</span></span>${icon('chevron-down', 'chev')}</summary>
+      <div class="spec-body"><p>A ferritin és a hemoglobin együtt csökken 2025 szeptembere óta. Ilyenkor szokás rákérdezni a vasháztartás részletesebb vizsgálatára. ${cite('lab-2026-03', 1, 'ferritin')} ${cite('lab-2025-09', 1, 'ferritin')}</p>
+      <p>A 2025-ös lelet „D3-vitamin (25-OH)” néven szerepel, a későbbiek „25-OH-D-vitamin” néven: ugyanaz a vizsgálat, ezért egy trendként kezeltem.</p></div></details>`,
+    `<details class="spec sp-diet"><summary>${cap('diet')}<span><b>Dietetikus</b><br><span class="small muted">Étrend és testsúly</span></span>${icon('chevron-down', 'chev')}</summary>
+      <div class="spec-body"><p>A testsúlyod az elmúlt 30 napban egyenletesen, kis mértékben csökkent. ${citeMeasure('Testsúly, 30 nap', 'weight')}</p>
+      <p><span class="general-note">${icon('info', 'sm')}Általános ismeret, nem a leleteidből</span><br>Vasban gazdag ételek a vörös hús, a máj, a hüvelyesek és a spenót. A C-vitamin segíti a vas felszívódását, az étkezéshez ivott kávé és tea ronthatja. A D-vitamin fő forrása a napfény, amiből ősszel és télen kevés jut.</p></div></details>`,
+    `<div class="doctor-qs"><h4>Kérdések a háziorvosodhoz</h4><ol>
+      <li>Érdemes-e részletesebben megvizsgálni a vasháztartásomat?</li>
+      <li>Kell-e D-vitamint pótolnom, és ha igen, mennyit és meddig?</li>
+      <li>Mikor ismételjük meg a laborvizsgálatot?</li></ol></div>`
+  ].filter(Boolean);
+}
+
+function renderConsult(emptyState = false) {
+  const single = S.consult.mode === 'single';
+  const showThread = !emptyState && S.consult.played;
+  return `<div class="screen" style="padding-bottom:0">
+    <div class="screen-head"><div><h1 tabindex="-1">Konzultáció</h1><p>${single ? 'Egy választott szakértő válaszol.' : 'A kérdésedhez a rendszer választ szakértőket, és a háziorvos összegzi a válaszukat.'}</p></div>
+      <div class="seg-ui" role="group" aria-label="Mód"><button aria-pressed="${!single}" data-mode="consilium">Konzílium</button><button aria-pressed="${single}" data-mode="single">Egy szakértő</button></div></div>
+    <div class="consult">
+      <div class="thread" id="thread">
+        ${single ? `<div class="team" role="group" aria-label="Szakértő választása">${Object.values(SPECIALISTS).map(s => `<button class="${s.cls}" aria-pressed="${S.consult.expert === s.id}" data-expert="${s.id}">${cap(s.id)}<span>${s.name}</span></button>`).join('')}</div>` : ''}
+        ${showThread ? `<div class="msg-user">${esc(S.consult.question)}</div>
+          <div id="activity">${activityPanel(S.consult.run)}</div>
+          <section class="panel answer" id="answer" aria-live="polite" aria-label="Válasz">${(S.consult.run && S.consult.run.revealed !== undefined ? answerBlocks().slice(0, S.consult.run.revealed) : answerBlocks()).join('')}</section>`
+        : `<div class="panel state"><div class="ico-wrap">${icon('chat')}</div><h2>${STATE_COPY.consult.empty[0]}</h2><p>${STATE_COPY.consult.empty[1]}</p>
+          <div class="suggestions" style="justify-content:center"><button type="button" data-ask="Mostanában sokat fáradok. Mit mutatnak a legutóbbi leleteim?">Miért lehetek fáradt?</button>
+          <button type="button" data-ask="Hogyan változott a vérnyomásom az elmúlt hónapban?">Vérnyomás az elmúlt hónapban</button></div></div>`}
+      </div>
+      <aside class="consult-side" style="display:grid;gap:16px">
+        <section class="panel panel-pad"><h2 class="section-title" style="font-size:var(--hh-text-md)">Hogyan születik a válasz</h2>
+          <ol style="padding-left:20px;margin-top:10px;display:grid;gap:6px" class="small muted">
+            <li>Az útválasztó kiválasztja a kérdéshez illő szakértőket.</li>
+            <li>A szakértők párhuzamosan olvassák a leleteidet és a méréseidet.</li>
+            <li>A háziorvos egy válaszba foglalja, amit mondtak.</li>
+            <li>Egy ellenőrző lépés kiszűri a diagnózist és a gyógyszer-tanácsot.</li></ol></section>
+        <section class="panel"><h2 class="section-title" style="font-size:var(--hh-text-md);padding:16px 16px 4px">Korábbi beszélgetések</h2>
+          <div class="rows">
+            <button class="nav-link" style="border-radius:0;min-height:56px" data-action="toast" data-msg="A korábbi beszélgetések a prototípus következő körében készülnek el.">${cap('hand')}<span><b class="small">Csukló, 6. hét</b><br><span class="xs faint">${fmtDate('2026-07-15')}</span></span></button>
+            <button class="nav-link" style="border-radius:0;min-height:56px" data-action="toast" data-msg="A korábbi beszélgetések a prototípus következő körében készülnek el.">${cap('derm')}<span><b class="small">Anyajegyszűrés eredménye</b><br><span class="xs faint">${fmtDate('2026-08-31')}</span></span></button>
+          </div></section>
+        <button class="btn btn-secondary" data-action="toggle-urgent">${icon('alert')}${S.consult.urgent ? 'Sürgősségi példa elrejtése' : 'Példa: sürgősségi jelzés'}</button>
+      </aside>
+    </div>
+    <div class="consult-dock" style="position:sticky;bottom:0;margin:0 -16px;z-index:5">
+      <form class="composer" data-action="send"><label class="sr-only" for="composer-in">Kérdés</label>
+        <textarea id="composer-in" rows="1" placeholder="${single ? `Kérdezd a ${sp(S.consult.expert).name.toLowerCase()}t…` : 'Kérdezz a leleteidről vagy a méréseidről…'}"></textarea>
+        <button class="btn btn-primary" type="submit">${icon('send')}<span class="sr-only">Küldés</span></button></form>
+      <div class="disclaimer">${icon('info', 'sm')}<span>Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal.</span></div>
+    </div>
+  </div>`;
+}
+
+const METRICS = {
+  weight: { name: 'Testsúly', unit: 'kg', dec: 1, color: 'var(--hh-accent)', get: () => MEASUREMENTS.weight.map(p => ({ t: p.at, v: p.v, src: p.src })) },
+  fat: { name: 'Testzsír', unit: '%', dec: 1, color: 'var(--hh-sp-diet)', get: () => MEASUREMENTS.fat.map(p => ({ t: p.at, v: p.v, src: p.src })) },
+  bp: { name: 'Vérnyomás', unit: 'Hgmm', dec: 0, color: 'var(--hh-sp-cardio)' },
+  pulse: { name: 'Pulzus', unit: '/perc', dec: 0, color: 'var(--hh-sp-cardio)', get: () => MEASUREMENTS.bp.map(p => ({ t: p.at, v: p.pulse, src: p.src })) }
+};
+function renderMeasurements() {
+  const m = S.measure; const M = METRICS[m.metric];
+  const inRange = p => (TODAY - p.t) / 864e5 < m.days;
+  let series, readings, stats, cfg;
+  if (m.metric === 'bp') {
+    const bp = MEASUREMENTS.bp.filter(p => (TODAY - p.at) / 864e5 < m.days);
+    const sys = bp.map(p => ({ t: p.at, v: p.sys })), dia = bp.map(p => ({ t: p.at, v: p.dia }));
+    series = [{ name: 'Szisztolés', color: 'var(--hh-sp-cardio)', points: sys }, { name: 'Diasztolés', color: 'var(--hh-sp-pharm)', points: dia }];
+    const avg = a => Math.round(a.reduce((x, y) => x + y.v, 0) / a.length);
+    const maxP = bp.reduce((a, b) => (b.sys > a.sys ? b : a));
+    stats = [['Átlag', `${avg(sys)}/${avg(dia)}`], ['Mérések', bp.length], ['Legmagasabb', `${maxP.sys}/${maxP.dia}`]];
+    readings = bp.slice(-8).reverse().map(p => ({ at: p.at, val: `${p.sys}/${p.dia} <small class="faint">Hgmm</small>, pulzus ${p.pulse}`, src: p.src, flag: p.sys >= 130 || p.dia >= 85 }));
+    cfg = { series, unit: 'Hgmm', refs: [{ v: 120, label: '120' }, { v: 80, label: '80' }], height: 260, lastLabel: true, aria: `Vérnyomás az elmúlt ${m.days} napban, átlag ${avg(sys)}/${avg(dia)} Hgmm` };
+  } else {
+    const pts = M.get().filter(inRange);
+    const smooth = m.metric !== 'pulse' && pts.length > 7;
+    const avg7 = pts.map((p, i) => { const w = pts.filter(q => q.t <= p.t && (p.t - q.t) / 864e5 < 7); return { t: p.t, v: Math.round(w.reduce((a, b) => a + b.v, 0) / w.length * 10) / 10 }; });
+    series = smooth ? [{ name: 'Napi mérés', color: M.color, points: pts, dots: true }, { name: '7 napos átlag', color: M.color, points: avg7 }] : [{ name: M.name, color: M.color, points: pts }];
+    const vs = pts.map(p => p.v);
+    stats = [['Átlag', fmtNum(vs.reduce((a, b) => a + b, 0) / vs.length, M.dec)], ['Legalacsonyabb', fmtNum(Math.min(...vs), M.dec)], ['Legmagasabb', fmtNum(Math.max(...vs), M.dec)]];
+    readings = pts.slice(-8).reverse().map(p => ({ at: p.t, val: `${fmtNum(p.v, M.dec)} <small class="faint">${M.unit}</small>`, src: p.src }));
+    cfg = { series, unit: M.unit, dec: M.dec, height: 260, minSpan: m.metric === 'weight' ? 3 : m.metric === 'fat' ? 3 : 20, aria: `${M.name} az elmúlt ${m.days} napban, utolsó érték ${fmtNum(pts[pts.length - 1].v, M.dec)} ${M.unit}` };
+  }
+  S._charts = { meas: cfg };
+  return `<div class="screen">
+    <div class="screen-head"><div><h1 tabindex="-1">Mérések</h1><p>A telefonod a Health Connectből olvassa az Omron és a Xiaomi méréseit.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" data-action="sync">${icon('refresh')}Szinkronizálás</button><button class="btn btn-primary" data-action="add-measure">${icon('plus')}Mérés hozzáadása</button></div></div>
+    <div class="sync-status" style="display:flex;flex-wrap:wrap"><span class="dot"></span><span id="sync-text">Utolsó szinkron: ma 7:21, Android app</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+      <div class="chip-row" role="group" aria-label="Mérés típusa">${Object.entries(METRICS).map(([k, v]) => `<button class="chip" aria-pressed="${m.metric === k}" data-metric-tab="${k}">${v.name}</button>`).join('')}</div>
+      <div class="seg-ui" role="group" aria-label="Időszak">${[7, 30, 90].map(d => `<button aria-pressed="${m.days === d}" data-days="${d}">${d} nap</button>`).join('')}</div>
+    </div>
+    <section class="panel panel-pad" aria-labelledby="ch-t">
+      <div class="section-head"><h2 class="section-title" id="ch-t">${M.name}, utolsó ${m.days} nap</h2><span class="faint small">${M.unit}</span></div>
+      ${chartSlot('meas', cfg)}
+      <div class="legend" style="margin-top:8px">${series.map(s => `<span><i style="--c:${s.color}${s.dots ? ';width:7px;height:7px;border-radius:50%;opacity:.5' : ''}"></i>${s.name}</span>`).join('')}
+        ${m.metric === 'bp' ? '<span class="faint">Szaggatott vonal: 120/80 Hgmm, az optimális tartomány felső határa (ESH 2023)</span>' : ''}</div>
+      <div class="stats rows" style="margin-top:12px;border-top:1px solid var(--hh-line)">${stats.map(s => `<div class="stat"><span>${s[0]}</span><b>${s[1]}</b></div>`).join('')}</div>
+    </section>
+    <section aria-labelledby="rl-t"><div class="section-head"><h2 class="section-title" id="rl-t">Legutóbbi mérések</h2></div>
+      <div class="panel panel-pad rows" style="padding-top:4px;padding-bottom:4px">${readings.map(r => `<div class="reading"><span><b>${r.val}</b>${r.flag ? ' <span class="tag tag-warn">Magasabb</span>' : ''}<br><span class="source">${icon(r.src === 'manual' ? 'edit' : 'phone', 'sm')}${SOURCES[r.src]}</span></span><span class="small faint">${fmtWhen(r.at)}</span></div>`).join('')}</div></section>
+  </div>`;
+}
+
+function renderLabs() {
+  const key = S.lab; const ser = LAB_SERIES[key]; const last = ser.points[ser.points.length - 1];
+  const flag = flagOf(last.v, ser.lo, ser.hi);
+  const rawNames = [...new Set(ser.points.map(p => p.raw).filter(Boolean))];
+  const cfg = { series: [{ name: ser.name, color: 'var(--hh-sp-lab)', points: ser.points.map(p => ({ t: D(p.date), v: p.v })) }],
+    band: { lo: ser.lo, hi: ser.hi, label: ser.lo === 0 ? `Referencia: ${fmtNum(ser.hi, ser.decimals || 1)} alatt` : `Referencia: ${fmtNum(ser.lo, ser.decimals)}–${fmtNum(ser.hi, ser.decimals)}` },
+    unit: ser.unit, dec: ser.decimals, height: 260, xTicks: 'points', xPad: 0.12, zero: ser.lo === 0,
+    aria: `${ser.name} ${ser.points.length} mérése: ${ser.points.map(p => `${fmtDate(p.date)} ${fmtNum(p.v, ser.decimals)}`).join(', ')} ${ser.unit}. Referencia ${fmtNum(ser.lo, ser.decimals)}–${fmtNum(ser.hi, ser.decimals)}.` };
+  S._charts = { lab: cfg };
+  const list = Object.entries(LAB_SERIES);
+  return `<div class="screen">
+    <div class="screen-head"><div><h1 tabindex="-1">Labortrendek</h1><p>${list.length} laborelem 3 leletből, 2 laborból. Az azonos vizsgálatokat a rendszer akkor is összekapcsolja, ha a laborok másként nevezik őket.</p></div></div>
+    <div class="analyte-picker chip-row" role="group" aria-label="Laborelem">${list.map(([k, s]) => { const l = s.points[s.points.length - 1]; const f = flagOf(l.v, s.lo, s.hi);
+      return `<button class="chip" aria-pressed="${k === key}" data-lab="${k}">${s.name}${f !== 'in' ? ` ${icon(f === 'low' ? 'arrow-down' : 'arrow-up', 'sm')}` : ''}</button>`; }).join('')}</div>
+    <div class="labs-layout">
+      <nav class="panel rows analyte-list-panel" aria-label="Laborelemek">${list.map(([k, s]) => { const l = s.points[s.points.length - 1]; const f = flagOf(l.v, s.lo, s.hi);
+        return `<button class="analyte" data-lab="${k}" aria-current="${k === key}"><span><b>${s.name}</b>${f !== 'in' ? ` <span class="tag tag-warn">${f === 'low' ? 'Alacsony' : 'Magas'}</span>` : ''}</span>
+          <b>${fmtNum(l.v, s.decimals)} <span class="xs faint">${s.unit}</span></b>${rangeBar(l.v, s.lo, s.hi, s.unit, s.decimals, true)}</button>`; }).join('')}</nav>
+      <div style="display:grid;gap:20px;min-width:0">
+        <section class="panel panel-pad" aria-labelledby="an-t" style="display:grid;gap:16px">
+          <div class="screen-head"><div><h2 class="section-title" id="an-t">${ser.name}</h2>
+            <p class="muted small">Legutóbb ${fmtDate(last.date)}</p></div>
+            <div style="text-align:right"><div style="font-size:var(--hh-text-2xl);font-weight:700;line-height:1" class="num">${fmtNum(last.v, ser.decimals)} <span class="small muted">${ser.unit}</span></div><div style="margin-top:6px">${flagTag(flag)}</div></div></div>
+          ${chartSlot('lab', cfg)}
+          <div class="legend"><span><i style="--c:var(--hh-sp-lab)"></i>Mért érték</span><span><i class="band"></i>Referenciatartomány</span><span><i style="--c:var(--hh-warn);height:10px;width:10px;border-radius:50%"></i>Tartományon kívül</span></div>
+          ${rawNames.length > 1 ? `<div class="norm-note"><span class="ico">${icon('link')}</span><span>Két néven szerepel a leleteidben: ${rawNames.map(n => `„${esc(n)}”`).join(' és ')}. Ugyanaz a vizsgálat, ezért egy trendként látod.</span></div>` : ''}
+        </section>
+        <section class="panel panel-pad" aria-labelledby="vt-t"><h2 class="section-title" id="vt-t" style="margin-bottom:10px">Értékek és források</h2>
+          <div style="overflow-x:auto"><table class="value-table"><thead><tr><th>Dátum</th><th>Eredmény</th><th class="ref-col">Referencia</th><th>Forrás</th></tr></thead><tbody>
+          ${ser.points.slice().reverse().map(p => `<tr><td>${fmtDate(p.date)}</td><td class="v">${fmtNum(p.v, ser.decimals)} ${ser.unit}${flagOf(p.v, ser.lo, ser.hi) !== 'in' ? `<br>${flagTag(flagOf(p.v, ser.lo, ser.hi))}` : ''}</td>
+            <td class="ref-col">${ser.lo === 0 ? `${fmtNum(ser.hi, 1)} alatt` : `${fmtNum(ser.lo, ser.decimals)}–${fmtNum(ser.hi, ser.decimals)}`}</td><td>${cite(p.doc, p.page, key, true)}</td></tr>`).join('')}
+          </tbody></table></div>
+          <div style="margin-top:14px"><button class="btn btn-secondary" data-ask-lab="${key}">${cap('lab')}Kérdezd a laborértelmezőt</button></div>
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- router ---------- */
+const ROUTES = {
+  dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
+  documents: { title: 'Dokumentumok', nav: 'documents', render: renderDocuments },
+  consult: { title: 'Konzultáció', nav: 'consult', render: () => renderConsult(false) },
+  measurements: { title: 'Mérések', nav: 'measurements', render: renderMeasurements },
+  labs: { title: 'Labortrendek', nav: 'labs', render: renderLabs }
+};
+function currentRoute() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('doc-')) return { key: 'doc', id: h.slice(4), title: 'Dokumentum', nav: 'documents', render: () => renderDocument(h.slice(4)) };
+  return { key: ROUTES[h] ? h : 'dashboard', ...(ROUTES[h] || ROUTES.dashboard) };
+}
+let lastKey = null;
+function render(opts = {}) {
+  const r = currentRoute();
+  S._charts = {};
+  const html = S.state !== 'normal' ? stateView(r.key, S.state) : r.render();
+  $('#screen').innerHTML = html;
+  $('#topbar-title').textContent = r.title;
+  document.title = `${r.title}: Consilium prototípus`;
+  $$('[data-nav]').forEach(a => { if (a.dataset.nav === r.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  charts.clear(); ro.disconnect(); mountCharts(S._charts || {});
+  if (r.key !== lastKey) { $('#main').scrollTop = 0; if (opts.focus) $('#screen h1')?.focus({ preventScroll: true }); }
+  lastKey = r.key;
+}
+window.addEventListener('hashchange', () => { closeDrawer(); render({ focus: true }); });
+
+/* ---------- drawer, toast ---------- */
+let lastFocus = null;
+function openDrawer(title, body, foot = '') {
+  lastFocus = document.activeElement;
+  $('#drawer-title').textContent = title; $('#drawer-body').innerHTML = body; $('#drawer-foot').innerHTML = foot;
+  $('#drawer-foot').hidden = !foot;
+  $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('#drawer-close').focus(), 30);
+}
+function closeDrawer() {
+  if (!$('#drawer').classList.contains('open')) return;
+  $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true');
+  lastFocus?.focus?.();
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+
+function openCitation(docId, page, hl) {
+  const d = docById(docId);
+  openDrawer(`${d.title}`, `<p class="small muted" style="margin-bottom:10px">${DOC_TYPES[d.type]}, ${fmtDateLong(d.date)}, ${page}. oldal. A kiemelt sorra hivatkozik a válasz.</p>${paper(docId, page, hl)}`,
+    `<span class="small faint">${esc(d.inst)}</span><a class="btn btn-secondary btn-sm" href="#doc-${docId}" data-open-doc-page="${page}" data-hl="${hl}">Teljes dokumentum</a>`);
+}
+
+/* ---------- simulated consult run ---------- */
+let runTimers = [];
+function playRun(question) {
+  runTimers.forEach(clearTimeout); runTimers = [];
+  if (question) S.consult.question = question;
+  S.consult.played = true; S.consult.activityOpen = true;
+  const single = S.consult.mode === 'single';
+  const run = { router: single ? 'done' : 'work', agents: CONSULT_RUN.agents.map(a => ({ ...a, state: 'wait', shown: 0 })), safety: 'wait', revealed: 0 };
+  if (single) run.agents = [{ sp: S.consult.expert, tools: ['Keresés a dokumentumokban', 'Labortrend: Ferritin'], seconds: 5.4, state: 'wait', shown: 0 }];
+  S.consult.run = run;
+  if (location.hash !== '#consult') { location.hash = 'consult'; } else render();
+  const total = answerBlocks().length;
+  const steps = [];
+  const at = (ms, fn) => steps.push([ms, fn]);
+  let t = 0;
+  if (!single) { at(t += 900, () => { run.router = 'done'; }); }
+  const workers = single ? run.agents : run.agents.filter(a => a.sp !== 'gp');
+  at(t += 300, () => workers.forEach(a => (a.state = 'work')));
+  const maxTools = Math.max(...workers.map(a => a.tools.length));
+  for (let i = 1; i <= maxTools; i++) at(t += 500, () => workers.forEach(a => { a.shown = Math.min(a.tools.length, i); }));
+  at(t += 600, () => workers.forEach(a => (a.state = 'done')));
+  if (!single) { const gp = run.agents.find(a => a.sp === 'gp'); at(t += 200, () => { gp.state = 'work'; gp.shown = 1; }); at(t += 900, () => { gp.state = 'done'; }); }
+  at(t += 200, () => { run.safety = 'work'; });
+  at(t += 700, () => { run.safety = 'done'; });
+  for (let i = 1; i <= total; i++) at(t += 260, () => { run.revealed = i; });
+  at(t += 50, () => { S.consult.run = null; });
+  if (reduceMotion()) { steps.forEach(([, fn]) => fn()); S.consult.run = null; render(); return; }
+  steps.forEach(([ms, fn]) => runTimers.push(setTimeout(() => { fn(); if (location.hash === '#consult') renderConsultParts(); }, ms)));
+}
+function renderConsultParts() {
+  const a = $('#activity'), ans = $('#answer');
+  if (!a || !ans) { render(); return; }
+  a.innerHTML = activityPanel(S.consult.run);
+  const blocks = answerBlocks();
+  ans.innerHTML = S.consult.run && !S.consult.run.revealed ? '<p class="small faint">A válasz akkor érkezik, amikor a szakértők és az ellenőrzés végeztek.</p>' : (S.consult.run ? blocks.slice(0, S.consult.run.revealed) : blocks).join('');
+}
+
+/* ---------- simulated upload ---------- */
+function simulateUpload(name) {
+  const doc = { id: 'up-' + Date.now(), type: 'lab', sp: 'gp', title: name, date: TODAY.toISOString().slice(0, 10), status: 'processing', progress: 8, stepLabel: 'Feltöltve, sorban áll' };
+  S.uploads.unshift(doc); render();
+  const steps = [[900, 30, 'Átírás: 1/2 oldal'], [1900, 52, 'Átírás: 2/2 oldal'], [2900, 78, 'Adatok kinyerése'], [3800, 94, 'Indexelés a kereséshez']];
+  steps.forEach(([ms, p, l]) => setTimeout(() => { doc.progress = p; doc.stepLabel = l; if (location.hash === '#documents') render(); }, reduceMotion() ? 0 : ms));
+  setTimeout(() => { Object.assign(doc, { status: 'ready', type: 'lab', title: 'Feltöltött lelet: ' + name, inst: 'Felismert intézmény nélkül', fresh: true }); if (location.hash === '#documents') render(); toast('A dokumentum feldolgozása kész. Ellenőrizd a kinyert adatokat.'); }, reduceMotion() ? 0 : 4800);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, a'); if (!el) return;
+  const ds = el.dataset;
+  if (ds.cite) { e.preventDefault(); openCitation(ds.cite, +ds.page, ds.hl); return; }
+  if (ds.measure) { e.preventDefault(); closeDrawer(); S.measure.metric = ds.measure; location.hash = 'measurements'; render(); return; }
+  if (ds.openDocPage) { S.doc.page = +ds.openDocPage; S.doc.hl = ds.hl; closeDrawer(); return; }
+  if (ds.lab && el.closest('.screen')) { S.lab = ds.lab; if (location.hash !== '#labs') return; e.preventDefault(); render(); return; }
+  if (ds.labOpen) { S.lab = ds.labOpen; location.hash = 'labs'; return; }
+  if (ds.metric) { S.measure.metric = ds.metric; return; }
+  if (ds.metricTab) { S.measure.metric = ds.metricTab; render(); return; }
+  if (ds.days) { S.measure.days = +ds.days; render(); return; }
+  if (ds.docfilter) { S.docFilter = ds.docfilter; render(); return; }
+  if (ds.page && el.closest('.viewer')) { S.doc.page += +ds.page; S.doc.hl = ''; render(); return; }
+  if (ds.mode) { S.consult.mode = ds.mode; S.consult.run = null; render(); return; }
+  if (ds.expert) { S.consult.expert = ds.expert; render(); return; }
+  if (ds.ask) { e.preventDefault(); playRun(ds.ask); return; }
+  if (ds.askDoc) { const d = docById(ds.askDoc); S.consult.mode = 'consilium'; playRun(`Mit jelentenek a ${fmtDateLong(d.date)} lelet eltérései?`); return; }
+  if (ds.askLab) { S.consult.mode = 'single'; S.consult.expert = 'lab'; playRun(`Hogyan alakult a ${LAB_SERIES[ds.askLab].name} értékem?`); return; }
+  if (ds.nav && el.tagName === 'A') { if (ds.nav === 'consult') S.consult.run = null; }
+  if (ds.later) { e.preventDefault(); toast(`${el.textContent.trim()}: ez a képernyő a prototípus következő körében készül el.`); closeDrawer(); return; }
+  if (ds.proto) {
+    const [k, v] = ds.proto.split(':'); S[k] = v;
+    if (k === 'view') $('#stage').dataset.view = v;
+    if (k === 'theme') document.documentElement.dataset.theme = v;
+    $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === ds.proto));
+    if (k === 'state') render(); return;
+  }
+  switch (ds.action) {
+    case 'dismiss-insight': S.dismissedInsight = true; render(); toast('Az észrevételt elrejtetted. Az Észrevételek között továbbra is megtalálod.'); break;
+    case 'retry': setProto('state', 'loading'); setTimeout(() => setProto('state', 'normal'), reduceMotion() ? 0 : 1200); break;
+    case 'state-normal': setProto('state', 'normal'); break;
+    case 'retry-doc': { const fake = { status: 'processing' }; S.failedFixed = true; S.uploads.unshift(Object.assign(fake, { id: 'retry', title: 'beutalo_szkennelt.jpg', sp: 'gp', progress: 40, stepLabel: 'Újrafeldolgozás' }));
+      S.failedFixed = false; render(); setTimeout(() => { S.uploads = S.uploads.filter(u => u !== fake); S.failedFixed = true; render(); toast('Sikerült kiolvasni. Ellenőrizd a kinyert adatokat.'); }, reduceMotion() ? 0 : 2200); break; }
+    case 'clear-doc-filter': S.docFilter = 'all'; S.docQuery = ''; render(); break;
+    case 'edit-field': S.doc.editing = true; render(); $('#fld')?.focus(); break;
+    case 'reprocess': toast('Újrafeldolgozás elindítva. A kézzel javított mezőid megmaradnak.'); break;
+    case 'replay': playRun(); break;
+    case 'toggle-activity': S.consult.activityOpen = !S.consult.activityOpen; renderConsultParts(); break;
+    case 'toggle-urgent': S.consult.urgent = !S.consult.urgent; S.consult.run = null; render(); break;
+    case 'sync': $('#sync-text').textContent = 'Szinkronizálás…'; setTimeout(() => { $('#sync-text').textContent = 'Utolsó szinkron: most, Android app. Nincs új mérés.'; }, reduceMotion() ? 0 : 1200); break;
+    case 'add-measure': openMeasureForm(); break;
+    case 'menu': openMenu(); break;
+    case 'toast': toast(ds.msg); break;
+    case 'close-drawer': closeDrawer(); break;
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  if (f.dataset.action === 'ask') { const v = $('#ask-in').value.trim(); playRun(v || CONSULT_RUN.question); }
+  if (f.dataset.action === 'send') { const v = $('#composer-in').value.trim(); if (!v) { $('#composer-in').focus(); return; } playRun(v); toast('A prototípus egy előre rögzített választ mutat.'); }
+  if (f.dataset.action === 'save-field') { const id = currentRoute().id; S.doc.edited[id] = $('#fld').value; S.doc.editing = false; render(); toast('Mentve. Újrafeldolgozáskor sem írja felül a rendszer.'); }
+  if (f.dataset.action === 'save-measure') { closeDrawer(); toast('Mérés mentve, forrás: kézi bevitel.'); }
+  if (f.dataset.action === 'search') { const v = $('#global-q').value.trim(); S.docQuery = v; S.docFilter = 'all'; if (location.hash !== '#documents') location.hash = 'documents'; else render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-docq]')) { S.docQuery = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#doc-q'); i.focus(); i.setSelectionRange(pos, pos); }
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-upload]')) { Array.from(e.target.files).forEach(f => simulateUpload(f.name)); e.target.value = ''; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+$('#scrim').addEventListener('click', closeDrawer);
+document.addEventListener('dragover', e => { const z = e.target.closest?.('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('drag'); } });
+document.addEventListener('dragleave', e => { const z = e.target.closest?.('[data-drop]'); if (z) z.classList.remove('drag'); });
+document.addEventListener('drop', e => { const z = e.target.closest?.('[data-drop]'); if (!z) return; e.preventDefault(); z.classList.remove('drag'); Array.from(e.dataTransfer.files).forEach(f => simulateUpload(f.name)); });
+
+function setProto(k, v) { S[k] = v; $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `${k}:${v}`)); render(); }
+
+function openMenu() {
+  const items = [['search', 'Keresés'], ['timeline', 'Idővonal'], ['image', 'Fotónapló'], ['phone', 'Eszközök'], ['user', 'Profil'], ['settings', 'Beállítások']];
+  openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l]) => `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`).join('')}</nav>`);
+}
+function openMeasureForm() {
+  openDrawer('Mérés hozzáadása', `<form class="panel panel-pad" data-action="save-measure" style="display:grid;gap:14px">
+    <label class="small" for="mf-type"><b>Mérés</b></label><select id="mf-type" class="ask-input"><option>Vérnyomás</option><option>Testsúly</option><option>Pulzus</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span><label class="small" for="mf-sys"><b>Szisztolés</b> (Hgmm)</label><input id="mf-sys" class="ask-input" inputmode="numeric" value="118" style="width:100%"></span>
+    <span><label class="small" for="mf-dia"><b>Diasztolés</b> (Hgmm)</label><input id="mf-dia" class="ask-input" inputmode="numeric" value="76" style="width:100%"></span></div>
+    <label class="small" for="mf-when"><b>Időpont</b></label><input id="mf-when" class="ask-input" type="datetime-local" value="2026-11-17T20:30">
+    <button class="btn btn-primary">Mérés mentése</button></form>`);
+}
+
+/* ---------- init ---------- */
+const root = document.documentElement;
+S.theme = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+root.dataset.theme = S.theme;
+S.view = window.innerWidth < 700 ? 'mobile' : 'desktop';
+if (window.innerWidth < 500) $('#stage').classList.add('bare');
+$('#stage').dataset.view = S.view;
+$$('[data-proto]').forEach(b => { const [k, v] = b.dataset.proto.split(':'); b.setAttribute('aria-pressed', S[k] === v); });
+new MutationObserver(() => { const t = root.dataset.theme; if (t && t !== S.theme) { S.theme = t; $$('[data-proto^="theme:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `theme:${t}`)); } })
+  .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+render();
+})();

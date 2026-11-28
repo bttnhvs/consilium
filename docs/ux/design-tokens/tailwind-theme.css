@@ -1,0 +1,60 @@
+/*
+  Tailwind CSS v4 theme mapping for Consilium.
+  Import after tokens.css:  @import "tailwindcss"; @import "./tokens.css"; @import "./tailwind-theme.css";
+  "inline" makes utilities reference the runtime CSS variables, so dark mode
+  switches through tokens.css without dark: variants.
+*/
+
+@theme inline {
+  --font-sans: var(--hh-font-sans);
+
+  --color-bg: var(--hh-bg);
+  --color-surface: var(--hh-surface);
+  --color-surface-2: var(--hh-surface-2);
+  --color-paper: var(--hh-paper);
+  --color-ink: var(--hh-ink);
+  --color-ink-2: var(--hh-ink-2);
+  --color-ink-3: var(--hh-ink-3);
+  --color-line: var(--hh-line);
+  --color-line-strong: var(--hh-line-strong);
+  --color-line-control: var(--hh-line-control);
+  --color-accent: var(--hh-accent);
+  --color-accent-strong: var(--hh-accent-strong);
+  --color-accent-ink: var(--hh-accent-ink);
+  --color-accent-soft: var(--hh-accent-soft);
+  --color-focus: var(--hh-focus);
+  --color-range-band: var(--hh-range-band);
+  --color-warn: var(--hh-warn);
+  --color-warn-soft: var(--hh-warn-soft);
+  --color-critical: var(--hh-critical);
+  --color-critical-soft: var(--hh-critical-soft);
+  --color-info: var(--hh-info);
+  --color-info-soft: var(--hh-info-soft);
+  --color-low-confidence: var(--hh-low-confidence);
+  --color-sp-gp: var(--hh-sp-gp);
+  --color-sp-lab: var(--hh-sp-lab);
+  --color-sp-diet: var(--hh-sp-diet);
+  --color-sp-cardio: var(--hh-sp-cardio);
+  --color-sp-radio: var(--hh-sp-radio);
+  --color-sp-derm: var(--hh-sp-derm);
+  --color-sp-hand: var(--hh-sp-hand);
+  --color-sp-pharm: var(--hh-sp-pharm);
+  --color-sp-physio: var(--hh-sp-physio);
+
+  --text-xs: var(--hh-text-xs);
+  --text-sm: var(--hh-text-sm);
+  --text-base: var(--hh-text-base);
+  --text-md: var(--hh-text-md);
+  --text-lg: var(--hh-text-lg);
+  --text-xl: var(--hh-text-xl);
+  --text-2xl: var(--hh-text-2xl);
+
+  --radius-xs: var(--hh-radius-xs);
+  --radius-sm: var(--hh-radius-sm);
+  --radius-md: var(--hh-radius-md);
+  --radius-lg: var(--hh-radius-lg);
+  --radius-pill: var(--hh-radius-pill);
+
+  --shadow-overlay: var(--hh-shadow-overlay);
+  --ease-standard: var(--hh-ease);
+}

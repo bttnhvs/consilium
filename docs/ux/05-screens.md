@@ -1,0 +1,132 @@
+# Key screens
+
+The six screens in the prototype, with their layout on narrow (< 900 px) and wide containers, the content each block holds, and the copy for every state. Open `prototype/index.html` and use the bar at the top to switch view (Mobil / Asztali), theme (Világos / Sötét) and state (Normál / Üres / Betöltés / Hiba).
+
+UI copy is Hungarian here because it is the default locale; it goes into the i18n files, never into templates.
+
+---
+
+## 1. Áttekintés (Overview) `/`
+
+**Job:** in ten seconds, show what changed and what needs attention.
+
+| Block | Content | Narrow | Wide |
+| --- | --- | --- | --- |
+| Greeting | "Jó estét, Eszter" + date + one line on the latest sync | Full width | Full width |
+| Insight | Newest unread insight: finding as the title, numbers + citation, actions "Labortrend megnyitása", "Kérdezd a konzíliumot", "Elrejtés" | Full width | Full width |
+| Fresh readings | Four tiles: weight, blood pressure, pulse, latest out-of-range lab value | 2 × 2 grid | 4 in a row |
+| Ask | Question field + three suggested questions | Full width | Left column |
+| Recent documents | Last four rows, "Összes" link | Full width | Left column |
+| Upcoming | Reminders with a date block | Full width | Right column |
+| Devices | Each source with its last sync time | Full width | Right column |
+
+**States**
+- Empty: "Még nincs adatod. Tölts fel egy leletet vagy kösd össze a telefonodat…" + "Első lelet feltöltése".
+- Loading: skeleton of the title, four tiles and four rows.
+- Error: "Nem sikerült betölteni az áttekintést. A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra." + "Újrapróbálás".
+- No insight: the insight block is simply absent.
+
+---
+
+## 2. Dokumentumok `/documents`
+
+**Job:** add documents fast and find any of them.
+
+| Block | Content |
+| --- | --- |
+| Header | Title, count and oldest date |
+| Drop zone | Mobile: "Fotó készítése" (primary) + "Fájl kiválasztása". Desktop: drag and drop + "Fájl kiválasztása". Accepted formats and limit in one line |
+| Search | Full-text and meaning search across documents, including photographed ones |
+| Filters | Chips with counts: Mind, Labor, Zárójelentés, Képalkotó, Ambuláns, Egyéb |
+| List | Grouped by year, newest first; rows show processing, failed and needs-check states |
+
+**States**
+- Processing row: step label ("Átírás: 1/2 oldal", "Adatok kinyerése", "Indexelés a kereséshez") and a progress bar.
+- Failed row: "Nem sikerült kiolvasni: a kép elmosódott. Fotózd le újra jó fényben, vagy próbáld újra." + "Újra".
+- No search result: "Nincs találat. Próbálj rövidebb kifejezést, vagy kapcsold ki a szűrőt." + "Szűrők törlése".
+- Empty: "Még nincs feltöltött dokumentumod…" + "Első lelet feltöltése".
+- Error: as on Overview, with "a dokumentumokat".
+
+---
+
+## 3. Dokumentum `/documents/:id`
+
+**Job:** trust the extracted data by seeing it next to the original, and fix what the machine misread.
+
+| Block | Narrow | Wide (≥ 1000 px) |
+| --- | --- | --- |
+| Back link, title, type + date + institution, actions "Kérdezz erről", "Újrafeldolgozás" | Top | Top |
+| Viewer: original page, page navigation, highlight for a cited line or search hit | First | Left column (1.15 fr) |
+| Summary (marked as machine-generated) | Below viewer | Right column, sticky |
+| Extracted fields with confidence; low confidence highlighted with "Javítás" | Below | Right column |
+| Lab values: name (links to the trend), value + flag, range bar | Below | Right column |
+| Diagnoses and follow-ups, each with a citation (discharge summaries) | Below | Right column |
+
+**States:** not found ("Ez a dokumentum már nem létezik…" + back), original file unavailable (error with retry; extracted data still shown), still processing (viewer shows the pages done so far; fields appear as they are extracted).
+
+---
+
+## 4. Konzultáció `/consult`
+
+**Job:** ask a question, watch the specialists work, and check every claim against its source.
+
+| Block | Content |
+| --- | --- |
+| Header | Title, one-line explanation, mode switch "Konzílium" / "Egy szakértő" |
+| Specialist picker (single mode) | Nine tube-cap avatars with names, one selected |
+| Thread | User question bubble; agent activity panel; answer |
+| Side panel (wide only) | "Hogyan születik a válasz" in four numbered steps; previous conversations |
+| Composer | Multi-line field + send button; placeholder names the selected specialist ("Kérdezd a dietetikust…") |
+| Footer | "Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal." Always visible |
+
+**Answer structure:** GP summary author line → lead sentence → findings with left bars and citation tabs → what to do next (see your doctor) → collapsible specialist sections → "Kérdések a háziorvosodhoz".
+
+**States**
+- Running: activity rows move Vár → Dolgozik → Kész; tool calls appear as they happen; the answer area says "A válasz akkor érkezik, amikor a szakértők és az ellenőrzés végeztek."
+- Urgent: red banner first, "Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t." (Prototype: "Példa: sürgősségi jelzés" button.)
+- One specialist failed: answer is still shown; the failed row says "Hiba" and the GP summary names what is missing.
+- Empty (no conversation yet): explanation + two suggested questions.
+- Error: "A szakértők most nem érhetők el. Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, próbáld újra pár perc múlva."
+
+---
+
+## 5. Mérések `/measurements`
+
+**Job:** see how a measurement moves over time and where each reading came from.
+
+| Block | Content |
+| --- | --- |
+| Header | Title, one line on the data path, "Szinkronizálás", "Mérés hozzáadása" |
+| Sync status | "Utolsó szinkron: ma 7:21, Android app" |
+| Controls | Metric chips (Testsúly, Testzsír, Vérnyomás, Pulzus) and period (7 / 30 / 90 nap) |
+| Chart | Weight and body fat: faint daily dots + 7-day average. Blood pressure: systolic and diastolic lines with dashed 120 and 80 reference lines (ESH 2023 optimal range). Pulse: single line |
+| Stats | Average, lowest, highest (blood pressure: average, number of readings, highest) |
+| Recent readings | Last eight with value, source icon and name, time; readings at or above 130/85 tagged "Magasabb" |
+
+**States:** never synced (empty state: connect the Android app or add a reading by hand), sync running ("Szinkronizálás…"), nothing new ("Nincs új mérés"), permission revoked (banner with "Health Connect beállítások megnyitása"), error.
+
+Content to confirm before release: the blood-pressure reference lines and their source label.
+
+---
+
+## 6. Labortrendek `/labs`
+
+**Job:** see every lab value over time against its reference range, across different labs.
+
+| Block | Narrow | Wide |
+| --- | --- | --- |
+| Header: count of analytes, documents and labs; one line on name normalisation | Top | Top |
+| Analyte picker | Horizontal chips, out-of-range ones with an arrow | Left list (320 px): name, flag tag, latest value, compact range bar |
+| Analyte header: name, latest date, big value, flag | Below picker | Right column |
+| Chart: points per test date, labelled values, reference band, out-of-range points amber | | Right column |
+| Normalisation note when names differ: „D3-vitamin (25-OH)” és „25-OH-D-vitamin” | | Right column |
+| Values and sources table: date, result + flag, reference (hidden below 600 px), citation tab | | Right column |
+| "Kérdezd a laborértelmezőt" | | Right column |
+
+**States:** empty ("Még nincs laboreredményed. Tölts fel egy laborleletet…"), single measurement (chart shows one point with the band; text "Egy mérés: a trendhez legalább kettő kell"), loading, error.
+
+---
+
+## Not in the prototype yet
+
+Search results page, Timeline, Photo diary, Devices, Profile, Settings, onboarding (flow 1) and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.

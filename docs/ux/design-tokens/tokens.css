@@ -1,0 +1,197 @@
+/*
+ * Consilium design tokens
+ * Source of truth for colour, type, spacing, radius, elevation and motion.
+ * Consumed by: the UX prototype (inlined), Tailwind (tailwind-theme.css) and
+ * the Angular Material theme overrides. Change a value here, not in components.
+ *
+ * Direction: calm and clinical without being sterile. Surgical-scrub green as
+ * the single accent; specialty colours borrowed from blood-collection tube caps.
+ */
+
+:root {
+  /* ---------- Type ---------- */
+  --hh-font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Scale: 1.2 ratio on a 16px base */
+  --hh-text-xs: 0.8125rem;   /* 13px  captions, axis labels   */
+  --hh-text-sm: 0.875rem;    /* 14px  secondary text, chips   */
+  --hh-text-base: 1rem;      /* 16px  body                    */
+  --hh-text-md: 1.125rem;    /* 18px  card titles             */
+  --hh-text-lg: 1.375rem;    /* 22px  section titles          */
+  --hh-text-xl: 1.75rem;     /* 28px  screen titles           */
+  --hh-text-2xl: 2.25rem;    /* 36px  key figures             */
+
+  --hh-leading-tight: 1.2;
+  --hh-leading-snug: 1.35;
+  --hh-leading-body: 1.55;
+
+  --hh-weight-regular: 400;
+  --hh-weight-medium: 500;
+  --hh-weight-semibold: 600;
+  --hh-weight-bold: 700;
+
+  /* ---------- Space (4px grid) ---------- */
+  --hh-space-1: 4px;
+  --hh-space-2: 8px;
+  --hh-space-3: 12px;
+  --hh-space-4: 16px;
+  --hh-space-5: 20px;
+  --hh-space-6: 24px;
+  --hh-space-8: 32px;
+  --hh-space-10: 40px;
+  --hh-space-12: 48px;
+
+  /* ---------- Radius (by role, not one size for all) ---------- */
+  --hh-radius-xs: 4px;    /* range bars, tags          */
+  --hh-radius-sm: 6px;    /* chips, inputs             */
+  --hh-radius-md: 10px;   /* buttons, list groups      */
+  --hh-radius-lg: 14px;   /* panels, sheets            */
+  --hh-radius-pill: 999px;
+
+  /* ---------- Layout ---------- */
+  --hh-sidebar-width: 248px;
+  --hh-content-max: 1180px;
+  --hh-tabbar-height: 64px;
+  --hh-touch-target: 44px;
+  --hh-bp-desktop: 900px; /* container width where the sidebar appears */
+
+  /* ---------- Motion ---------- */
+  --hh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --hh-duration-fast: 120ms;
+  --hh-duration-base: 220ms;
+  --hh-duration-slow: 360ms;
+
+  /* ---------- Colour: light ---------- */
+  --hh-bg: #f2f5f3;
+  --hh-surface: #ffffff;
+  --hh-surface-2: #e9eeeb;      /* sunken areas, hover */
+  --hh-paper: #fdfdfb;          /* document page in the viewer */
+  --hh-ink: #17201c;            /* primary text */
+  --hh-ink-2: #46524d;          /* secondary text */
+  --hh-ink-3: #5f6b66;          /* tertiary text, axis labels */
+  --hh-line: #d7dfdb;
+  --hh-line-strong: #b4bfba;
+  --hh-line-control: #7c8883;   /* input and toggle borders: 3:1 against surface */
+
+  --hh-accent: #2b6a5c;         /* surgical-scrub green */
+  --hh-accent-strong: #1f5146;  /* hover, pressed */
+  --hh-accent-ink: #ffffff;     /* text on accent */
+  --hh-accent-soft: #deede8;    /* selected rows, accent tint */
+  --hh-focus: #2b6a5c;
+
+  --hh-range-band: #d6ebe3;     /* reference range fill in charts and range bars */
+
+  --hh-warn: #8f5300;           /* out of reference range */
+  --hh-warn-soft: #fbeed6;
+  --hh-critical: #b3261e;       /* urgent notices, failed states */
+  --hh-critical-soft: #fbe2df;
+  --hh-info: #2a5ca6;
+  --hh-info-soft: #e2ebf8;
+  --hh-low-confidence: #fff3c2; /* machine-extracted field that needs a check */
+
+  /* Specialty colours: blood-collection tube caps */
+  --hh-sp-gp: #2b6a5c;          /* háziorvos: the app's own voice */
+  --hh-sp-lab: #6a56a8;         /* laborértelmező: lavender (EDTA, haematology) */
+  --hh-sp-diet: #8a6210;        /* dietetikus: gold (serum, chemistry) */
+  --hh-sp-cardio: #ad3b33;      /* kardiológus: red */
+  --hh-sp-radio: #59646f;       /* radiológus: grey */
+  --hh-sp-derm: #a3466f;        /* bőrgyógyász: pink */
+  --hh-sp-hand: #1f6890;        /* kézsebész: light blue (citrate, coagulation) */
+  --hh-sp-pharm: #3448a0;       /* gyógyszerész: royal blue */
+  --hh-sp-physio: #4f6d1c;      /* gyógytornász: olive */
+
+  /* Elevation: only for things that float over content */
+  --hh-shadow-overlay: 0 12px 32px rgb(16 28 24 / 0.16), 0 2px 6px rgb(16 28 24 / 0.08);
+  --hh-scrim: rgb(14 22 19 / 0.42);
+
+  color-scheme: light;
+}
+
+/* ---------- Colour: dark (system preference) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hh-bg: #0f1412;
+    --hh-surface: #161d1a;
+    --hh-surface-2: #1e2723;
+    --hh-paper: #e9ebe7;
+    --hh-ink: #e3eae7;
+    --hh-ink-2: #b0bcb7;
+    --hh-ink-3: #94a19b;
+    --hh-line: #2a3430;
+    --hh-line-strong: #3d4945;
+  --hh-line-control: #6f7c77;
+    --hh-accent: #72c2ab;
+    --hh-accent-strong: #93d6c2;
+    --hh-accent-ink: #0b2620;
+    --hh-accent-soft: #1b3530;
+    --hh-focus: #93d6c2;
+    --hh-range-band: #1d3a33;
+    --hh-warn: #e9aa4c;
+    --hh-warn-soft: #3a2b12;
+    --hh-critical: #f2877c;
+    --hh-critical-soft: #3f1c19;
+    --hh-info: #8cb6f2;
+    --hh-info-soft: #1a2a40;
+    --hh-low-confidence: #3d3510;
+    --hh-sp-gp: #72c2ab;
+    --hh-sp-lab: #b0a1e6;
+    --hh-sp-diet: #dcb258;
+    --hh-sp-cardio: #f08e84;
+    --hh-sp-radio: #a9b4c0;
+    --hh-sp-derm: #e397bc;
+    --hh-sp-hand: #74bde3;
+    --hh-sp-pharm: #9fb0f3;
+    --hh-sp-physio: #aec96f;
+    --hh-shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+    --hh-scrim: rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Colour: dark (explicit choice) ---------- */
+:root[data-theme="dark"] {
+  --hh-bg: #0f1412;
+  --hh-surface: #161d1a;
+  --hh-surface-2: #1e2723;
+  --hh-paper: #e9ebe7;
+  --hh-ink: #e3eae7;
+  --hh-ink-2: #b0bcb7;
+  --hh-ink-3: #94a19b;
+  --hh-line: #2a3430;
+  --hh-line-strong: #3d4945;
+  --hh-line-control: #6f7c77;
+  --hh-accent: #72c2ab;
+  --hh-accent-strong: #93d6c2;
+  --hh-accent-ink: #0b2620;
+  --hh-accent-soft: #1b3530;
+  --hh-focus: #93d6c2;
+  --hh-range-band: #1d3a33;
+  --hh-warn: #e9aa4c;
+  --hh-warn-soft: #3a2b12;
+  --hh-critical: #f2877c;
+  --hh-critical-soft: #3f1c19;
+  --hh-info: #8cb6f2;
+  --hh-info-soft: #1a2a40;
+  --hh-low-confidence: #3d3510;
+  --hh-sp-gp: #72c2ab;
+  --hh-sp-lab: #b0a1e6;
+  --hh-sp-diet: #dcb258;
+  --hh-sp-cardio: #f08e84;
+  --hh-sp-radio: #a9b4c0;
+  --hh-sp-derm: #e397bc;
+  --hh-sp-hand: #74bde3;
+  --hh-sp-pharm: #9fb0f3;
+  --hh-sp-physio: #aec96f;
+  --hh-shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  --hh-scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hh-duration-fast: 0ms;
+    --hh-duration-base: 0ms;
+    --hh-duration-slow: 0ms;
+  }
+}

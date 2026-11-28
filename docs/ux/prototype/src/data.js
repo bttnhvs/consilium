@@ -1,0 +1,119 @@
+/* Fictional demo patient. Every name, institution and value here is invented. */
+const TODAY = new Date('2026-11-17T20:40:00');
+
+const PATIENT = { name: 'Szabó Eszter', first: 'Eszter', initials: 'SE', born: 1992, sex: 'nő' };
+
+const SPECIALISTS = {
+  gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ' },
+  lab:     { id: 'lab',     name: 'Laborértelmező',  short: 'LÉ', cls: 'sp-lab',     role: 'Laborértékek, referenciák, trendek' },
+  diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, testsúly, vitaminok' },
+  hand:    { id: 'hand',    name: 'Kézsebész',       short: 'KS', cls: 'sp-hand',    role: 'Kéz és csukló, műtét, rehabilitáció' },
+  derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrleletek, fotónapló' },
+  radio:   { id: 'radio',   name: 'Radiológus',      short: 'RA', cls: 'sp-radio',   role: 'Képalkotó leletek' },
+  cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Vérnyomás, pulzus' },
+  pharm:   { id: 'pharm',   name: 'Gyógyszerész',    short: 'GY', cls: 'sp-pharm',   role: 'Gyógyszerek, kölcsönhatások' },
+  physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség' }
+};
+
+const DOC_TYPES = {
+  lab: 'Laborlelet', discharge: 'Zárójelentés', imaging: 'Képalkotó lelet', outpatient: 'Ambuláns lap',
+  prescription: 'Recept', referral: 'Beutaló', rehab: 'Gyógytorna terv'
+};
+
+const DOCUMENTS = [
+  { id: 'lab-2026-10', type: 'lab', sp: 'lab', title: 'Laborvizsgálat: vérkép, vas, D-vitamin', date: '2026-10-14', inst: 'Belvárosi Labor Kft.', doctor: 'dr. Halász Judit', pages: 2, status: 'ready',
+    summary: 'Rutin laborvizsgálat. A D-vitamin (25-OH) 38 nmol/l, a referenciatartomány alatt. A ferritin 15 µg/l, a tartomány alsó határán. A vérkép többi eleme és a TSH a tartományon belül van.' },
+  { id: 'derm-2026-08', type: 'outpatient', sp: 'derm', title: 'Bőrgyógyászati anyajegyszűrés', date: '2026-08-30', inst: 'Dermacentrum Rendelő', doctor: 'dr. Fekete Ágnes', pages: 1, status: 'ready',
+    summary: 'Dermatoszkópos anyajegyszűrés. Kontroll 12 hónap múlva javasolt.' },
+  { id: 'rehab-2026-06', type: 'rehab', sp: 'physio', title: 'Gyógytorna terv: jobb csukló', date: '2026-06-20', inst: 'Fővárosi Kézsebészeti Centrum', doctor: 'Molnár Réka gyógytornász', pages: 1, status: 'ready',
+    summary: 'Hathetes gyakorlatsor műtét után: ín- és idegcsúsztató gyakorlatok, fokozatos szorítóerő-fejlesztés.' },
+  { id: 'hand-2026-06', type: 'discharge', sp: 'hand', title: 'Zárójelentés: kéztőalagút-műtét, jobb kéz', date: '2026-06-03', inst: 'Fővárosi Kézsebészeti Centrum', doctor: 'dr. Kertész Gábor', pages: 2, status: 'ready',
+    summary: 'Jobb oldali kéztőalagút-felszabadítás, szövődmény nélkül. Varratszedés 12–14 nap múlva, kontroll 6 hónap múlva.' },
+  { id: 'mri-2026-04', type: 'imaging', sp: 'radio', title: 'Csukló MR, jobb oldal', date: '2026-04-22', inst: 'Újbudai Diagnosztikai Központ', doctor: 'dr. Varga Tamás', pages: 1, status: 'ready',
+    summary: 'A nervus medianus a kéztőalagútban megvastagodott. Csonteltérés nem látható.' },
+  { id: 'lab-2026-03', type: 'lab', sp: 'lab', title: 'Laborvizsgálat: vérkép, vas, D-vitamin', date: '2026-03-10', inst: 'Belvárosi Labor Kft.', doctor: 'dr. Halász Judit', pages: 2, status: 'ready',
+    summary: 'A D-vitamin 41 nmol/l, a referenciatartomány alatt. A ferritin 22 µg/l.' },
+  { id: 'lab-2025-09', type: 'lab', sp: 'lab', title: 'Laborvizsgálat: kontroll', date: '2025-09-05', inst: 'Kelenföldi Rendelőintézet', doctor: 'dr. Pap Zoltán', pages: 1, status: 'ready',
+    summary: 'A D3-vitamin (25-OH) 58 nmol/l. A ferritin 34 µg/l. A vérkép a tartományon belül.' },
+  { id: 'ref-2025-08', type: 'referral', sp: 'gp', title: 'Beutaló: kézsebészet', date: '2025-08-28', inst: 'Háziorvosi rendelő, VIII. ker.', doctor: 'dr. Lengyel Anna', pages: 1, status: 'ready',
+    summary: 'Beutaló kézsebészeti vizsgálatra jobb kéz zsibbadása miatt.' }
+];
+
+/* Lab history. Two institutions name the same analyte differently: normalisation joins them. */
+const LAB_SERIES = {
+  vitd: { name: 'D-vitamin (25-OH)', unit: 'nmol/l', lo: 75, hi: 250, decimals: 0, points: [
+    { date: '2025-09-05', v: 58, doc: 'lab-2025-09', page: 1, raw: 'D3-vitamin (25-OH)' },
+    { date: '2026-03-10', v: 41, doc: 'lab-2026-03', page: 1, raw: '25-OH-D-vitamin' },
+    { date: '2026-10-14', v: 38, doc: 'lab-2026-10', page: 1, raw: '25-OH-D-vitamin' } ] },
+  ferritin: { name: 'Ferritin', unit: 'µg/l', lo: 15, hi: 150, decimals: 0, points: [
+    { date: '2025-09-05', v: 34, doc: 'lab-2025-09', page: 1 },
+    { date: '2026-03-10', v: 22, doc: 'lab-2026-03', page: 1 },
+    { date: '2026-10-14', v: 15, doc: 'lab-2026-10', page: 1 } ] },
+  hgb: { name: 'Hemoglobin', unit: 'g/l', lo: 120, hi: 160, decimals: 0, points: [
+    { date: '2025-09-05', v: 131, doc: 'lab-2025-09', page: 1 },
+    { date: '2026-03-10', v: 126, doc: 'lab-2026-03', page: 1 },
+    { date: '2026-10-14', v: 121, doc: 'lab-2026-10', page: 1 } ] },
+  iron: { name: 'Vas (szérum)', unit: 'µmol/l', lo: 9, hi: 30, decimals: 1, points: [
+    { date: '2026-03-10', v: 12.4, doc: 'lab-2026-03', page: 1 },
+    { date: '2026-10-14', v: 9.8, doc: 'lab-2026-10', page: 1 } ] },
+  tsh: { name: 'TSH', unit: 'mIU/l', lo: 0.4, hi: 4.0, decimals: 1, points: [
+    { date: '2025-09-05', v: 1.9, doc: 'lab-2025-09', page: 1 },
+    { date: '2026-03-10', v: 2.2, doc: 'lab-2026-03', page: 2 },
+    { date: '2026-10-14', v: 2.4, doc: 'lab-2026-10', page: 2 } ] },
+  b12: { name: 'B12-vitamin', unit: 'pmol/l', lo: 145, hi: 569, decimals: 0, points: [
+    { date: '2026-03-10', v: 342, doc: 'lab-2026-03', page: 2 },
+    { date: '2026-10-14', v: 318, doc: 'lab-2026-10', page: 2 } ] },
+  chol: { name: 'Koleszterin (összes)', unit: 'mmol/l', lo: 0, hi: 5.2, decimals: 1, points: [
+    { date: '2025-09-05', v: 4.4, doc: 'lab-2025-09', page: 1 },
+    { date: '2026-10-14', v: 4.6, doc: 'lab-2026-10', page: 2 } ] }
+};
+
+/* Deterministic simulated measurements for the last 90 days */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MEASUREMENTS = (() => {
+  const rnd = mulberry32(17);
+  const weight = [], fat = [], bp = [];
+  for (let d = 89; d >= 0; d--) {
+    const day = new Date(TODAY); day.setDate(day.getDate() - d);
+    const t = (89 - d) / 89;
+    if (rnd() > 0.18 || d === 0) {
+      const at = new Date(day); at.setHours(7, 8 + Math.floor(rnd() * 10), 0, 0);
+      const w = 64.5 - 1.4 * t + (rnd() - 0.5) * 0.6;
+      weight.push({ at, v: Math.round(w * 10) / 10, src: 'xiaomi' });
+      fat.push({ at, v: Math.round((27.9 - 0.7 * t + (rnd() - 0.5) * 0.5) * 10) / 10, src: 'xiaomi' });
+    }
+    if (rnd() > 0.35 || d < 2) {
+      const at = new Date(day); at.setHours(7, 15 + Math.floor(rnd() * 10), 0, 0);
+      let s = Math.round(116 + (rnd() - 0.5) * 10), di = Math.round(75 + (rnd() - 0.5) * 8), p = Math.round(65 + (rnd() - 0.5) * 10);
+      if (d === 23) { s = 134; di = 86; p = 78; }
+      bp.push({ at, sys: s, dia: di, pulse: p, src: d === 41 ? 'manual' : 'omron' });
+    }
+  }
+  const last = bp[bp.length - 1]; last.sys = 117; last.dia = 75; last.pulse = 64;
+  weight[weight.length - 1].v = 63.1; fat[fat.length - 1].v = 27.2;
+  return { weight, fat, bp };
+})();
+
+const SOURCES = {
+  xiaomi: 'Xiaomi mérleg',
+  omron: 'Omron vérnyomásmérő',
+  manual: 'Kézi bevitel'
+};
+
+const REMINDERS = [
+  { date: '2026-12-03', title: 'Kézsebészeti kontroll', sub: 'Fővárosi Kézsebészeti Centrum, 6 hónapos kontroll', sp: 'hand' },
+  { date: '2027-01-12', title: 'Kontroll labor esedékes', sub: 'A háziorvosod 3 hónapos kontrollt javasolt', sp: 'lab' },
+  { date: '2027-08-30', title: 'Anyajegyszűrés', sub: 'Éves kontroll a bőrgyógyászati lelet szerint', sp: 'derm' }
+];
+
+/* The recorded consilium run shown on the consult screen */
+const CONSULT_RUN = {
+  question: 'Mostanában sokat fáradok. Mit mutatnak a legutóbbi leleteim?',
+  router: ['lab', 'diet', 'gp'],
+  agents: [
+    { sp: 'lab', seconds: 6.2, tools: ['Labortrend: D-vitamin (25-OH)', 'Labortrend: Ferritin', 'Labortrend: Hemoglobin', 'Labortrend: TSH'] },
+    { sp: 'diet', seconds: 4.8, tools: ['Mérések: testsúly, 30 nap', 'Keresés a dokumentumokban: étrend, vitamin'] },
+    { sp: 'gp', seconds: 3.1, tools: ['Összegzés a szakértői válaszokból'] }
+  ],
+  safety: 'Biztonsági ellenőrzés: nincs diagnózis, nincs gyógyszer-javaslat'
+};
