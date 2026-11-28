@@ -114,7 +114,8 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 | Tábla | Fő mezők | Megjegyzés |
 | --- | --- | --- |
-| `users` | email, password\_hash, locale, is\_demo | A demo felhasználó csak olvashat. |
+| `users` | email, password\_hash, locale, is\_demo | Az e-mail kisbetűsítve, `lower(email)` egyedi indexszel. A demo felhasználó csak olvashat. |
+| `sessions` | user\_id, token\_hash, created\_at, last\_seen\_at, expires\_at | Szerveroldali munkamenet. A sütiben véletlen token van, itt csak a SHA-256 hash-e; a sor törlése azonnal kijelentkeztet. |
 | `health_profiles` | user\_id, birth\_date, sex, height\_cm, blood\_type, notes | Egy sor felhasználónként; minden ágens megkapja. |
 | `conditions` | name, icd10\_code, status (active, resolved), since, source\_document\_id | Ismert betegségek, állapotok. |
 | `allergies` | substance, reaction, severity |  |
