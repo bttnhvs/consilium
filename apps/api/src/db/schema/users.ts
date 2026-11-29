@@ -4,6 +4,7 @@ import {
   check,
   pgTable,
   text,
+  timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { id, timestamps } from './columns';
@@ -21,6 +22,11 @@ export const users = pgTable(
       .default('hu'),
     /** The demo user is read-only (Phase 8). */
     isDemo: boolean('is_demo').notNull().default(false),
+    /**
+     * When the user agreed that document content is sent to the AI providers
+     * (docs/ux/01-user-flows.md, Flow 1 step 2). Null: uploads stay disabled.
+     */
+    aiConsentAt: timestamp('ai_consent_at', { withTimezone: true }),
     ...timestamps(),
   },
   (t) => [

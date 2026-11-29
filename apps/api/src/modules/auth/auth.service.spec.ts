@@ -27,6 +27,7 @@ class FakeUsers {
       passwordHash: values.passwordHash,
       locale: values.locale ?? 'hu',
       isDemo: values.isDemo ?? false,
+      aiConsentAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

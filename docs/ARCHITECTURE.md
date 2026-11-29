@@ -114,14 +114,14 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 | Tábla | Fő mezők | Megjegyzés |
 | --- | --- | --- |
-| `users` | email, password\_hash, locale, is\_demo | Az e-mail kisbetűsítve, `lower(email)` egyedi indexszel. A demo felhasználó csak olvashat. |
+| `users` | email, password\_hash, locale, is\_demo, ai\_consent\_at | Az e-mail kisbetűsítve, `lower(email)` egyedi indexszel. A demo felhasználó csak olvashat. Az `ai_consent_at` a hozzájárulás ideje (az AI-szolgáltatók megkapják a dokumentumok tartalmát); amíg üres, feltöltés nincs. |
 | `sessions` | user\_id, token\_hash, created\_at, last\_seen\_at, expires\_at | Szerveroldali munkamenet. A sütiben véletlen token van, itt csak a SHA-256 hash-e; a sor törlése azonnal kijelentkeztet. |
 | `health_profiles` | user\_id, birth\_date, sex, height\_cm, blood\_type, notes | Egy sor felhasználónként; minden ágens megkapja. |
 | `conditions` | name, icd10\_code, status (active, resolved), since, source\_document\_id | Ismert betegségek, állapotok. |
 | `allergies` | substance, reaction, severity |  |
 | `medications` | name, active\_ingredient, dose, schedule, kind (drug, supplement), start\_date, end\_date | Gyógyszer és vitamin egy táblában. |
-| `documents` | title, doc\_type, specialty, document\_date, institution, doctor, language, status, storage\_key, mime, page\_count, sha256, summary, extraction (jsonb) | `status`: uploaded, processing, ready, failed. A `sha256` szűri a duplikátumot. |
-| `document_pages` | document\_id, page\_no, image\_key, text | Oldalankénti átírt szöveg és renderelt kép. |
+| `documents` | title, original\_name, doc\_type, specialty, document\_date, institution, doctor, language, status, processing\_step, processed\_pages, failure\_code, storage\_key, mime, size\_bytes, page\_count, sha256, summary, extraction (jsonb), user\_overrides (jsonb), processed\_at | `status`: uploaded, processing, ready, failed; a `processing_step` (queued, transcribing, extracting) és a `processed_pages` a sor élő állapota, a `failure_code` az olvasható hibaok. A `(user_id, sha256)` egyedi: duplikátumnál a meglévő dokumentum jön vissza. A több fotóból álló lelet feltöltéskor egy PDF-fé fűződik, így a `storage_key` mindig egy fájl. Az `extraction` a gépi kimenet, a `user_overrides` a felhasználó javításai; a kettő külön van, és a javítás mindig nyer. Az `original_name` csak megjelenítésre szolgál, útvonalba sosem kerül. |
+| `document_pages` | document\_id, user\_id, page\_no, image\_key, text | Oldalankénti átírt szöveg. A `user_id` ismétlődik, hogy minden lekérdezés közvetlenül szűrhessen rá. |
 | `document_chunks` | document\_id, page\_no, content, embedding (vector), tsv (tsvector) | A keresés egysége; HNSW index az embeddingen, GIN a tsv-n. |
 | `lab_results` | document\_id, analyte\_key, analyte\_name, value\_num, value\_text, unit, ref\_low, ref\_high, flag, measured\_at | Az `analyte_key` normalizált név, ettől lesz trend. |
 | `measurements` | metric, value, unit, measured\_at, source, connection\_id, external\_id | Egyedi kulcs: (user\_id, source, external\_id), így az újraszinkron nem duplikál. |
@@ -130,7 +130,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `symptom_entries` | entry\_date, text, tags, severity |  |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
 | `messages` | conversation\_id, role, content, agent\_id, citations (jsonb) | Hivatkozás: document\_id, page\_no, idézet. |
-| `agent_runs` | conversation\_id, message\_id, agent\_id, model, status, input\_tokens, output\_tokens, duration\_ms, tool\_calls (jsonb), error | Megfigyelhetőség és költségkövetés. |
+| `agent_runs` | user\_id, conversation\_id, message\_id, document\_id, agent\_id, model, status, input\_tokens, output\_tokens, cache\_read\_tokens, cache\_write\_tokens, duration\_ms, tool\_calls (jsonb), error | Megfigyelhetőség és költségkövetés; az 1. fázistól (a feldolgozás is hív modellt, pl. `ingestion.transcribe`). Promptot, dokumentumszöveget és modellkimenetet nem tárol. |
 | `insights` | kind, severity, title, body, refs (jsonb), status (new, seen, dismissed) | Proaktív észrevételek. |
 | `reminders` | kind, title, due\_at, recurrence, done\_at | Kontroll, szűrés, gyógyszer. |
 | `share_links` | token\_hash, document\_ids, expires\_at, revoked\_at | Megosztás orvossal. |
