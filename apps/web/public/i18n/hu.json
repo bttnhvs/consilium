@@ -1,5 +1,61 @@
 {
   "app": {
     "name": "Consilium"
+  },
+  "nav": {
+    "overview": "Áttekintés"
+  },
+  "languages": {
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "auth": {
+    "email": "E-mail-cím",
+    "password": "Jelszó",
+    "showPassword": "Jelszó megjelenítése",
+    "hidePassword": "Jelszó elrejtése",
+    "logout": "Kijelentkezés",
+    "login": {
+      "title": "Belépés",
+      "heading": "Belépés",
+      "lead": "Lépj be, és folytasd ott, ahol abbahagytad.",
+      "submit": "Belépés",
+      "submitting": "Belépés…",
+      "noAccount": "Még nincs fiókod?",
+      "registerLink": "Regisztráció"
+    },
+    "register": {
+      "title": "Regisztráció",
+      "heading": "Fiók létrehozása",
+      "lead": "A leleteidet és a méréseidet csak te látod a fiókodban.",
+      "passwordHint": "Legalább 10 karakter. Egy hosszabb mondatot könnyebb megjegyezni, mint egy bonyolult szót.",
+      "language": "A felület nyelve",
+      "submit": "Fiók létrehozása",
+      "submitting": "Fiók létrehozása…",
+      "noMarketing": "Nem küldünk hírlevelet és reklámot.",
+      "haveAccount": "Van már fiókod?",
+      "loginLink": "Belépés"
+    },
+    "validation": {
+      "emailRequired": "Add meg az e-mail-címedet.",
+      "emailInvalid": "Ez nem tűnik e-mail-címnek. Példa: nev@pelda.hu",
+      "passwordRequired": "Add meg a jelszavadat.",
+      "passwordTooShort": "A jelszó legalább {{min}} karakter legyen.",
+      "passwordTooLong": "A jelszó legfeljebb {{max}} karakter lehet."
+    }
+  },
+  "errors": {
+    "bad_request": "A kérést nem tudtuk feldolgozni. Frissítsd az oldalt, majd próbáld újra.",
+    "validation_failed": "Néhány mező hibás. Javítsd a jelölt mezőket.",
+    "unauthorized": "Lejárt a belépésed. Lépj be újra.",
+    "invalid_credentials": "Hibás e-mail-cím vagy jelszó.",
+    "forbidden": "Ehhez a művelethez nincs jogosultságod.",
+    "not_found": "Nem találjuk, amit keresel.",
+    "conflict": "Közben valami megváltozott. Frissítsd az oldalt, majd próbáld újra.",
+    "email_taken": "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy adj meg másik címet.",
+    "payload_too_large": "A fájl túl nagy.",
+    "rate_limited": "Túl sok próbálkozás. Várj egy percet, majd próbáld újra.",
+    "internal_error": "Váratlan hiba történt a szerveren. Próbáld újra pár perc múlva.",
+    "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
   }
 }

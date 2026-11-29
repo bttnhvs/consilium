@@ -1,5 +1,61 @@
 {
   "app": {
     "name": "Consilium"
+  },
+  "nav": {
+    "overview": "Overview"
+  },
+  "languages": {
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "auth": {
+    "email": "Email address",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "logout": "Sign out",
+    "login": {
+      "title": "Sign in",
+      "heading": "Sign in",
+      "lead": "Sign in and pick up where you left off.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "No account yet?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "heading": "Create your account",
+      "lead": "Only you can see the documents and readings in your account.",
+      "passwordHint": "At least 10 characters. A longer phrase is easier to remember than a complicated word.",
+      "language": "Interface language",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "noMarketing": "We do not send newsletters or marketing.",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    },
+    "validation": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "This does not look like an email address. Example: name@example.com",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least {{min}} characters.",
+      "passwordTooLong": "Use at most {{max}} characters."
+    }
+  },
+  "errors": {
+    "bad_request": "We could not process the request. Refresh the page and try again.",
+    "validation_failed": "Some fields need fixing. Check the highlighted fields.",
+    "unauthorized": "Your session has ended. Sign in again.",
+    "invalid_credentials": "Wrong email address or password.",
+    "forbidden": "You do not have permission for this.",
+    "not_found": "We could not find what you were looking for.",
+    "conflict": "Something changed in the meantime. Refresh the page and try again.",
+    "email_taken": "An account with this email address already exists. Sign in, or use another address.",
+    "payload_too_large": "The file is too large.",
+    "rate_limited": "Too many attempts. Wait a minute, then try again.",
+    "internal_error": "Something went wrong on the server. Try again in a few minutes.",
+    "network_error": "We could not reach the server. Check your internet connection, then try again."
   }
 }

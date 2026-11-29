@@ -1,0 +1,86 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (serverError(); as key) {
+    <div class="alert alert-critical" role="alert">
+      <svg lucideCircleExclamationPoint aria-hidden="true"></svg>
+      <span>{{ key | transloco }}</span>
+    </div>
+  }
+
+  <div class="field">
+    <label for="auth-email">{{ 'auth.email' | transloco }}</label>
+    <input
+      id="auth-email"
+      class="input"
+      type="email"
+      formControlName="email"
+      autocomplete="email"
+      inputmode="email"
+      spellcheck="false"
+      [attr.aria-invalid]="emailError() !== null"
+      [attr.aria-describedby]="emailError() ? 'auth-email-error' : null"
+    />
+    @if (emailError(); as error) {
+      <p class="error" id="auth-email-error">
+        <svg
+          lucideCircleExclamationPoint
+          class="sm"
+          [size]="16"
+          aria-hidden="true"
+        ></svg>
+        {{ error.key | transloco: error.params }}
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="auth-password">{{ 'auth.password' | transloco }}</label>
+    <hh-password-field
+      inputId="auth-password"
+      [control]="form.controls.password"
+      [autocomplete]="mode === 'register' ? 'new-password' : 'current-password'"
+      [invalid]="passwordError() !== null"
+      [describedBy]="
+        passwordError()
+          ? 'auth-password-error'
+          : mode === 'register'
+            ? 'auth-password-hint'
+            : null
+      "
+    />
+    @if (passwordError(); as error) {
+      <p class="error" id="auth-password-error">
+        <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg>
+        {{ error.key | transloco: error.params }}
+      </p>
+    } @else if (mode === 'register') {
+      <p class="hint" id="auth-password-hint">
+        {{ 'auth.register.passwordHint' | transloco }}
+      </p>
+    }
+  </div>
+
+  @if (mode === 'register') {
+    <div class="field">
+      <label for="auth-locale">{{
+        'auth.register.language' | transloco
+      }}</label>
+      <select id="auth-locale" class="input" formControlName="locale">
+        @for (code of locales; track code) {
+          <option [value]="code">{{ 'languages.' + code | transloco }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <button
+    class="btn btn-primary submit"
+    type="submit"
+    [disabled]="pending()"
+    [attr.aria-busy]="pending()"
+  >
+    {{
+      (pending() ? 'auth.' + mode + '.submitting' : 'auth.' + mode + '.submit')
+        | transloco
+    }}
+  </button>
+</form>

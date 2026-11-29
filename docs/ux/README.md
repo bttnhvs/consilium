@@ -55,4 +55,4 @@ Approved on: ____________ by: ____________
 
 - Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
 - Xiaomi scale via Zepp Life may not reach Health Connect; the Devices screen design depends on that answer (see ARCHITECTURE.md).
-- Screens not designed yet: search results, timeline, photo diary, devices, profile, settings, onboarding, Android-only capture and permission screens.
+- Screens not designed yet: search results, timeline, photo diary, devices, profile, settings, onboarding (consent and profile steps), Android-only capture and permission screens. Sign-in and registration were added in Phase 0, see `05-screens.md`.

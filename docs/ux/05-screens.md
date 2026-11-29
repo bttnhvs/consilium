@@ -127,6 +127,32 @@ Content to confirm before release: the blood-pressure reference lines and their 
 
 ---
 
+## Sign-in: Belépés `/login` and Regisztráció `/register`
+
+Added in Phase 0, built from the component set without a prototype screen (owner decision). Screenshots in the browser match this description.
+
+**Job:** get in, or create an account, with as little as possible between the user and the app.
+
+| Block | Content |
+| --- | --- |
+| Brand | Tube-cap mark + "Consilium", above the card |
+| Card (`.panel`) | h1, one lead sentence, the form |
+| Login form | E-mail-cím, Jelszó (show/hide toggle), primary button "Belépés" |
+| Register form | E-mail-cím, Jelszó with hint "Legalább 10 karakter…", "A felület nyelve" select (switches the UI at once), primary button "Fiók létrehozása", note "Nem küldünk hírlevelet és reklámot." |
+| Footer link | "Még nincs fiókod? Regisztráció" / "Van már fiókod? Belépés" |
+
+**Layout:** one column, max 420 px, centred; 16 px gutter at 375 px, more top space from 480 px. No sidebar or tab bar.
+
+**States**
+- Field errors appear under the field after leaving it or on submit: `aria-invalid`, `aria-describedby`, critical colour plus an icon.
+- Server errors appear as a `role="alert"` box at the top of the form: "Hibás e-mail-cím vagy jelszó.", "Ezzel az e-mail-címmel már van fiók…", "Túl sok próbálkozás. Várj egy percet…", "Nem értük el a szervert…".
+- Pending: the button is disabled, `aria-busy`, label "Belépés…" / "Fiók létrehozása…".
+- After login the user returns to the page they asked for (`returnUrl`, same-app paths only); after registration to the overview.
+
+The consent, profile and "add data now?" steps of Flow 1 come with the phases that need them (consent before the first upload, Phase 1).
+
+---
+
 ## Not in the prototype yet
 
 Search results page, Timeline, Photo diary, Devices, Profile, Settings, onboarding (flow 1) and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.

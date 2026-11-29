@@ -1,0 +1,33 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import type { LoginDto, RegisterDto, UserDto } from '@consilium/shared';
+import { firstValueFrom } from 'rxjs';
+import { API_BASE } from '../api/api-error';
+
+/** HTTP calls for /auth. The session itself is an httpOnly cookie. */
+@Injectable({ providedIn: 'root' })
+export class AuthApi {
+  private readonly http = inject(HttpClient);
+
+  me(): Promise<UserDto> {
+    return firstValueFrom(this.http.get<UserDto>(`${API_BASE}/auth/me`));
+  }
+
+  login(dto: LoginDto): Promise<UserDto> {
+    return firstValueFrom(
+      this.http.post<UserDto>(`${API_BASE}/auth/login`, dto),
+    );
+  }
+
+  register(dto: RegisterDto): Promise<UserDto> {
+    return firstValueFrom(
+      this.http.post<UserDto>(`${API_BASE}/auth/register`, dto),
+    );
+  }
+
+  logout(): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${API_BASE}/auth/logout`, null),
+    );
+  }
+}

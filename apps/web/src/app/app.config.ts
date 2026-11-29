@@ -1,4 +1,8 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+} from '@angular/common/http';
 import {
   type ApplicationConfig,
   inject,
@@ -6,12 +10,14 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 import { locales } from '@consilium/shared';
 import { provideTransloco } from '@jsverse/transloco';
 import { provideLucideConfig } from '@lucide/angular';
 import { appRoutes } from './app.routes';
+import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 import { LanguageService } from './core/i18n/language.service';
+import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
 import { ThemeService } from './core/theme/theme.service';
 
@@ -19,7 +25,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
-    provideHttpClient(withFetch()),
+    { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
+    provideHttpClient(withFetch(), withInterceptors([unauthorizedInterceptor])),
     provideTransloco({
       config: {
         availableLangs: [...locales],

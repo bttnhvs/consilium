@@ -1,0 +1,87 @@
+import { computed, inject } from '@angular/core';
+import type { LoginDto, RegisterDto, UserDto } from '@consilium/shared';
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withMethods,
+  withState,
+} from '@ngrx/signals';
+import { toClientError } from '../api/api-error';
+import { LanguageService } from '../i18n/language.service';
+import { AuthApi } from './auth.api';
+
+export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
+
+interface AuthState {
+  user: UserDto | null;
+  status: SessionStatus;
+}
+
+const initialState: AuthState = { user: null, status: 'unknown' };
+
+/**
+ * The signed-in user. `ensureSession` asks the API once per page load
+ * (GET /auth/me); guards await it before deciding.
+ */
+export const AuthStore = signalStore(
+  { providedIn: 'root' },
+  withState(initialState),
+  withComputed(({ status }) => ({
+    isAuthenticated: computed(() => status() === 'authenticated'),
+  })),
+  withMethods(
+    (store, api = inject(AuthApi), language = inject(LanguageService)) => {
+      let pending: Promise<void> | null = null;
+
+      const signedIn = (user: UserDto) => {
+        patchState(store, { user, status: 'authenticated' });
+        language.use(user.locale);
+      };
+
+      return {
+        ensureSession(): Promise<void> {
+          if (store.status() !== 'unknown') {
+            return Promise.resolve();
+          }
+          pending ??= api
+            .me()
+            .then(signedIn)
+            .catch(() => patchState(store, { user: null, status: 'anonymous' }))
+            .finally(() => (pending = null));
+          return pending;
+        },
+
+        /** Rejects with a ClientError the form can show. */
+        async login(dto: LoginDto): Promise<void> {
+          try {
+            signedIn(await api.login(dto));
+          } catch (error) {
+            throw toClientError(error);
+          }
+        },
+
+        async register(dto: RegisterDto): Promise<void> {
+          try {
+            signedIn(await api.register(dto));
+          } catch (error) {
+            throw toClientError(error);
+          }
+        },
+
+        async logout(): Promise<void> {
+          try {
+            await api.logout();
+          } finally {
+            patchState(store, { user: null, status: 'anonymous' });
+          }
+        },
+
+        /** The server said 401: the session is gone. */
+        sessionExpired(): void {
+          patchState(store, { user: null, status: 'anonymous' });
+        },
+      };
+    },
+  ),
+);

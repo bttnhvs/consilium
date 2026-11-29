@@ -9,7 +9,8 @@ export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // Not PORT: the Angular dev server also reads PORT, and Nx loads .env into every task.
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   WEB_ORIGIN: z.url().default('http://localhost:4200'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** Sliding session lifetime: each use extends it by this many days. */

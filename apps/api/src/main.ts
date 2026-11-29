@@ -21,8 +21,8 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const config = app.get<AppConfig>(APP_CONFIG);
-  await app.listen(config.PORT);
-  app.get(Logger).log(`API listening on port ${config.PORT}`);
+  await app.listen(config.API_PORT);
+  app.get(Logger).log(`API listening on port ${config.API_PORT}`);
 
   // Lets `nx serve` know the server is ready.
   if (process.env['NX_READY_SIGNAL_SOCKET']) {
