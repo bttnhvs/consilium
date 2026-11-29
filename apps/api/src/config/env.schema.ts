@@ -15,6 +15,8 @@ export const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** Sliding session lifetime: each use extends it by this many days. */
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+  /** Login/register attempts per minute per IP. Raised only for e2e runs. */
+  AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),

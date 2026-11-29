@@ -9,7 +9,9 @@
     "format": "nx format:write",
     "db:generate": "drizzle-kit generate --config apps/api/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config apps/api/drizzle.config.ts",
-    "db:studio": "drizzle-kit studio --config apps/api/drizzle.config.ts"
+    "db:studio": "drizzle-kit studio --config apps/api/drizzle.config.ts",
+    "e2e": "nx run web-e2e:e2e",
+    "e2e:docker": "docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp --ipc=host --add-host=host.docker.internal:host-gateway -e CI -e E2E_EXTERNAL_SERVER=1 -e \"E2E_HOST_RESOLVER_RULES=MAP localhost host.docker.internal\" -v \"$PWD\":/repo -w /repo/apps/web-e2e mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --workers=1"
   },
   "private": true,
   "dependencies": {

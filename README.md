@@ -1,0 +1,102 @@
+# Consilium
+
+A personal health record with a team of AI specialists. You upload medical documents (PDFs and phone photos), keep readings from smart devices in one place, and ask questions that a coordinator agent routes to specialists (dietitian, lab analyst, cardiologist and others). Every claim in an answer links to the page of your own document it came from.
+
+Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
+
+> **Status: Phase 0 (foundations) of 9.** Sign-up, sign-in, the app shell with navigation, and the empty overview work end to end. Documents, search, lab trends, the agents and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+
+| Desktop                                                       | Mobile, dark theme                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| ![Overview on desktop](docs/screenshots/overview-desktop.png) | ![Overview on a 375 px phone, dark theme](docs/screenshots/overview-mobile-dark.png) |
+
+All data shown is fictional.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[Angular web app]
+    A[Android app<br/>Capacitor + Health Connect]
+  end
+  subgraph API[NestJS API /api/v1]
+    AU[Auth and sessions]
+    D[Documents]
+    S[Hybrid search]
+    O[Agent orchestrator<br/>router → specialists → synthesiser → safety review]
+  end
+  WK[Worker<br/>pg-boss jobs: transcribe, extract, index]
+  PG[(PostgreSQL 18<br/>pgvector + full-text)]
+  OS[(S3-compatible storage<br/>encrypted files)]
+  LLM[Claude API]
+  EMB[Embedding provider]
+
+  W --> API
+  A --> API
+  API --> PG
+  API --> OS
+  WK --> PG
+  WK --> OS
+  WK --> LLM
+  WK --> EMB
+  O --> LLM
+```
+
+Built so far: the web app, the API with auth and sessions, and PostgreSQL. The other boxes are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
+
+## Stack
+
+| Layer    | Choice                                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo | Nx 24, pnpm                                                                                                                                                |
+| Web      | Angular 22 (standalone, zoneless, signals), NgRx Signal Store, Angular Material themed from design tokens, Tailwind CSS 4, Transloco (hu/en), Lucide icons |
+| API      | NestJS 12, REST + SSE, Zod validation shared with the web app                                                                                              |
+| Data     | PostgreSQL 18 with pgvector, Drizzle ORM and migrations                                                                                                    |
+| Storage  | S3-compatible (RustFS locally, Cloudflare R2 planned)                                                                                                      |
+| AI       | Claude API through `@anthropic-ai/sdk` (from Phase 1)                                                                                                      |
+| Tests    | Vitest (unit), Playwright (end to end), GitHub Actions                                                                                                     |
+
+## Run it locally
+
+Requirements: Node 24, pnpm (`corepack enable`), Docker.
+
+```bash
+pnpm install
+cp .env.example .env
+docker compose up -d      # Postgres (localhost:5433) and RustFS
+pnpm db:migrate
+pnpm nx serve web         # web on http://localhost:4200, API on :3000
+```
+
+Open http://localhost:4200, create an account, and you land on the overview.
+
+Checks:
+
+```bash
+pnpm nx run-many -t lint typecheck test
+pnpm e2e                  # Playwright; needs Chromium system libraries
+```
+
+If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 pnpm nx serve web` and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
+
+## Key design decisions
+
+- **The document is the source of truth.** Every agent claim about the user's data must cite a document page; the UI opens that page with the line highlighted. Uncited statements are marked as general knowledge.
+- **Coordinator pattern, not free-talking agents.** A router picks at most three specialists, they work in parallel with read-only tools, a synthesiser writes one answer and a separate safety review checks it. Runs are bounded and every model call is logged with tokens and duration.
+- **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Agents use the same search function as the UI.
+- **Server-side sessions.** A 256-bit random token in an httpOnly, SameSite=Lax cookie; the database keeps only its SHA-256 hash, so a leak yields no usable cookies and any session can be revoked at once. CSRF protection checks the browser's `Sec-Fetch-Site` and `Origin` headers. Passwords use argon2id, and unknown emails cost the same time as wrong passwords.
+- **One error shape.** Every API error is `{ code, message, details? }`; the web app translates the code, never the message. Framework messages that could echo a URL or query are replaced.
+- **Privacy in the logs.** Logs carry request ids, paths without query strings, status and timing. No bodies, headers, document text, prompts or model output.
+- **Design first.** The UI was designed and approved before any code ([docs/ux](docs/ux)): design tokens, components, accessibility checks and a clickable prototype. The app imports the tokens file as-is.
+- **Small browser bundle.** Shared Zod schemas use `zod/mini`, which cut the initial bundle from 712 kB to 276 kB.
+
+## Repository
+
+```
+apps/web        Angular app (core/, shared/ui/, features/)
+apps/api        NestJS API (modules/, db/, config/, common/)
+apps/web-e2e    Playwright flows
+libs/shared     Zod schemas and types used by both apps
+docs/           Architecture plan and the approved UX design
+```

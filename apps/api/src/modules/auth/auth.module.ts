@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { Clock } from '../../common/clock';
 import { CsrfGuard } from '../../common/security/csrf.guard';
+import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { PasswordService } from './password.service';
@@ -13,9 +14,14 @@ import { UsersRepository } from './users.repository';
 
 @Module({
   imports: [
-    // Login and register: 10 attempts per minute per IP. argon2 makes each
-    // guess slow on top of that.
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
+    // Login and register: AUTH_RATE_LIMIT attempts per minute per IP
+    // (default 10). argon2 makes each guess slow on top of that.
+    ThrottlerModule.forRootAsync({
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => [
+        { ttl: 60_000, limit: config.AUTH_RATE_LIMIT },
+      ],
+    }),
   ],
   controllers: [AuthController],
   providers: [

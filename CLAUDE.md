@@ -126,11 +126,16 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 
 ## Commands
 - pnpm install
+- cp .env.example .env
 - docker compose up -d        (Postgres with pgvector, RustFS)
-- pnpm nx serve api
-- pnpm nx serve web
+- pnpm db:migrate             (pnpm db:generate after a schema change)
+- pnpm nx serve web           (also starts the API: web on 4200, API on 3000)
+- pnpm nx serve api           (API alone)
 - pnpm nx run-many -t lint typecheck test
-- pnpm db:migrate / pnpm db:seed:demo
+- pnpm e2e                    (Playwright; needs browser system libraries)
+- pnpm e2e:docker             (Playwright in Docker against running servers;
+                               start them with AUTH_RATE_LIMIT=1000)
+- pnpm db:seed:demo           (Phase 8, not yet available)
 Keep this list correct when scripts change.
 
 ## README

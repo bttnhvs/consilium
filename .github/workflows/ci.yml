@@ -8,8 +8,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  main:
+  checks:
+    name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -24,3 +29,44 @@ jobs:
       - uses: nrwl/nx-set-shas@v4
       - run: pnpm nx format:check
       - run: pnpm nx affected -t lint typecheck test build
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: consilium
+          POSTGRES_PASSWORD: consilium
+          POSTGRES_DB: consilium
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U consilium -d consilium"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # Test-only values; this database exists only inside the job.
+      DATABASE_URL: postgres://consilium:consilium@localhost:5432/consilium
+      WEB_ORIGIN: http://localhost:4200
+      AUTH_RATE_LIMIT: '1000'
+      NX_DAEMON: 'false'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm nx run web-e2e:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: dist/.playwright
+          retention-days: 7
