@@ -38,7 +38,11 @@ export interface UploadResult {
 
 /** Hook for the processing queue (added with the worker). */
 export abstract class DocumentQueue {
-  abstract enqueue(userId: string, documentId: string): Promise<void>;
+  abstract enqueue(
+    userId: string,
+    documentId: string,
+    reprocess?: boolean,
+  ): Promise<void>;
 }
 
 @Injectable()

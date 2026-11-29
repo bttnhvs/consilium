@@ -8,7 +8,9 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  type MessageEvent,
   Res,
+  Sse,
   StreamableFile,
   UploadedFiles,
   UseInterceptors,
@@ -25,11 +27,16 @@ import {
   MAX_UPLOAD_BYTES,
 } from '@consilium/shared';
 import type { Response } from 'express';
+import { interval, map, merge, type Observable } from 'rxjs';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
 import type { RequestAuth } from '../auth/auth.types';
 import { CurrentAuth } from '../auth/current-auth.decorator';
 import { Public } from '../auth/public.decorator';
+import { DocumentEvents } from './document-events.service';
 import { DocumentsService } from './documents.service';
+
+/** Keeps proxies from closing an idle stream. */
+const HEARTBEAT_MS = 25_000;
 
 const uploadInterceptor = FilesInterceptor('files', MAX_PHOTOS_PER_DOCUMENT, {
   // Files stay in memory: at most 25 MB each, encrypted before storage.
@@ -40,7 +47,10 @@ const uploadInterceptor = FilesInterceptor('files', MAX_PHOTOS_PER_DOCUMENT, {
 
 @Controller('documents')
 export class DocumentsController {
-  constructor(private readonly documents: DocumentsService) {}
+  constructor(
+    private readonly documents: DocumentsService,
+    private readonly events: DocumentEvents,
+  ) {}
 
   /**
    * One PDF, or up to 20 photos of the same document (in page order).
@@ -71,6 +81,20 @@ export class DocumentsController {
     query: DocumentListQuery,
   ): Promise<DocumentListDto> {
     return this.documents.list(auth.user.id, query.type);
+  }
+
+  /**
+   * Live processing status for the signed-in user (SSE). Declared before
+   * ':id' so "events" is not read as a document id.
+   */
+  @Sse('events')
+  statusEvents(@CurrentAuth() auth: RequestAuth): Observable<MessageEvent> {
+    return merge(
+      this.events
+        .forUser(auth.user.id)
+        .pipe(map((data) => ({ type: 'document.status', data }))),
+      interval(HEARTBEAT_MS).pipe(map(() => ({ type: 'ping', data: '' }))),
+    );
   }
 
   @Get(':id')

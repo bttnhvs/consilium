@@ -106,7 +106,7 @@ A három fő adatfolyam:
 - **Mérés:** az Omron és a Xiaomi app a Health Connectbe ír, az androidos app kiolvassa és kötegben feltölti, a webes felület ugyanazt az idősort mutatja.
 - **Kérdés:** a beszélgetés modul átadja az orchestratornak, a szakértők eszközökön át olvasnak az adatbázisból, a válasz hivatkozásokkal streamelve érkezik.
 
-A worker és az API ugyanaz a NestJS kódbázis két belépési ponttal, így lokálisan egy folyamatként, élesben külön is futtatható.
+A worker és az API ugyanaz a NestJS kódbázis két belépési ponttal, így lokálisan egy folyamatként, élesben külön is futtatható. A belépési pontok: `main.js` (API) és `worker.js` (csak háttérfeladatok). `WORKER_MODE=inline` mellett az API maga is futtatja a feladatokat (lokális alapértelmezés), `off` mellett a workert külön kell indítani. A feladatsor a pg-boss (`pgboss` séma); a worker az állapotváltozást Postgres `NOTIFY`-jal jelzi, az API egy `LISTEN` kapcsolatról osztja szét a felhasználók SSE-folyamaira. Így a worker külön folyamatban is futhat, és nem kell Redis.
 
 ## Adatmodell
 
@@ -312,7 +312,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `GET /documents/:id/file` | Rövid életű (5 perces) link az eredetihez: `{ url, expiresAt }`. |
 |  | `GET /documents/:id/content?token=` | A visszafejtett PDF. Bejelentkezés nélkül hívható, a HMAC-kal aláírt token (felhasználó, dokumentum, lejárat) a jogosultság. Azért nem S3 presigned URL, mert a tárolóban csak titkosított bájtok vannak. |
 |  | `POST /documents/:id/reprocess` | Újrafeldolgozás. |
-|  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások. |
+|  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások: `document.status` esemény `{ documentId, status, processingStep, processedPages, pageCount, failureCode }`, 25 másodpercenként `ping`. Csak azonosítók és állapot, dokumentumtartalom soha. |
 | Keresés | `GET /search?q=&type=&from=&to=` | Hibrid keresés kiemelt találatokkal. |
 | Labor | `GET /labs/analytes`, `GET /labs/trend?analyte=` | Elérhető laborelemek és egy elem idősora. |
 | Mérések | `GET /measurements?metric=&from=&to=&bucket=` | Nyers vagy átlagolt idősor. |

@@ -6,7 +6,9 @@ import { DatabaseModule } from '../db/database.module';
 import { HealthModule } from '../health/health.module';
 import { LoggingModule } from '../logging/logging.module';
 import { AuthModule } from '../modules/auth/auth.module';
+import { IngestionModule } from '../ingestion/ingestion.module';
 import { DocumentsModule } from '../modules/documents/documents.module';
+import { QueueModule } from '../providers/queue/queue.module';
 import { StorageModule } from '../providers/storage/storage.module';
 
 @Module({
@@ -15,8 +17,10 @@ import { StorageModule } from '../providers/storage/storage.module';
     LoggingModule,
     DatabaseModule,
     StorageModule,
+    QueueModule,
     AuthModule,
     DocumentsModule,
+    IngestionModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],

@@ -31,6 +31,12 @@ export const envSchema = z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
 
+    /**
+     * inline: the API process also runs background jobs (local default).
+     * off: API only; run the worker entry point separately (production).
+     */
+    WORKER_MODE: z.enum(['inline', 'off']).default('inline'),
+
     // Object storage (S3-compatible)
     S3_ENDPOINT: z.url(),
     S3_REGION: z.string().min(1).default('us-east-1'),

@@ -1,0 +1,70 @@
+import {
+  Global,
+  Inject,
+  Injectable,
+  Logger,
+  Module,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { PgBoss } from 'pg-boss';
+import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+
+export const JOB_QUEUE = Symbol('JOB_QUEUE');
+
+/** Queue names and their retry policy (jobs must be safe to retry). */
+export const QUEUES = {
+  documentProcess: {
+    name: 'document.process',
+    /** Two retries after the first attempt: three attempts in total. */
+    retryLimit: 2,
+    retryDelay: 15,
+    retryBackoff: true,
+  },
+} as const;
+
+@Injectable()
+class QueueLifecycle implements OnApplicationShutdown {
+  constructor(@Inject(JOB_QUEUE) private readonly boss: PgBoss) {}
+
+  async onApplicationShutdown(): Promise<void> {
+    // Let running jobs finish (they are idempotent if they do not).
+    await this.boss.stop({ graceful: true, timeout: 20_000 });
+  }
+}
+
+/**
+ * pg-boss: a job queue stored in Postgres, so no Redis is needed
+ * (docs/ARCHITECTURE.md). Jobs survive restarts and are retried with
+ * backoff; the API enqueues, the worker (same codebase) consumes.
+ */
+@Global()
+@Module({
+  providers: [
+    {
+      provide: JOB_QUEUE,
+      inject: [APP_CONFIG],
+      useFactory: async (config: AppConfig): Promise<PgBoss> => {
+        const logger = new Logger('JobQueue');
+        const boss = new PgBoss({
+          connectionString: config.DATABASE_URL,
+          schema: 'pgboss',
+          application_name: 'consilium-queue',
+          max: 5,
+        });
+        boss.on('error', (error: unknown) =>
+          logger.error(
+            { errorName: error instanceof Error ? error.name : 'unknown' },
+            'Queue error',
+          ),
+        );
+        await boss.start();
+        const { name, ...policy } = QUEUES.documentProcess;
+        await boss.createQueue(name, policy);
+        return boss;
+      },
+    },
+    QueueLifecycle,
+  ],
+  exports: [JOB_QUEUE],
+})
+export class QueueModule {}

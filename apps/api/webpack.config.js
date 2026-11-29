@@ -14,6 +14,10 @@ module.exports = {
       target: 'node',
       compiler: 'tsc',
       main: './src/main.ts',
+      // Second entry point: the background worker (same codebase).
+      additionalEntryPoints: [
+        { entryName: 'worker', entryPath: './src/worker.ts' },
+      ],
       tsConfig: './tsconfig.app.json',
       assets: ['./src/assets'],
       optimization: false,
