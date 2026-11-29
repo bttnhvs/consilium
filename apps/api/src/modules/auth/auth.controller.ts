@@ -1,0 +1,74 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import {
+  type LoginDto,
+  loginSchema,
+  type RegisterDto,
+  registerSchema,
+  type UserDto,
+} from '@consilium/shared';
+import type { Response } from 'express';
+import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
+import { AuthService } from './auth.service';
+import type { RequestAuth } from './auth.types';
+import { CurrentAuth } from './current-auth.decorator';
+import { Public } from './public.decorator';
+import { SessionCookieService } from './session-cookie.service';
+
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly cookies: SessionCookieService,
+  ) {}
+
+  /** Creates the account and signs it in. */
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('register')
+  async register(
+    @Body(new ZodValidationPipe(registerSchema)) body: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserDto> {
+    const { user, session } = await this.auth.register(body);
+    this.cookies.write(res, session);
+    return user;
+  }
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Body(new ZodValidationPipe(loginSchema)) body: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserDto> {
+    const { user, session } = await this.auth.login(body);
+    this.cookies.write(res, session);
+    return user;
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+    @CurrentAuth() auth: RequestAuth,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.logout(auth);
+    this.cookies.clear(res);
+  }
+
+  @Get('me')
+  me(@CurrentAuth() auth: RequestAuth): UserDto {
+    return auth.user;
+  }
+}

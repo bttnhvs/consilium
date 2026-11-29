@@ -7,3 +7,4 @@ allowBuilds:
   msgpackr-extract: false
   unrs-resolver: false
   '@nestjs/core': false
+  argon2: true

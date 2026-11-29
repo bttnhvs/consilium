@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
+import cookieParser from 'cookie-parser';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app/app.module';
 import { APP_CONFIG, type AppConfig } from './config/config.module';
@@ -15,6 +16,7 @@ if (existsSync('.env')) {
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
+  app.use(cookieParser());
   app.setGlobalPrefix(API_PREFIX);
   app.enableShutdownHooks();
 

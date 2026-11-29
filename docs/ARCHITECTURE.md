@@ -82,7 +82,7 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy AI-szolgáltató (Claud
 | Fájltárolás | S3-kompatibilis (lokálisan RustFS, élesben Cloudflare R2 vagy hasonló). A MinIO közösségi kiadása 2025 végén archiválódott, hivatalos Docker image nem jelenik meg belőle, ezért lokálisan a RustFS fut (Apache-2.0) | Titkosított objektumok, aláírt, lejáró URL-ek. |
 | LLM | Claude API, hivatalos TypeScript SDK (`@anthropic-ai/sdk`) | PDF- és képértés, tool use, strukturált kimenet. |
 | Embedding | Külön szolgáltató egy `EmbeddingProvider` interfész mögött (alapértelmezés: Voyage AI többnyelvű modell) | A Claude API nem ad embeddinget; az interfész miatt cserélhető. |
-| Auth | NestJS + Passport, argon2, httpOnly süti | Egyszerű, saját kezű, jól elmagyarázható interjún. |
+| Auth | NestJS saját `SessionGuard`, argon2id, szerveroldali munkamenet httpOnly sütiben | Egyszerű, saját kezű, jól elmagyarázható interjún. Passport nem kell: egyetlen stratégia van (e-mail + jelszó), amit egy rövid guard átláthatóbban kezel. |
 | Tesztek | Vitest (backend logika), Playwright (néhány végigvitt folyamat) | Kevés, de értékes teszt: parserek, guardrailek, fő felhasználói utak. |
 | Futtatás | Docker Compose lokálisan; élesben egy kis VPS vagy konténer-hoszting + menedzselt Postgres | A meglévő megosztott tárhely Node-ot és Postgrest nem futtat, a statikus frontend viszont mehet rá. |
 
@@ -398,7 +398,7 @@ Az egészségügyi adat a GDPR szerint különleges kategória, ezért az app ú
 
 - **Titkosítás:** HTTPS mindenhol; a fájlok AES-256-GCM-mel titkosítva kerülnek az objektumtárba, a kulcs környezeti változóból jön; az eszköztokenek mezőszinten titkosítottak.
 - **Hozzáférés:** minden lekérdezés `user_id`-re szűr egy közös repository rétegben; a fájlok csak 5 perces aláírt URL-en érhetők el.
-- **Munkamenet:** httpOnly, Secure, SameSite=Lax süti; CSRF-védelem; jelszó argon2id-vel; belépési kísérletek korlátozása.
+- **Munkamenet:** httpOnly, Secure, SameSite=Lax süti, élesben `__Host-` előtaggal; a token véletlen 256 bit, az adatbázisban csak a SHA-256 hash-e; 14 napos csúszó lejárat. CSRF-védelem: módosító kérésnél a `Sec-Fetch-Site` és az `Origin` fejlécnek a saját webes originre kell mutatnia (OWASP Fetch Metadata). Jelszó argon2id-vel; ismeretlen e-mailnél is lefut egy ellenőrzés, hogy az időzítés ne árulja el a fiókot; belépési kísérletek korlátozása IP-nként (10/perc).
 - **Feltöltés:** méret- és típuskorlát a tartalom alapján, a fájlnév soha nem kerül útvonalba.
 - **Naplózás:** az alkalmazásnaplóba nem kerül dokumentumszöveg, prompt vagy modellválasz, csak azonosítók és mérőszámok; az `audit_log` rögzíti a megtekintést, letöltést, megosztást.
 - **Titkok:** API-kulcsok csak `.env`-ben és a hoszting titokkezelőjében; a repóban `.env.example`.

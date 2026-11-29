@@ -5,9 +5,16 @@ import { ConfigModule } from '../config/config.module';
 import { DatabaseModule } from '../db/database.module';
 import { HealthModule } from '../health/health.module';
 import { LoggingModule } from '../logging/logging.module';
+import { AuthModule } from '../modules/auth/auth.module';
 
 @Module({
-  imports: [ConfigModule, LoggingModule, DatabaseModule, HealthModule],
+  imports: [
+    ConfigModule,
+    LoggingModule,
+    DatabaseModule,
+    AuthModule,
+    HealthModule,
+  ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
 export class AppModule {}
