@@ -39,5 +39,10 @@ export const userSchema = z.object({
   email: z.string(),
   locale: localeSchema,
   isDemo: z.boolean(),
+  /** ISO time of the AI-provider consent; null until given (uploads disabled). */
+  aiConsentAt: z.nullable(z.string()),
 });
 export type UserDto = z.infer<typeof userSchema>;
+
+export const aiConsentSchema = z.object({ granted: z.boolean() });
+export type AiConsentDto = z.infer<typeof aiConsentSchema>;

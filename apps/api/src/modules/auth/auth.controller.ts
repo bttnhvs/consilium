@@ -5,11 +5,14 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Put,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import {
+  type AiConsentDto,
+  aiConsentSchema,
   type LoginDto,
   loginSchema,
   type RegisterDto,
@@ -70,5 +73,14 @@ export class AuthController {
   @Get('me')
   me(@CurrentAuth() auth: RequestAuth): UserDto {
     return auth.user;
+  }
+
+  /** docs/ux/01-user-flows.md, Flow 1 step 2. Withdrawable at any time. */
+  @Put('ai-consent')
+  setAiConsent(
+    @CurrentAuth() auth: RequestAuth,
+    @Body(new ZodValidationPipe(aiConsentSchema)) body: AiConsentDto,
+  ): Promise<UserDto> {
+    return this.auth.setAiConsent(auth.user.id, body.granted);
   }
 }

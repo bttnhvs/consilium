@@ -27,8 +27,9 @@ const initialState: AuthState = { user: null, status: 'unknown' };
 export const AuthStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ status }) => ({
+  withComputed(({ status, user }) => ({
     isAuthenticated: computed(() => status() === 'authenticated'),
+    hasAiConsent: computed(() => user()?.aiConsentAt != null),
   })),
   withMethods(
     (store, api = inject(AuthApi), language = inject(LanguageService)) => {
@@ -74,6 +75,16 @@ export const AuthStore = signalStore(
             await api.logout();
           } finally {
             patchState(store, { user: null, status: 'anonymous' });
+          }
+        },
+
+        /** Rejects with a ClientError. */
+        async setAiConsent(granted: boolean): Promise<void> {
+          try {
+            const user = await api.setAiConsent(granted);
+            patchState(store, { user });
+          } catch (error) {
+            throw toClientError(error);
           }
         },
 

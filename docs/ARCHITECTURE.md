@@ -304,6 +304,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | --- | --- | --- |
 | Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
+|  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted }`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés le van tiltva. |
 | Profil | `GET/PUT /profile`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái. |
 | Dokumentumok | `POST /documents` (multipart) | Feltöltés, feldolgozás indítása. |
 |  | `GET /documents` | Lista szűrőkkel és lapozással. |

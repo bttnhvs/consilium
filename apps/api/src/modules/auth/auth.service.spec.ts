@@ -17,6 +17,12 @@ class FakeUsers {
   async findById(id: string) {
     return this.rows.find((r) => r.id === id);
   }
+  async setAiConsent(id: string, at: Date | null): Promise<UserRow> {
+    const row = this.rows.find((r) => r.id === id);
+    if (!row) throw new Error('User not found');
+    row.aiConsentAt = at;
+    return row;
+  }
   async create(values: NewUserRow): Promise<UserRow> {
     if (await this.findByEmail(values.email)) {
       throw new EmailTakenError();
@@ -195,6 +201,18 @@ describe('AuthService', () => {
     // An active user is never logged out by the original expiry.
     clock.advance(13 * DAY);
     expect(await service.resolve(session.token)).toBeDefined();
+  });
+
+  it('records and withdraws AI consent', async () => {
+    const { service, clock } = setup();
+    const { user } = await service.register(registration);
+    expect(user.aiConsentAt).toBeNull();
+
+    const granted = await service.setAiConsent(user.id, true);
+    expect(granted.aiConsentAt).toBe(clock.now().toISOString());
+
+    const withdrawn = await service.setAiConsent(user.id, false);
+    expect(withdrawn.aiConsentAt).toBeNull();
   });
 
   it('logout deletes the session', async () => {

@@ -40,6 +40,18 @@ export class UsersRepository {
     return row;
   }
 
+  async setAiConsent(userId: string, at: Date | null): Promise<UserRow> {
+    const [row] = await this.db
+      .update(users)
+      .set({ aiConsentAt: at, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    if (!row) {
+      throw new Error('User not found');
+    }
+    return row;
+  }
+
   /** Throws EmailTakenError when the email exists (unique index). */
   async create(values: NewUserRow): Promise<UserRow> {
     try {

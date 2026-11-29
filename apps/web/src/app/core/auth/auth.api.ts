@@ -25,6 +25,12 @@ export class AuthApi {
     );
   }
 
+  setAiConsent(granted: boolean): Promise<UserDto> {
+    return firstValueFrom(
+      this.http.put<UserDto>(`${API_BASE}/auth/ai-consent`, { granted }),
+    );
+  }
+
   logout(): Promise<void> {
     return firstValueFrom(
       this.http.post<void>(`${API_BASE}/auth/logout`, null),

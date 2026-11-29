@@ -31,6 +31,7 @@ export function toUserDto(row: UserRow): UserDto {
     email: row.email,
     locale: row.locale,
     isDemo: row.isDemo,
+    aiConsentAt: row.aiConsentAt?.toISOString() ?? null,
   };
 }
 
@@ -78,6 +79,15 @@ export class AuthService {
       );
     }
     return { user: toUserDto(row), session: await this.startSession(row.id) };
+  }
+
+  /** Gives or withdraws consent to send document content to AI providers. */
+  async setAiConsent(userId: string, granted: boolean): Promise<UserDto> {
+    const row = await this.users.setAiConsent(
+      userId,
+      granted ? this.clock.now() : null,
+    );
+    return toUserDto(row);
   }
 
   async logout(auth: RequestAuth): Promise<void> {
