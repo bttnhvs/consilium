@@ -3,7 +3,24 @@
     "name": "Consilium"
   },
   "nav": {
-    "overview": "Overview"
+    "overview": "Overview",
+    "documents": "Documents",
+    "consult": "Consultation",
+    "measurements": "Measurements",
+    "labs": "Lab trends",
+    "search": "Search",
+    "timeline": "Timeline",
+    "photos": "Photo diary",
+    "devices": "Devices",
+    "profile": "Profile",
+    "settings": "Settings",
+    "tab": {
+      "overview": "Overview",
+      "documents": "Records",
+      "consult": "Consult",
+      "measurements": "Readings",
+      "labs": "Labs"
+    }
   },
   "languages": {
     "hu": "Magyar",
@@ -57,5 +74,34 @@
     "rate_limited": "Too many attempts. Wait a minute, then try again.",
     "internal_error": "Something went wrong on the server. Try again in a few minutes.",
     "network_error": "We could not reach the server. Check your internet connection, then try again."
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "primaryNav": "Main pages",
+    "moreNav": "More pages",
+    "close": "Close",
+    "signedInAs": "Signed in as",
+    "searchLabel": "Search your documents",
+    "searchPlaceholder": "Search your documents, e.g. ferritin"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Good morning",
+      "day": "Hello",
+      "evening": "Good evening"
+    },
+    "empty": {
+      "title": "No data yet",
+      "text": "Upload a document or connect your phone, and your latest readings and insights will appear here.",
+      "action": "Upload your first document"
+    }
+  },
+  "comingSoon": {
+    "text": "This page is built in a later development phase.",
+    "back": "Back to the overview"
+  },
+  "states": {
+    "loading": "Loading…",
+    "retry": "Try again"
   }
 }

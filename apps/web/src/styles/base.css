@@ -9,6 +9,11 @@
     margin: 0;
   }
 
+  hh-root {
+    display: block;
+    height: 100%;
+  }
+
   body {
     background: var(--hh-bg);
     color: var(--hh-ink);

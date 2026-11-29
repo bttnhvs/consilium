@@ -1,0 +1,41 @@
+/* docs/ux/prototype/src/app.css: States */
+.state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px 20px;
+}
+
+.ico-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--hh-surface-2);
+  color: var(--hh-ink-2);
+}
+
+.state.error .ico-wrap {
+  background: var(--hh-critical-soft);
+  color: var(--hh-critical);
+}
+
+.state h1,
+.state h2 {
+  font-size: var(--hh-text-lg);
+}
+
+.state p {
+  color: var(--hh-ink-2);
+  max-width: 46ch;
+}
+
+.actions {
+  margin-top: 6px;
+}
+
+.actions:empty {
+  display: none;
+}

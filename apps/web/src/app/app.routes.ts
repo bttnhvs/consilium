@@ -1,5 +1,18 @@
 import type { Route } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { PRIMARY_NAV, SECONDARY_NAV } from './core/layout/navigation';
+
+/** Every destination except the overview is a placeholder in Phase 0. */
+const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
+  .filter((item) => item.path !== '/')
+  .map((item) => ({
+    path: item.path.slice(1),
+    data: { titleKey: item.labelKey, navId: item.id },
+    loadComponent: () =>
+      import('./features/coming-soon/coming-soon.page').then(
+        (m) => m.ComingSoonPage,
+      ),
+  }));
 
 export const appRoutes: Route[] = [
   {
@@ -18,11 +31,21 @@ export const appRoutes: Route[] = [
   },
   {
     path: '',
-    pathMatch: 'full',
     canActivate: [authGuard],
-    data: { titleKey: 'nav.overview' },
     loadComponent: () =>
-      import('./features/home/home.page').then((m) => m.HomePage),
+      import('./core/layout/shell.component').then((m) => m.ShellComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { titleKey: 'nav.overview' },
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.page').then(
+            (m) => m.DashboardPage,
+          ),
+      },
+      ...comingSoonRoutes,
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

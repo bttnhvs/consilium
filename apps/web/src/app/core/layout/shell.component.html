@@ -1,0 +1,56 @@
+<a class="skip" href="#main" (click)="skipToContent($event)">
+  {{ 'shell.skip' | transloco }}
+</a>
+
+<div class="app">
+  <hh-sidebar
+    class="sidebar"
+    [primary]="primary"
+    [secondary]="secondary"
+    [email]="auth.user()?.email ?? null"
+    (logout)="logout()"
+  />
+
+  <header class="topbar">
+    <span class="topbar-title">
+      {{ title.currentKey() ?? 'app.name' | transloco }}
+    </span>
+
+    <form class="search-field" role="search" (ngSubmit)="search()">
+      <svg lucideSearch aria-hidden="true"></svg>
+      <label class="sr-only" for="global-q">
+        {{ 'shell.searchLabel' | transloco }}
+      </label>
+      <input
+        id="global-q"
+        type="search"
+        name="q"
+        [(ngModel)]="query"
+        [placeholder]="'shell.searchPlaceholder' | transloco"
+      />
+    </form>
+
+    <a
+      class="icon-btn search-btn"
+      routerLink="/search"
+      [attr.aria-label]="'nav.search' | transloco"
+    >
+      <svg lucideSearch aria-hidden="true"></svg>
+    </a>
+    <button
+      class="icon-btn menu-btn"
+      type="button"
+      [attr.aria-label]="'shell.moreNav' | transloco"
+      aria-haspopup="dialog"
+      (click)="openMore()"
+    >
+      <svg lucideMenu aria-hidden="true"></svg>
+    </button>
+  </header>
+
+  <main class="main" id="main" tabindex="-1" #main>
+    <router-outlet />
+  </main>
+
+  <hh-tab-bar class="tabbar" [items]="primary" />
+</div>

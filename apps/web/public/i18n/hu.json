@@ -3,7 +3,24 @@
     "name": "Consilium"
   },
   "nav": {
-    "overview": "Áttekintés"
+    "overview": "Áttekintés",
+    "documents": "Dokumentumok",
+    "consult": "Konzultáció",
+    "measurements": "Mérések",
+    "labs": "Labortrendek",
+    "search": "Keresés",
+    "timeline": "Idővonal",
+    "photos": "Fotónapló",
+    "devices": "Eszközök",
+    "profile": "Profil",
+    "settings": "Beállítások",
+    "tab": {
+      "overview": "Áttekintés",
+      "documents": "Leletek",
+      "consult": "Konzílium",
+      "measurements": "Mérések",
+      "labs": "Labor"
+    }
   },
   "languages": {
     "hu": "Magyar",
@@ -57,5 +74,34 @@
     "rate_limited": "Túl sok próbálkozás. Várj egy percet, majd próbáld újra.",
     "internal_error": "Váratlan hiba történt a szerveren. Próbáld újra pár perc múlva.",
     "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+  },
+  "shell": {
+    "skip": "Ugrás a tartalomra",
+    "primaryNav": "Fő oldalak",
+    "moreNav": "További oldalak",
+    "close": "Bezárás",
+    "signedInAs": "Bejelentkezve:",
+    "searchLabel": "Keresés a leleteidben",
+    "searchPlaceholder": "Keresés a leleteidben, pl. ferritin"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Jó reggelt",
+      "day": "Szia",
+      "evening": "Jó estét"
+    },
+    "empty": {
+      "title": "Még nincs adatod",
+      "text": "Tölts fel egy leletet vagy kösd össze a telefonodat, és itt látod a friss méréseidet és észrevételeidet.",
+      "action": "Első lelet feltöltése"
+    }
+  },
+  "comingSoon": {
+    "text": "Ez az oldal egy későbbi fejlesztési fázisban készül el.",
+    "back": "Vissza az áttekintéshez"
+  },
+  "states": {
+    "loading": "Betöltés…",
+    "retry": "Újrapróbálás"
   }
 }

@@ -1,0 +1,120 @@
+/* docs/ux/prototype/src/app.css: App shell */
+:host {
+  container: app / inline-size;
+  display: block;
+  position: relative;
+  height: 100%;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.sidebar {
+  display: none;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  background: var(--hh-surface);
+  border-bottom: 1px solid var(--hh-line);
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--hh-text-md);
+  font-weight: var(--hh-weight-bold);
+}
+
+.search-field {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hh-line-control);
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-surface);
+  color: var(--hh-ink-3);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--hh-ink);
+}
+
+.search-field:focus-within {
+  outline: 3px solid var(--hh-focus);
+  outline-offset: 1px;
+}
+
+.main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--hh-accent);
+  color: var(--hh-accent-ink);
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+@container app (min-width: 900px) {
+  .app {
+    grid-template-columns: var(--hh-sidebar-width) 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .sidebar {
+    display: flex;
+    grid-row: 1 / span 2;
+  }
+  .topbar {
+    grid-column: 2;
+    padding: 10px 24px;
+    gap: 16px;
+  }
+  .topbar-title,
+  .menu-btn,
+  .search-btn {
+    display: none;
+  }
+  .search-field {
+    display: flex;
+    flex: 1;
+    max-width: 520px;
+  }
+  .main {
+    grid-column: 2;
+  }
+  .tabbar {
+    display: none;
+  }
+}
