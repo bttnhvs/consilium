@@ -16,6 +16,9 @@ export const apiErrorCodes = [
   'conflict',
   'email_taken',
   'payload_too_large',
+  'unsupported_file',
+  'too_many_pages',
+  'consent_required',
   'rate_limited',
   'internal_error',
 ] as const;

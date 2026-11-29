@@ -150,9 +150,9 @@ A feltöltés azonnal visszatér, a feldolgozás háttérfeladatként fut, és a
 
 ### A feldolgozás lépései
 
-1. **Feltöltés.** A kliens `POST /documents`-re küldi a fájlt (max. 25 MB). A szerver ellenőrzi a típust a fájl tartalma alapján, kiszámolja a `sha256`-ot, duplikátumnál a meglévő dokumentumot adja vissza.
+1. **Feltöltés.** A kliens `POST /documents`-re küldi a fájlt (max. 25 MB). A szerver ellenőrzi a típust a fájl tartalma alapján, kiszámolja a `sha256`-ot, duplikátumnál a meglévő dokumentumot adja vissza. Több fotó esetén a fotók feltöltéskor normalizálódnak és egy PDF-fé fűződnek, így a további lépések és a néző mindig PDF-et kapnak.
 2. **Tárolás.** Titkosítva az objektumtárba kerül, `documents` sor `uploaded` állapotban, `document.process` feladat a sorba.
-3. **Előkészítés.** HEIC átalakítás JPEG-re, EXIF szerinti forgatás, átméretezés (hosszú oldal max. 2000 px). PDF-nél oldalankénti kép renderelése a nézőhöz. Eszköz: `sharp`, `pdfjs-dist`.
+3. **Előkészítés.** HEIC átalakítás JPEG-re, EXIF szerinti forgatás, átméretezés (hosszú oldal max. 2000 px), összefűzés PDF-be; ez már a feltöltéskor megtörténik. Eszköz: `sharp`, `heic-decode` (a `sharp` előre fordított változata nem olvas HEIC-et), `@cantoo/pdf-lib`. A nézőhöz a szerver nem renderel oldalképet: a böngésző PDF.js-szel jeleníti meg a PDF-et, a Claude pedig közvetlenül PDF-et kap.
 4. **Átírás.** Oldalanként egy Claude-hívás: a teljes szöveg hű átírása, táblázatok Markdown táblázatként. Szöveges PDF-nél a beágyazott szöveg az elsődleges, a látás csak a táblázatokhoz és ellenőrzéshez kell. Eredmény: `document_pages.text`.
 5. **Strukturált kinyerés.** Egy hívás a teljes átírt szövegre, Zod sémával kényszerített kimenettel: típus, dátum, intézmény, orvos, szakterület, diagnózisok (BNO-kóddal, ha szerepel), gyógyszerek, laborelemek, javasolt kontroll, 3–5 mondatos összefoglaló. Minden mező mellé oldalszám és bizonyosság (high, medium, low).
 6. **Normalizálás.** A laborelemek neve egy szótáron megy át (`analyte_key`, pl. „D-vitamin (25-OH)” és „25-OH D3” ugyanaz a kulcs), a mértékegységek egységesülnek. Az ismeretlen elem megmarad nyers névvel.
@@ -306,10 +306,11 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
 |  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted }`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés le van tiltva. |
 | Profil | `GET/PUT /profile`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái. |
-| Dokumentumok | `POST /documents` (multipart) | Feltöltés, feldolgozás indítása. |
+| Dokumentumok | `POST /documents` (multipart, `files`) | Egy PDF vagy legfeljebb 20 fotó (oldalsorrendben), fájlonként max. 25 MB. Új dokumentumnál 201, duplikátumnál 200 a meglévővel. Hozzájárulás nélkül 403 `consent_required`. |
 |  | `GET /documents` | Lista szűrőkkel és lapozással. |
 |  | `GET/PATCH/DELETE /documents/:id` | Metaadat, kézi javítás, törlés (fájl és index is). |
-|  | `GET /documents/:id/file`, `/documents/:id/pages/:n` | Aláírt, rövid életű URL az eredetihez és az oldalképhez. |
+|  | `GET /documents/:id/file` | Rövid életű (5 perces) link az eredetihez: `{ url, expiresAt }`. |
+|  | `GET /documents/:id/content?token=` | A visszafejtett PDF. Bejelentkezés nélkül hívható, a HMAC-kal aláírt token (felhasználó, dokumentum, lejárat) a jogosultság. Azért nem S3 presigned URL, mert a tárolóban csak titkosított bájtok vannak. |
 |  | `POST /documents/:id/reprocess` | Újrafeldolgozás. |
 |  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások. |
 | Keresés | `GET /search?q=&type=&from=&to=` | Hibrid keresés kiemelt találatokkal. |

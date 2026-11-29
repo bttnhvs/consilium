@@ -2,10 +2,9 @@ import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import { Logger } from 'nestjs-pino';
+import { API_PREFIX } from './api-prefix';
 import { AppModule } from './app/app.module';
 import { APP_CONFIG, type AppConfig } from './config/config.module';
-
-export const API_PREFIX = 'api/v1';
 
 // Local development reads .env from the workspace root; in production the
 // platform sets real environment variables and there is no file.

@@ -34,6 +34,9 @@ const messageByCode: Record<ApiErrorCode, string> = {
   conflict: 'Conflict',
   email_taken: 'Email already registered',
   payload_too_large: 'Payload too large',
+  unsupported_file: 'Unsupported file',
+  too_many_pages: 'Too many pages',
+  consent_required: 'AI consent required',
   rate_limited: 'Too many requests',
   internal_error: 'Internal server error',
 };
