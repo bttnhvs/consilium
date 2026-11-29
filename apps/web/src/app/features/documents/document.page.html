@@ -1,0 +1,297 @@
+<div class="screen">
+  <div>
+    <a class="link back" routerLink="/documents">
+      <svg lucideChevronLeft [size]="16" aria-hidden="true"></svg>
+      {{ 'nav.documents' | transloco }}
+    </a>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('not-found') {
+      <hh-empty-state
+        [headingLevel]="1"
+        [icon]="missingIcon"
+        [heading]="'documents.detail.notFound.title' | transloco"
+        [text]="'documents.detail.notFound.text' | transloco"
+      >
+        <a hhStateAction class="btn btn-primary" routerLink="/documents">
+          {{ 'documents.detail.notFound.action' | transloco }}
+        </a>
+      </hh-empty-state>
+    }
+    @case ('error') {
+      <hh-error-state
+        [headingLevel]="1"
+        [heading]="'documents.detail.error.title' | transloco"
+        [text]="'documents.detail.error.text' | transloco"
+        (retry)="load()"
+      />
+    }
+    @case ('ready') {
+      @if (doc(); as doc) {
+        <header class="screen-head">
+          <div>
+            <h1 tabindex="-1">{{ doc.title }}</h1>
+            <p>
+              <span class="sp-name" [style.color]="color()">{{
+                typeKey() | transloco
+              }}</span>
+              @if (doc.documentDate; as date) {
+                <span>, {{ date | huDate: 'long' }}</span>
+              }
+              @if (doc.institution; as institution) {
+                <span>, {{ institution }}</span>
+              }
+            </p>
+          </div>
+          <div class="actions">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              [disabled]="processing()"
+              (click)="reprocess()"
+            >
+              <svg lucideRefreshCw aria-hidden="true"></svg>
+              {{ 'documents.detail.reprocess' | transloco }}
+            </button>
+            <button
+              class="btn btn-quiet danger"
+              type="button"
+              (click)="remove()"
+            >
+              <svg lucideTrash2 aria-hidden="true"></svg>
+              {{ 'documents.detail.delete' | transloco }}
+            </button>
+          </div>
+        </header>
+
+        @if (processing() && progress(); as progress) {
+          <div class="notice info" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            {{ progress.key | transloco: progress.params }}
+          </div>
+        }
+        @if (doc.status === 'failed') {
+          <div class="alert alert-critical" role="alert">
+            {{
+              'documents.failure.' + (doc.failureCode ?? 'internal_error')
+                | transloco
+            }}
+          </div>
+        }
+
+        <div class="doc-layout">
+          <div class="viewer-col">
+            @if (fileFailed()) {
+              <hh-error-state
+                [heading]="'documents.detail.fileError.title' | transloco"
+                [text]="'documents.detail.fileError.text' | transloco"
+                (retry)="loadFile()"
+              />
+            } @else if (fileUrl(); as url) {
+              <hh-pdf-viewer
+                [url]="url"
+                [(page)]="page"
+                (failed)="fileFailed.set(true)"
+              />
+            }
+          </div>
+
+          <div class="doc-aside">
+            @if (doc.summary; as summary) {
+              <section class="panel panel-pad" aria-labelledby="summary-title">
+                <h2 class="section-title" id="summary-title">
+                  {{ 'documents.detail.summary' | transloco }}
+                </h2>
+                <p class="summary">{{ summary }}</p>
+                <p class="machine">
+                  {{ 'documents.detail.machineNote' | transloco }}
+                </p>
+              </section>
+            }
+
+            @if (doc.status === 'ready') {
+              <hh-extracted-fields
+                [fields]="doc.fields"
+                [saving]="saving()"
+                (save)="saveField($event)"
+              />
+            }
+
+            @if (doc.labValues.length) {
+              <section class="panel panel-pad" aria-labelledby="labs-title">
+                <h2 class="section-title" id="labs-title">
+                  {{ 'documents.detail.labValues' | transloco }}
+                </h2>
+                <table class="lab-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        {{ 'documents.detail.analyte' | transloco }}
+                      </th>
+                      <th scope="col">
+                        {{ 'documents.detail.result' | transloco }}
+                      </th>
+                      <th scope="col">
+                        {{ 'documents.detail.reference' | transloco }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (lab of doc.labValues; track $index) {
+                      <tr>
+                        <td>
+                          {{ lab.name }}
+                          @if (lab.page) {
+                            <br /><button
+                              class="link page-link"
+                              type="button"
+                              (click)="showPage(lab.page)"
+                            >
+                              {{
+                                'documents.detail.pageRef'
+                                  | transloco: { n: lab.page }
+                              }}
+                            </button>
+                          }
+                        </td>
+                        <td class="v">
+                          @if (lab.valueNum !== null) {
+                            {{ lab.valueNum | huNumber }}
+                          } @else {
+                            {{ lab.valueText }}
+                          }
+                          @if (lab.unit) {
+                            <small>{{ lab.unit }}</small>
+                          }
+                          @if (lab.flag === 'low' || lab.flag === 'high') {
+                            <br /><span class="tag tag-warn">{{
+                              'documents.flag.' + lab.flag | transloco
+                            }}</span>
+                          } @else if (lab.flag === 'abnormal') {
+                            <br /><span class="tag tag-warn">{{
+                              'documents.flag.abnormal' | transloco
+                            }}</span>
+                          }
+                        </td>
+                        <td>
+                          @if (
+                            lab.valueNum !== null &&
+                            (lab.refLow !== null || lab.refHigh !== null)
+                          ) {
+                            <hh-range-bar
+                              [value]="lab.valueNum"
+                              [low]="lab.refLow"
+                              [high]="lab.refHigh"
+                              [unit]="lab.unit"
+                            />
+                          } @else {
+                            <span class="faint">{{
+                              'documents.detail.noRange' | transloco
+                            }}</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </section>
+            }
+
+            @if (
+              doc.diagnoses.length ||
+              doc.followUps.length ||
+              doc.medications.length
+            ) {
+              <section class="panel panel-pad" aria-labelledby="findings-title">
+                <h2 class="section-title" id="findings-title">
+                  {{ 'documents.detail.findings' | transloco }}
+                </h2>
+                <ul class="findings">
+                  @for (dx of doc.diagnoses; track $index) {
+                    <li>
+                      <span>
+                        @if (dx.icd10) {
+                          <b>{{ dx.icd10 }}</b>
+                        }
+                        {{ dx.name }}
+                      </span>
+                      @if (dx.page) {
+                        <button
+                          class="link page-link"
+                          type="button"
+                          (click)="showPage(dx.page)"
+                        >
+                          {{
+                            'documents.detail.pageRef'
+                              | transloco: { n: dx.page }
+                          }}
+                        </button>
+                      }
+                    </li>
+                  }
+                  @for (med of doc.medications; track $index) {
+                    <li>
+                      <span>
+                        <span class="kind">{{
+                          'documents.detail.medication' | transloco
+                        }}</span>
+                        {{ med.name }}
+                        @if (med.dose) {
+                          , {{ med.dose }}
+                        }
+                        @if (med.schedule) {
+                          , {{ med.schedule }}
+                        }
+                      </span>
+                      @if (med.page) {
+                        <button
+                          class="link page-link"
+                          type="button"
+                          (click)="showPage(med.page)"
+                        >
+                          {{
+                            'documents.detail.pageRef'
+                              | transloco: { n: med.page }
+                          }}
+                        </button>
+                      }
+                    </li>
+                  }
+                  @for (item of doc.followUps; track $index) {
+                    <li>
+                      <span>
+                        <span class="kind">{{
+                          'documents.detail.followUp' | transloco
+                        }}</span>
+                        {{ item.text }}
+                        @if (item.dueDate; as due) {
+                          ({{ due | huDate: 'short' }})
+                        }
+                      </span>
+                      @if (item.page) {
+                        <button
+                          class="link page-link"
+                          type="button"
+                          (click)="showPage(item.page)"
+                        >
+                          {{
+                            'documents.detail.pageRef'
+                              | transloco: { n: item.page }
+                          }}
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

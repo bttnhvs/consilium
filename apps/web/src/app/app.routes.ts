@@ -4,7 +4,7 @@ import { PRIMARY_NAV, SECONDARY_NAV } from './core/layout/navigation';
 
 /** Every destination except the overview is a placeholder in Phase 0. */
 const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
-  .filter((item) => item.path !== '/')
+  .filter((item) => item.path !== '/' && item.id !== 'documents')
   .map((item) => ({
     path: item.path.slice(1),
     data: { titleKey: item.labelKey, navId: item.id },
@@ -42,6 +42,22 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./features/dashboard/dashboard.page').then(
             (m) => m.DashboardPage,
+          ),
+      },
+      {
+        path: 'documents',
+        data: { titleKey: 'nav.documents' },
+        loadComponent: () =>
+          import('./features/documents/documents.page').then(
+            (m) => m.DocumentsPage,
+          ),
+      },
+      {
+        path: 'documents/:id',
+        data: { titleKey: 'documents.detail.title' },
+        loadComponent: () =>
+          import('./features/documents/document.page').then(
+            (m) => m.DocumentPage,
           ),
       },
       ...comingSoonRoutes,

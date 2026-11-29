@@ -1,0 +1,85 @@
+@switch (doc().status) {
+  @case ('failed') {
+    <div class="doc-row failed">
+      <span class="doc-thumb" aria-hidden="true"
+        ><span class="stripe" [style.background]="color()"></span
+      ></span>
+      <span class="doc-main">
+        <a class="doc-title" [routerLink]="['/documents', doc().id]">{{
+          doc().title
+        }}</a>
+        <span class="doc-meta failure">
+          <svg
+            lucideTriangleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ failureKey() | transloco }}
+        </span>
+      </span>
+      <span class="doc-side">
+        <button
+          class="btn btn-secondary btn-sm"
+          type="button"
+          (click)="retry.emit(doc().id)"
+        >
+          <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg>
+          {{ 'documents.retry' | transloco }}
+        </button>
+      </span>
+    </div>
+  }
+  @case ('ready') {
+    <a class="doc-row" [routerLink]="['/documents', doc().id]">
+      <span class="doc-thumb" aria-hidden="true"
+        ><span class="stripe" [style.background]="color()"></span
+      ></span>
+      <span class="doc-main">
+        <span class="doc-title">{{ doc().title }}</span>
+        <span class="doc-meta">
+          <span>{{ typeKey() | transloco }}</span>
+          @if (doc().documentDate; as date) {
+            <span>{{ date | huDate: 'short' }}</span>
+          }
+          @if (doc().institution; as institution) {
+            <span>{{ institution }}</span>
+          }
+        </span>
+      </span>
+      <span class="doc-side">
+        @if (doc().needsCheck) {
+          <span class="tag tag-warn">{{
+            'documents.needsCheck' | transloco
+          }}</span>
+        }
+        <svg lucideChevronRight aria-hidden="true"></svg>
+      </span>
+    </a>
+  }
+  @default {
+    <a class="doc-row" [routerLink]="['/documents', doc().id]">
+      <span class="doc-thumb" aria-hidden="true"
+        ><span class="stripe" [style.background]="color()"></span
+      ></span>
+      <span class="doc-main">
+        <span class="doc-title">{{ doc().title }}</span>
+        <span class="doc-meta" aria-live="polite">
+          <span class="status work"
+            ><span class="spinner" aria-hidden="true"></span>
+            {{ progress().key | transloco: progress().params }}</span
+          >
+        </span>
+        <span
+          class="progress"
+          role="progressbar"
+          [attr.aria-label]="'documents.progressLabel' | transloco"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="progress().percent"
+          ><i [style.width.%]="progress().percent"></i
+        ></span>
+      </span>
+      <span class="doc-side"></span>
+    </a>
+  }
+}

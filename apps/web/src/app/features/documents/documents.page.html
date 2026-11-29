@@ -1,0 +1,155 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.documents' | transloco }}</h1>
+    @if (store.status() === 'ready' && store.readyCount() > 0) {
+      <p>
+        @if (store.oldestDate(); as oldest) {
+          {{
+            'documents.summaryLine'
+              | transloco
+                : {
+                    count: store.readyCount(),
+                    date: (oldest | huDate: 'short'),
+                  }
+          }}
+        } @else {
+          {{
+            'documents.summaryLineNoDate'
+              | transloco: { count: store.readyCount() }
+          }}
+        }
+      </p>
+    }
+  </header>
+
+  @if (staged().length) {
+    <hh-photo-strip
+      [pages]="staged()"
+      (moved)="movePage($event)"
+      (removed)="removePage($event)"
+      (added)="onFiles($event)"
+      (confirmed)="uploadStaged()"
+      (cancelled)="staged.set([])"
+    />
+  } @else {
+    <hh-drop-zone (filesSelected)="onFiles($event)" />
+  }
+
+  @if (store.uploads().length) {
+    <section
+      class="panel rows"
+      [attr.aria-label]="'documents.uploadsLabel' | transloco"
+    >
+      @for (upload of store.uploads(); track upload.localId) {
+        <div class="upload-row" aria-live="polite">
+          <span class="upload-main">
+            <span class="title">
+              @if (upload.pages > 1) {
+                {{
+                  'documents.uploadingPages'
+                    | transloco: { count: upload.pages }
+                }}
+              } @else {
+                {{ 'documents.uploading' | transloco: { name: upload.name } }}
+              }
+            </span>
+            @if (upload.error; as error) {
+              <span class="error">{{ 'errors.' + error | transloco }}</span>
+            } @else {
+              <span
+                class="progress"
+                role="progressbar"
+                [attr.aria-label]="'documents.progressLabel' | transloco"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="upload.percent"
+                ><i [style.width.%]="upload.percent"></i
+              ></span>
+            }
+          </span>
+          @if (upload.error) {
+            <button
+              class="icon-btn"
+              type="button"
+              [attr.aria-label]="'documents.dismiss' | transloco"
+              (click)="store.dismissUpload(upload.localId)"
+            >
+              <svg lucideX aria-hidden="true"></svg>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @switch (store.status()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('error') {
+      <hh-error-state
+        [heading]="'documents.error.title' | transloco"
+        [text]="'documents.error.text' | transloco"
+        (retry)="store.load()"
+      />
+    }
+    @case ('ready') {
+      @if (store.items().length === 0) {
+        <hh-empty-state
+          [icon]="emptyIcon"
+          [heading]="'documents.empty.title' | transloco"
+          [text]="'documents.empty.text' | transloco"
+        />
+      } @else {
+        <div
+          class="chip-row"
+          role="group"
+          [attr.aria-label]="'documents.filters.label' | transloco"
+        >
+          @for (group of filters; track group) {
+            <button
+              class="chip"
+              type="button"
+              [attr.aria-pressed]="store.filter() === group"
+              (click)="store.setFilter(group)"
+            >
+              {{ 'documents.filters.' + group | transloco }}
+              <span class="count">{{ store.counts()[group] }}</span>
+            </button>
+          }
+        </div>
+
+        @for (group of store.groups(); track group.year) {
+          <section [attr.aria-labelledby]="'year-' + group.year">
+            <h2 class="year-label" [id]="'year-' + group.year">
+              {{ group.year }}
+            </h2>
+            <div class="panel rows">
+              @for (doc of group.docs; track doc.id) {
+                <hh-document-row
+                  [doc]="doc"
+                  (retry)="store.reprocess($event)"
+                />
+              }
+            </div>
+          </section>
+        } @empty {
+          <hh-empty-state
+            [icon]="emptyIcon"
+            [heading]="'documents.noMatch.title' | transloco"
+            [text]="'documents.noMatch.text' | transloco"
+          >
+            <button
+              hhStateAction
+              class="btn btn-secondary"
+              type="button"
+              (click)="store.setFilter('all')"
+            >
+              {{ 'documents.noMatch.action' | transloco }}
+            </button>
+          </hh-empty-state>
+        }
+      }
+    }
+  }
+</div>

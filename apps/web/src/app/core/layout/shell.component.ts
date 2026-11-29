@@ -20,6 +20,7 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideMenu, LucideSearch } from '@lucide/angular';
 import { filter, skip } from 'rxjs';
+import { ToastOutletComponent } from '../../shared/ui/toast/toast-outlet.component';
 import { AuthStore } from '../auth/auth.store';
 import { TranslatedTitleStrategy } from '../i18n/translated-title.strategy';
 import {
@@ -45,6 +46,7 @@ import { TabBarComponent } from './tab-bar.component';
     TranslocoPipe,
     SidebarComponent,
     TabBarComponent,
+    ToastOutletComponent,
     LucideMenu,
     LucideSearch,
   ],

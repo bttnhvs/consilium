@@ -1,0 +1,147 @@
+<section class="panel panel-pad" aria-labelledby="extracted-title">
+  <div class="section-head">
+    <h2 class="section-title" id="extracted-title">
+      {{ 'documents.detail.extracted' | transloco }}
+    </h2>
+    @if (lowCount() > 0) {
+      <span class="tag tag-warn">{{
+        'documents.detail.checkCount' | transloco: { count: lowCount() }
+      }}</span>
+    }
+  </div>
+  <dl class="extract">
+    @for (row of rows(); track row.field) {
+      <div [class.low]="!row.data.edited && row.data.confidence === 'low'">
+        <dt>
+          {{ 'documents.field.' + row.field | transloco }}
+          @if (!row.data.edited && row.data.confidence === 'low') {
+            <span class="note">{{
+              'documents.detail.lowConfidence' | transloco
+            }}</span>
+          }
+        </dt>
+        <dd>
+          @if (editing() === row.field) {
+            <form class="edit" (ngSubmit)="submit(row.field)">
+              <label class="sr-only" [for]="'edit-' + row.field">{{
+                'documents.field.' + row.field | transloco
+              }}</label>
+              @switch (row.kind) {
+                @case ('date') {
+                  <input
+                    class="input"
+                    type="date"
+                    name="value"
+                    [id]="'edit-' + row.field"
+                    [(ngModel)]="draft"
+                  />
+                }
+                @case ('docType') {
+                  <select
+                    class="input"
+                    name="value"
+                    [id]="'edit-' + row.field"
+                    [(ngModel)]="draft"
+                  >
+                    @for (type of docTypes; track type) {
+                      <option [value]="type">
+                        {{ 'documents.type.' + type | transloco }}
+                      </option>
+                    }
+                  </select>
+                }
+                @case ('specialty') {
+                  <select
+                    class="input"
+                    name="value"
+                    [id]="'edit-' + row.field"
+                    [(ngModel)]="draft"
+                  >
+                    @for (specialty of specialties; track specialty) {
+                      <option [value]="specialty">
+                        {{ 'documents.specialty.' + specialty | transloco }}
+                      </option>
+                    }
+                  </select>
+                }
+                @default {
+                  <input
+                    class="input"
+                    type="text"
+                    name="value"
+                    maxlength="200"
+                    [id]="'edit-' + row.field"
+                    [(ngModel)]="draft"
+                  />
+                }
+              }
+              <span class="edit-actions">
+                <button
+                  class="btn btn-primary btn-sm"
+                  type="submit"
+                  [disabled]="saving()"
+                >
+                  {{ 'documents.detail.save' | transloco }}
+                </button>
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  (click)="cancel()"
+                >
+                  {{ 'documents.detail.cancel' | transloco }}
+                </button>
+              </span>
+            </form>
+          } @else {
+            <span class="value">
+              @switch (row.kind) {
+                @case ('date') {
+                  {{
+                    (row.data.value | huDate: 'short') ||
+                      ('documents.detail.missing' | transloco)
+                  }}
+                }
+                @case ('docType') {
+                  {{
+                    'documents.type.' + (row.data.value ?? 'unknown')
+                      | transloco
+                  }}
+                }
+                @case ('specialty') {
+                  {{
+                    row.data.value
+                      ? ('documents.specialty.' + row.data.value | transloco)
+                      : ('documents.detail.missing' | transloco)
+                  }}
+                }
+                @default {
+                  {{
+                    row.data.value ?? ('documents.detail.missing' | transloco)
+                  }}
+                }
+              }
+              @if (row.data.edited) {
+                <span class="tag tag-neutral">{{
+                  'documents.detail.edited' | transloco
+                }}</span>
+              }
+            </span>
+            <button
+              class="btn btn-quiet btn-sm"
+              type="button"
+              [attr.aria-label]="
+                'documents.detail.fixField'
+                  | transloco
+                    : { field: ('documents.field.' + row.field | transloco) }
+              "
+              (click)="startEdit(row)"
+            >
+              <svg lucidePencil [size]="16" aria-hidden="true"></svg>
+              {{ 'documents.detail.fix' | transloco }}
+            </button>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</section>

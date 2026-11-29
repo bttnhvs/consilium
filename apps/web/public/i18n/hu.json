@@ -73,7 +73,10 @@
     "payload_too_large": "A fájl túl nagy.",
     "rate_limited": "Túl sok próbálkozás. Várj egy percet, majd próbáld újra.",
     "internal_error": "Váratlan hiba történt a szerveren. Próbáld újra pár perc múlva.",
-    "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
+    "unsupported_file": "Ezt a fájlt nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
+    "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
+    "consent_required": "A feltöltéshez előbb el kell fogadnod az adatkezelési hozzájárulást."
   },
   "shell": {
     "skip": "Ugrás a tartalomra",
@@ -103,5 +106,184 @@
   "states": {
     "loading": "Betöltés…",
     "retry": "Újrapróbálás"
+  },
+  "documents": {
+    "title": "Dokumentumok",
+    "summaryLine": "{{count}} dokumentum, a legrégebbi {{date}}.",
+    "summaryLineNoDate": "{{count}} dokumentum.",
+    "uploadsLabel": "Folyamatban lévő feltöltések",
+    "dropzone": {
+      "title": "Lelet hozzáadása",
+      "hintDesktop": "Húzd ide a fájlt, vagy válaszd ki.",
+      "hint": "PDF, JPG, PNG vagy HEIC, legfeljebb 25 MB. Több oldalt egy dokumentumként is feltölthetsz.",
+      "takePhoto": "Fotó készítése",
+      "chooseFile": "Fájl kiválasztása"
+    },
+    "filters": {
+      "label": "Szűrés típus szerint",
+      "all": "Mind",
+      "lab": "Labor",
+      "discharge": "Zárójelentés",
+      "imaging": "Képalkotó",
+      "outpatient": "Ambuláns",
+      "other": "Egyéb"
+    },
+    "type": {
+      "lab": "Laborlelet",
+      "discharge_summary": "Zárójelentés",
+      "outpatient_note": "Ambuláns lap",
+      "imaging_report": "Képalkotó lelet",
+      "imaging_image": "Képalkotó felvétel",
+      "prescription": "Recept",
+      "referral": "Beutaló",
+      "vaccination": "Oltási igazolás",
+      "invoice": "Számla",
+      "other": "Egyéb dokumentum",
+      "unknown": "Dokumentum"
+    },
+    "specialty": {
+      "general_practice": "Háziorvosi",
+      "laboratory": "Labor",
+      "dietetics": "Dietetika",
+      "cardiology": "Kardiológia",
+      "radiology": "Radiológia",
+      "dermatology": "Bőrgyógyászat",
+      "hand_surgery": "Kézsebészet",
+      "pharmacy": "Gyógyszerészet",
+      "physiotherapy": "Gyógytorna",
+      "other": "Egyéb"
+    },
+    "field": {
+      "title": "Cím",
+      "docType": "Típus",
+      "documentDate": "Dátum",
+      "institution": "Intézmény",
+      "doctor": "Orvos",
+      "specialty": "Szakterület"
+    },
+    "step": {
+      "queued": "Sorban áll…",
+      "transcribing": "Átírás: {{done}}/{{total}} oldal",
+      "extracting": "Adatok kinyerése"
+    },
+    "progressLabel": "Feldolgozás",
+    "uploading": "Feltöltés: {{name}}",
+    "uploadingPages": "Feltöltés: {{count}} oldal",
+    "dismiss": "Elvetés",
+    "retry": "Újra",
+    "needsCheck": "Ellenőrizd az adatokat",
+    "failure": {
+      "unreadable": "Nem sikerült kiolvasni: a kép elmosódott vagy olvashatatlan. Fotózd le újra jó fényben, vagy próbáld újra.",
+      "unsupported_content": "Ez nem tűnik egészségügyi dokumentumnak, ezért nem dolgoztuk fel.",
+      "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
+      "ai_unavailable": "Az AI-szolgáltatás most nem érhető el. Próbáld újra pár perc múlva.",
+      "internal_error": "Váratlan hiba történt a feldolgozás közben. Próbáld újra."
+    },
+    "empty": {
+      "title": "Még nincs feltöltött dokumentumod",
+      "text": "Fotózd le vagy töltsd fel az első leleted. A feldolgozás pár percig tart, utána megnézheted, mit olvastunk ki belőle."
+    },
+    "noMatch": {
+      "title": "Nincs ilyen típusú dokumentumod",
+      "text": "Válassz másik szűrőt, vagy nézd meg mindet.",
+      "action": "Szűrők törlése"
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a dokumentumokat",
+      "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "toast": {
+      "uploaded": "Feltöltve. A feldolgozás elindult.",
+      "duplicate": "Ez a dokumentum már fent van, a meglévőt mutatjuk.",
+      "ready": "Feldolgozás kész. Ellenőrizd a kinyert adatokat.",
+      "failed": "Egy dokumentum feldolgozása nem sikerült.",
+      "mixed": "Egyszerre egy PDF-et vagy több fotót tölthetsz fel, a kettőt együtt nem.",
+      "tooLarge": "A(z) {{name}} nagyobb 25 MB-nál.",
+      "unsupported": "Ezt a fájltípust nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
+      "tooManyPhotos": "Egy dokumentum legfeljebb 20 fotóból állhat.",
+      "deleted": "Dokumentum törölve.",
+      "saved": "Mentve. A javításod megmarad újrafeldolgozás után is.",
+      "reprocessing": "Az újrafeldolgozás elindult."
+    },
+    "pages": {
+      "title": "Oldalak áttekintése",
+      "lead": "Ellenőrizd a sorrendet: a fotókból egy dokumentum lesz, ebben a sorrendben.",
+      "page": "{{n}}. oldal",
+      "moveUp": "{{n}}. oldal feljebb",
+      "moveDown": "{{n}}. oldal lejjebb",
+      "remove": "{{n}}. oldal törlése",
+      "addPhoto": "Újabb oldal fotózása",
+      "addFile": "Oldal hozzáadása fájlból",
+      "upload": "Feltöltés {{count}} oldalként",
+      "cancel": "Mégse"
+    },
+    "consent": {
+      "title": "Mielőtt feltöltöd az első leletet",
+      "body1": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: az Anthropic Claude nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
+      "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltatók csak a feldolgozáshoz szükséges tartalmat kapják meg.",
+      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni.",
+      "accept": "Elfogadom",
+      "decline": "Most nem"
+    },
+    "delete": {
+      "title": "Törlöd a dokumentumot?",
+      "text": "A fájl, az átírt szöveg és a kinyert adatok véglegesen törlődnek. Ezt nem lehet visszavonni.",
+      "cancel": "Mégse",
+      "confirm": "Végleges törlés"
+    },
+    "range": {
+      "label": "{{value}}, referencia {{range}}, {{flag}}",
+      "low": "alacsony",
+      "high": "magas",
+      "in": "tartományon belül"
+    },
+    "flag": {
+      "low": "Alacsony",
+      "high": "Magas",
+      "abnormal": "Eltérő"
+    },
+    "detail": {
+      "title": "Dokumentum",
+      "original": "Eredeti dokumentum",
+      "pages": "Eredeti, {{count}} oldal",
+      "prevPage": "Előző oldal",
+      "nextPage": "Következő oldal",
+      "pageImage": "Az eredeti dokumentum {{n}}. oldala",
+      "reprocess": "Újrafeldolgozás",
+      "delete": "Törlés",
+      "summary": "Összefoglaló",
+      "machineNote": "Gépi összefoglaló a dokumentum szövegéből. Az eredeti a nézőben látható.",
+      "extracted": "Kinyert adatok",
+      "checkCount": "{{count}} mezőt ellenőrizz",
+      "lowConfidence": "Bizonytalan kiolvasás",
+      "edited": "Kézzel javítva",
+      "fix": "Javítás",
+      "fixField": "{{field}} javítása",
+      "save": "Mentés",
+      "cancel": "Mégse",
+      "missing": "Nincs a dokumentumon",
+      "labValues": "Laborértékek",
+      "analyte": "Vizsgálat",
+      "result": "Eredmény",
+      "reference": "Referencia",
+      "noRange": "Nincs megadva",
+      "pageRef": "{{n}}. oldal",
+      "findings": "Diagnózis és teendők",
+      "medication": "Gyógyszer",
+      "followUp": "Javaslat",
+      "notFound": {
+        "title": "Ez a dokumentum már nem létezik",
+        "text": "Lehet, hogy törölted. A többi dokumentumod a listában van.",
+        "action": "Vissza a dokumentumokhoz"
+      },
+      "error": {
+        "title": "Nem sikerült megnyitni a dokumentumot",
+        "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+      },
+      "fileError": {
+        "title": "Az eredeti fájl most nem érhető el",
+        "text": "A kinyert adatokat így is látod. Próbáld újra pár perc múlva."
+      }
+    }
   }
 }

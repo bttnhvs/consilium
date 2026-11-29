@@ -73,7 +73,10 @@
     "payload_too_large": "The file is too large.",
     "rate_limited": "Too many attempts. Wait a minute, then try again.",
     "internal_error": "Something went wrong on the server. Try again in a few minutes.",
-    "network_error": "We could not reach the server. Check your internet connection, then try again."
+    "network_error": "We could not reach the server. Check your internet connection, then try again.",
+    "unsupported_file": "We cannot process this file. Use PDF, JPG, PNG or HEIC.",
+    "too_many_pages": "Too many pages: a document can have at most 40.",
+    "consent_required": "Please accept the data processing consent before uploading."
   },
   "shell": {
     "skip": "Skip to content",
@@ -103,5 +106,184 @@
   "states": {
     "loading": "Loading…",
     "retry": "Try again"
+  },
+  "documents": {
+    "title": "Documents",
+    "summaryLine": "{{count}} documents, the oldest from {{date}}.",
+    "summaryLineNoDate": "{{count}} documents.",
+    "uploadsLabel": "Uploads in progress",
+    "dropzone": {
+      "title": "Add a document",
+      "hintDesktop": "Drop a file here or choose one.",
+      "hint": "PDF, JPG, PNG or HEIC, up to 25 MB. Several pages can become one document.",
+      "takePhoto": "Take photo",
+      "chooseFile": "Choose file"
+    },
+    "filters": {
+      "label": "Filter by type",
+      "all": "All",
+      "lab": "Lab",
+      "discharge": "Discharge",
+      "imaging": "Imaging",
+      "outpatient": "Outpatient",
+      "other": "Other"
+    },
+    "type": {
+      "lab": "Lab report",
+      "discharge_summary": "Discharge summary",
+      "outpatient_note": "Outpatient note",
+      "imaging_report": "Imaging report",
+      "imaging_image": "Imaging image",
+      "prescription": "Prescription",
+      "referral": "Referral",
+      "vaccination": "Vaccination record",
+      "invoice": "Invoice",
+      "other": "Other document",
+      "unknown": "Document"
+    },
+    "specialty": {
+      "general_practice": "General practice",
+      "laboratory": "Laboratory",
+      "dietetics": "Dietetics",
+      "cardiology": "Cardiology",
+      "radiology": "Radiology",
+      "dermatology": "Dermatology",
+      "hand_surgery": "Hand surgery",
+      "pharmacy": "Pharmacy",
+      "physiotherapy": "Physiotherapy",
+      "other": "Other"
+    },
+    "field": {
+      "title": "Title",
+      "docType": "Type",
+      "documentDate": "Date",
+      "institution": "Institution",
+      "doctor": "Doctor",
+      "specialty": "Specialty"
+    },
+    "step": {
+      "queued": "Queued…",
+      "transcribing": "Transcribing: page {{done}} of {{total}}",
+      "extracting": "Extracting data"
+    },
+    "progressLabel": "Processing",
+    "uploading": "Uploading: {{name}}",
+    "uploadingPages": "Uploading: {{count}} pages",
+    "dismiss": "Dismiss",
+    "retry": "Retry",
+    "needsCheck": "Check the data",
+    "failure": {
+      "unreadable": "We could not read it: the photo is blurred or unreadable. Take it again in good light, or retry.",
+      "unsupported_content": "This does not look like a medical document, so it was not processed.",
+      "too_many_pages": "Too many pages: a document can have at most 40.",
+      "ai_unavailable": "The AI service is not available right now. Try again in a few minutes.",
+      "internal_error": "Something went wrong during processing. Try again."
+    },
+    "empty": {
+      "title": "No documents yet",
+      "text": "Photograph or upload your first document. Processing takes a few minutes; then you can see what we read from it."
+    },
+    "noMatch": {
+      "title": "No documents of this type",
+      "text": "Choose another filter, or show all.",
+      "action": "Clear filters"
+    },
+    "error": {
+      "title": "We could not load your documents",
+      "text": "The server did not respond. Check your internet connection, then try again."
+    },
+    "toast": {
+      "uploaded": "Uploaded. Processing has started.",
+      "duplicate": "This document is already here; showing the existing one.",
+      "ready": "Processing finished. Check the extracted data.",
+      "failed": "A document could not be processed.",
+      "mixed": "Upload one PDF or several photos at a time, not both together.",
+      "tooLarge": "{{name}} is larger than 25 MB.",
+      "unsupported": "We cannot process this file type. Use PDF, JPG, PNG or HEIC.",
+      "tooManyPhotos": "A document can have at most 20 photos.",
+      "deleted": "Document deleted.",
+      "saved": "Saved. Your correction stays after reprocessing.",
+      "reprocessing": "Reprocessing has started."
+    },
+    "pages": {
+      "title": "Review pages",
+      "lead": "Check the order: the photos become one document, in this order.",
+      "page": "Page {{n}}",
+      "moveUp": "Move page {{n}} up",
+      "moveDown": "Move page {{n}} down",
+      "remove": "Remove page {{n}}",
+      "addPhoto": "Photograph another page",
+      "addFile": "Add a page from a file",
+      "upload": "Upload as {{count}} pages",
+      "cancel": "Cancel"
+    },
+    "consent": {
+      "title": "Before you upload your first document",
+      "body1": "To process a document, its content is sent to outside providers: Anthropic’s Claude AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
+      "body2": "Your files are stored encrypted and only you can see them. Providers receive only what processing needs.",
+      "body3": "Without your consent we cannot accept uploads.",
+      "accept": "I agree",
+      "decline": "Not now"
+    },
+    "delete": {
+      "title": "Delete this document?",
+      "text": "The file, the transcribed text and the extracted data are deleted for good. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete for good"
+    },
+    "range": {
+      "label": "{{value}}, reference {{range}}, {{flag}}",
+      "low": "low",
+      "high": "high",
+      "in": "within range"
+    },
+    "flag": {
+      "low": "Low",
+      "high": "High",
+      "abnormal": "Abnormal"
+    },
+    "detail": {
+      "title": "Document",
+      "original": "Original document",
+      "pages": "Original, {{count}} pages",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "pageImage": "Page {{n}} of the original document",
+      "reprocess": "Reprocess",
+      "delete": "Delete",
+      "summary": "Summary",
+      "machineNote": "Machine summary of the document text. The original is in the viewer.",
+      "extracted": "Extracted data",
+      "checkCount": "Check {{count}} field(s)",
+      "lowConfidence": "Uncertain reading",
+      "edited": "Corrected by you",
+      "fix": "Fix",
+      "fixField": "Fix {{field}}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "missing": "Not on the document",
+      "labValues": "Lab values",
+      "analyte": "Test",
+      "result": "Result",
+      "reference": "Reference",
+      "noRange": "Not given",
+      "pageRef": "Page {{n}}",
+      "findings": "Diagnoses and next steps",
+      "medication": "Medication",
+      "followUp": "Recommendation",
+      "notFound": {
+        "title": "This document no longer exists",
+        "text": "You may have deleted it. Your other documents are in the list.",
+        "action": "Back to documents"
+      },
+      "error": {
+        "title": "We could not open the document",
+        "text": "The server did not respond. Check your internet connection, then try again."
+      },
+      "fileError": {
+        "title": "The original file is not available right now",
+        "text": "You can still see the extracted data. Try again in a few minutes."
+      }
+    }
   }
 }
