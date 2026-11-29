@@ -1,0 +1,91 @@
+/*
+ * Angular Material, themed from the design tokens (docs/ux/03-design-system.md).
+ * The prebuilt theme supplies the non-colour system values (shape, elevation,
+ * state layers); every colour and font role below points at a token, so the
+ * light/dark switch in tokens.css recolours Material too. Material is used for
+ * behaviour; where its look conflicts with the design, the design wins.
+ */
+html {
+  --mat-sys-primary: var(--hh-accent);
+  --mat-sys-on-primary: var(--hh-accent-ink);
+  --mat-sys-primary-container: var(--hh-accent-soft);
+  --mat-sys-on-primary-container: var(--hh-accent-strong);
+  --mat-sys-inverse-primary: var(--hh-accent-soft);
+  --mat-sys-surface-tint: var(--hh-accent);
+
+  --mat-sys-secondary: var(--hh-ink-2);
+  --mat-sys-on-secondary: var(--hh-surface);
+  --mat-sys-secondary-container: var(--hh-surface-2);
+  --mat-sys-on-secondary-container: var(--hh-ink);
+  --mat-sys-tertiary: var(--hh-info);
+  --mat-sys-on-tertiary: var(--hh-surface);
+  --mat-sys-tertiary-container: var(--hh-info-soft);
+  --mat-sys-on-tertiary-container: var(--hh-info);
+
+  --mat-sys-error: var(--hh-critical);
+  --mat-sys-on-error: var(--hh-surface);
+  --mat-sys-error-container: var(--hh-critical-soft);
+  --mat-sys-on-error-container: var(--hh-critical);
+
+  --mat-sys-background: var(--hh-bg);
+  --mat-sys-on-background: var(--hh-ink);
+  --mat-sys-surface: var(--hh-surface);
+  --mat-sys-surface-bright: var(--hh-surface);
+  --mat-sys-surface-dim: var(--hh-surface-2);
+  --mat-sys-surface-variant: var(--hh-surface-2);
+  --mat-sys-surface-container-lowest: var(--hh-surface);
+  --mat-sys-surface-container-low: var(--hh-surface);
+  --mat-sys-surface-container: var(--hh-surface);
+  --mat-sys-surface-container-high: var(--hh-surface);
+  --mat-sys-surface-container-highest: var(--hh-surface-2);
+  --mat-sys-on-surface: var(--hh-ink);
+  --mat-sys-on-surface-variant: var(--hh-ink-2);
+  --mat-sys-inverse-surface: var(--hh-ink);
+  --mat-sys-inverse-on-surface: var(--hh-surface);
+  --mat-sys-outline: var(--hh-line-control);
+  --mat-sys-outline-variant: var(--hh-line);
+  --mat-sys-scrim: var(--hh-scrim);
+
+  --mat-sys-corner-small: var(--hh-radius-sm);
+  --mat-sys-corner-medium: var(--hh-radius-md);
+  --mat-sys-corner-large: var(--hh-radius-lg);
+  --mat-sys-corner-large-top: var(--hh-radius-lg) var(--hh-radius-lg) 0 0;
+  --mat-sys-corner-extra-large: var(--hh-radius-lg);
+  --mat-sys-corner-extra-large-top: var(--hh-radius-lg) var(--hh-radius-lg) 0 0;
+
+  --mat-sys-body-large: 400 var(--hh-text-base) / var(--hh-leading-body)
+    var(--hh-font-sans);
+  --mat-sys-body-large-font: var(--hh-font-sans);
+  --mat-sys-body-medium: 400 var(--hh-text-sm) / var(--hh-leading-body)
+    var(--hh-font-sans);
+  --mat-sys-body-medium-font: var(--hh-font-sans);
+  --mat-sys-body-small: 400 var(--hh-text-xs) / var(--hh-leading-snug)
+    var(--hh-font-sans);
+  --mat-sys-body-small-font: var(--hh-font-sans);
+  --mat-sys-label-large: 600 var(--hh-text-sm) / var(--hh-leading-snug)
+    var(--hh-font-sans);
+  --mat-sys-label-large-font: var(--hh-font-sans);
+  --mat-sys-label-medium: 600 var(--hh-text-xs) / var(--hh-leading-snug)
+    var(--hh-font-sans);
+  --mat-sys-label-medium-font: var(--hh-font-sans);
+  --mat-sys-label-small: 600 var(--hh-text-xs) / var(--hh-leading-snug)
+    var(--hh-font-sans);
+  --mat-sys-label-small-font: var(--hh-font-sans);
+  --mat-sys-title-large: 700 var(--hh-text-lg) / var(--hh-leading-tight)
+    var(--hh-font-sans);
+  --mat-sys-title-large-font: var(--hh-font-sans);
+  --mat-sys-title-medium: 700 var(--hh-text-md) / var(--hh-leading-tight)
+    var(--hh-font-sans);
+  --mat-sys-title-medium-font: var(--hh-font-sans);
+  --mat-sys-title-small: 600 var(--hh-text-sm) / var(--hh-leading-snug)
+    var(--hh-font-sans);
+  --mat-sys-title-small-font: var(--hh-font-sans);
+  --mat-sys-headline-small: 700 var(--hh-text-xl) / var(--hh-leading-tight)
+    var(--hh-font-sans);
+  --mat-sys-headline-small-font: var(--hh-font-sans);
+  --mat-sys-headline-medium-font: var(--hh-font-sans);
+  --mat-sys-headline-large-font: var(--hh-font-sans);
+  --mat-sys-display-small-font: var(--hh-font-sans);
+  --mat-sys-display-medium-font: var(--hh-font-sans);
+  --mat-sys-display-large-font: var(--hh-font-sans);
+}

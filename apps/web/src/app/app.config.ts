@@ -1,10 +1,42 @@
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
-  ApplicationConfig,
+  type ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { locales } from '@consilium/shared';
+import { provideTransloco } from '@jsverse/transloco';
+import { provideLucideConfig } from '@lucide/angular';
 import { appRoutes } from './app.routes';
+import { LanguageService } from './core/i18n/language.service';
+import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
+import { ThemeService } from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(appRoutes)],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(appRoutes),
+    provideHttpClient(withFetch()),
+    provideTransloco({
+      config: {
+        availableLangs: [...locales],
+        defaultLang: 'hu',
+        fallbackLang: 'hu',
+        reRenderOnLangChange: true,
+        missingHandler: { useFallbackTranslation: true },
+        prodMode: !isDevMode(),
+      },
+      loader: TranslocoHttpLoader,
+    }),
+    // docs/ux/03-design-system.md: 24 px grid, 1.8 px stroke, shown at 20 px.
+    provideLucideConfig({ size: 20, strokeWidth: 1.8 }),
+    // Theme and language before the first render, so nothing flashes.
+    provideAppInitializer(() => {
+      inject(ThemeService).init();
+      inject(LanguageService).init();
+    }),
+  ],
 };

@@ -75,7 +75,7 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy AI-szolgáltató (Claud
 | Dokumentum-néző | PDF.js | Oldalra ugrás és kiemelés a hivatkozásokhoz. |
 | Mobil | PWA, később Capacitor | Kamerás feltöltés böngészőből; a Capacitor adja a Health Connect / Apple Health elérést. |
 | Backend | NestJS, REST + SSE | Moduláris, Angularhoz hasonló szerkezet; SSE a streamelt ágens-válaszokhoz. |
-| Validáció | Zod sémák a közös libben | Ugyanaz a séma validál az API-n és az ágensek strukturált kimenetén. |
+| Validáció | Zod sémák a közös libben (`zod/mini`) | Ugyanaz a séma validál az API-n és az ágensek strukturált kimenetén. A közös lib a `zod/mini` változatot használja, mert az a böngészőben tree-shake-elhető (a teljes Zod kb. 440 kB lenne a kezdő bundle-ben); az API a sima `zod`-ot is használhatja, a kettő közös magra épül. |
 | Adatbázis | PostgreSQL 16+ pgvector kiterjesztéssel | Relációs adat, teljes szöveges keresés magyar szótövezéssel és vektorkeresés egy helyen. |
 | ORM | Drizzle ORM | Típusos SQL, a pgvector és a tsvector oszlopokat is kezeli. |
 | Háttérfeladatok | pg-boss | Postgres-alapú sor, nem kell Redis. |

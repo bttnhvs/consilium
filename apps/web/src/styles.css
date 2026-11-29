@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Global styles. Design tokens are imported from docs/ux as-is (single source
+ * of truth); components never use raw colour values.
+ */
+@import 'tailwindcss' source('..');
+@import '../../../docs/ux/design-tokens/tokens.css';
+@import '../../../docs/ux/design-tokens/tailwind-theme.css';
+
+/* Atkinson Hyperlegible Next, self-hosted (no third-party font requests). */
+@import '@fontsource/atkinson-hyperlegible-next/400.css';
+@import '@fontsource/atkinson-hyperlegible-next/500.css';
+@import '@fontsource/atkinson-hyperlegible-next/600.css';
+@import '@fontsource/atkinson-hyperlegible-next/700.css';
+
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+@import './styles/material.css';
+@import './styles/base.css';

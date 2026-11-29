@@ -1,4 +1,6 @@
-import { z } from 'zod';
+// zod/mini keeps the browser bundle small: only the validators used here
+// are included. The API may use classic `zod`; both share zod/v4/core.
+import * as z from 'zod/mini';
 
 /**
  * Machine-readable error codes. The web app maps each code to an i18n key,
@@ -33,6 +35,6 @@ export type ValidationIssue = z.infer<typeof validationIssueSchema>;
 export const apiErrorSchema = z.object({
   code: apiErrorCodeSchema,
   message: z.string(),
-  details: z.unknown().optional(),
+  details: z.optional(z.unknown()),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;

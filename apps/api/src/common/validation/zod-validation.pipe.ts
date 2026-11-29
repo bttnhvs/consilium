@@ -1,20 +1,21 @@
 import { HttpStatus, type PipeTransform } from '@nestjs/common';
 import type { ValidationIssue } from '@consilium/shared';
-import type { z } from 'zod';
+import { type $ZodType, type output, safeParse } from 'zod/v4/core';
 import { ApiException } from '../errors/api.exception';
 
 /**
  * Validates a request part against a schema from libs/shared.
  * Usage: `@Body(new ZodValidationPipe(loginSchema)) body: LoginDto`.
+ * Accepts both zod/mini (libs/shared) and classic zod schemas.
  * Issues list the field path and rule, never the submitted value.
  */
 export class ZodValidationPipe<
-  TSchema extends z.ZodType,
-> implements PipeTransform<unknown, z.infer<TSchema>> {
+  TSchema extends $ZodType,
+> implements PipeTransform<unknown, output<TSchema>> {
   constructor(private readonly schema: TSchema) {}
 
-  transform(value: unknown): z.infer<TSchema> {
-    const result = this.schema.safeParse(value);
+  transform(value: unknown): output<TSchema> {
+    const result = safeParse(this.schema, value);
     if (result.success) {
       return result.data;
     }
