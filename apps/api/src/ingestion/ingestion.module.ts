@@ -5,34 +5,15 @@ import {
   Module,
   type OnApplicationBootstrap,
 } from '@nestjs/common';
-import type { Extraction } from '@consilium/shared';
 import type { PgBoss } from 'pg-boss';
 import { Clock } from '../common/clock';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
 import { DocumentsModule } from '../modules/documents/documents.module';
 import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentProcessor, type ProcessJob } from './document-processor';
-import {
-  AiUnavailableError,
-  ExtractionStep,
-  type TranscribedPage,
-  TranscriptionStep,
-} from './steps';
-
-/** Until the Claude steps exist, processing ends in "AI unavailable". */
-@Injectable()
-class UnavailableTranscription extends TranscriptionStep {
-  async transcribe(): Promise<TranscribedPage[]> {
-    throw new AiUnavailableError();
-  }
-}
-
-@Injectable()
-class UnavailableExtraction extends ExtractionStep {
-  async extract(): Promise<Extraction> {
-    throw new AiUnavailableError();
-  }
-}
+import { UsersRepository } from '../modules/auth/users.repository';
+import { ClaudeExtraction, ClaudeTranscription } from './claude-steps';
+import { ExtractionStep, TranscriptionStep } from './steps';
 
 /**
  * Consumes document.process jobs. Runs inside the API process locally
@@ -73,8 +54,9 @@ export class DocumentWorker implements OnApplicationBootstrap {
     DocumentProcessor,
     DocumentWorker,
     Clock,
-    { provide: TranscriptionStep, useClass: UnavailableTranscription },
-    { provide: ExtractionStep, useClass: UnavailableExtraction },
+    UsersRepository,
+    { provide: TranscriptionStep, useClass: ClaudeTranscription },
+    { provide: ExtractionStep, useClass: ClaudeExtraction },
   ],
 })
 export class IngestionModule {}

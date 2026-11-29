@@ -1,10 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Extraction, FailureCode } from '@consilium/shared';
+import type {
+  DocType,
+  DocumentOverrides,
+  EditableField,
+  Extraction,
+  FailureCode,
+  Specialty,
+} from '@consilium/shared';
 import { Clock } from '../common/clock';
 import type { DocumentRow, NewDocumentRow } from '../db/schema';
 import { DocumentEvents } from '../modules/documents/document-events.service';
 import { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
 import { DocumentsRepository } from '../modules/documents/documents.repository';
+import { UsersRepository } from '../modules/auth/users.repository';
 import { StorageProvider } from '../providers/storage/storage.provider';
 import {
   AiUnavailableError,
@@ -25,17 +33,24 @@ export interface Attempt {
   final: boolean;
 }
 
-/** Machine values for the filterable columns; user corrections live apart. */
+/**
+ * The filterable columns hold the effective value: the user's correction
+ * where there is one, otherwise the extracted value. The machine output
+ * itself is kept unchanged in `extraction`.
+ */
 export function columnsFromExtraction(
   extraction: Extraction,
+  overrides: DocumentOverrides,
 ): Partial<NewDocumentRow> {
+  const pick = <K extends EditableField>(field: K) =>
+    overrides[field] ? overrides[field].value : extraction[field].value;
   return {
-    title: extraction.title.value,
-    docType: extraction.docType.value,
-    specialty: extraction.specialty.value,
-    documentDate: extraction.documentDate.value,
-    institution: extraction.institution.value,
-    doctor: extraction.doctor.value,
+    title: pick('title'),
+    docType: pick('docType') as DocType | null,
+    specialty: pick('specialty') as Specialty | null,
+    documentDate: pick('documentDate'),
+    institution: pick('institution'),
+    doctor: pick('doctor'),
     language: extraction.language.value,
     summary: extraction.summary,
     extraction,
@@ -60,6 +75,7 @@ export class DocumentProcessor {
     private readonly transcription: TranscriptionStep,
     private readonly extraction: ExtractionStep,
     private readonly clock: Clock,
+    private readonly users: UsersRepository,
   ) {}
 
   async process(job: ProcessJob, attempt: Attempt): Promise<void> {
@@ -81,7 +97,8 @@ export class DocumentProcessor {
         failureCode: null,
       });
       const pdf = await this.storage.get(document.storageKey);
-      const context = { userId, document };
+      const user = await this.users.findById(userId);
+      const context = { userId, locale: user?.locale ?? 'hu', document };
 
       const pages = await this.transcription.transcribe(
         context,
@@ -95,8 +112,13 @@ export class DocumentProcessor {
       await this.set(userId, documentId, { processingStep: 'extracting' });
       const extraction = await this.extraction.extract(context, pages);
 
+      // Re-read: the user may have corrected a field while we worked.
+      const latest = await this.documents.findById(userId, documentId);
+      if (!latest) {
+        return; // deleted while processing
+      }
       await this.set(userId, documentId, {
-        ...columnsFromExtraction(extraction),
+        ...columnsFromExtraction(extraction, latest.userOverrides),
         status: 'ready',
         processingStep: null,
         processedAt: this.clock.now(),

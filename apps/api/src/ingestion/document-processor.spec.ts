@@ -4,6 +4,7 @@ import type { DocumentRow, NewDocumentRow } from '../db/schema';
 import type { DocumentEvents } from '../modules/documents/document-events.service';
 import type { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
 import type { DocumentsRepository } from '../modules/documents/documents.repository';
+import type { UsersRepository } from '../modules/auth/users.repository';
 import type { StorageProvider } from '../providers/storage/storage.provider';
 import { DocumentProcessor } from './document-processor';
 import {
@@ -132,6 +133,7 @@ function setup(
     transcription as unknown as TranscriptionStep,
     extractionStep as unknown as ExtractionStep,
     clock as unknown as Clock,
+    { findById: async () => ({ locale: 'hu' }) } as unknown as UsersRepository,
   );
   return { processor, getRow: () => row, published, storedPages };
 }
@@ -164,6 +166,9 @@ describe('DocumentProcessor', () => {
     const { processor, getRow } = setup();
     await processor.process(job, { final: false });
     expect(getRow()?.userOverrides.doctor?.value).toBe('Dr. Minta Béla');
+    // The filterable column carries the corrected value, not the extracted one.
+    expect(getRow()?.doctor).toBe('Dr. Minta Béla');
+    expect(getRow()?.extraction?.doctor.value).toBeNull();
   });
 
   it('fails at once on a permanent error, without retrying', async () => {

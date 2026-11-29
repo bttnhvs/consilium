@@ -27,6 +27,8 @@ export class AiUnavailableError extends Error {
 
 export interface StepContext {
   userId: string;
+  /** UI language of the user; the summary is written in it. */
+  locale: string;
   document: DocumentRow;
 }
 

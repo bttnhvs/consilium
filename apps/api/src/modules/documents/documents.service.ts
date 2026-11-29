@@ -1,13 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import type {
-  DocType,
-  DocumentDetailDto,
-  DocumentFileDto,
-  DocumentListDto,
-  DocumentListItemDto,
-  UserDto,
+import {
+  type DocType,
+  type DocumentDetailDto,
+  type DocumentOverrides,
+  type DocumentPatch,
+  editableFields,
+  type DocumentFileDto,
+  type DocumentListDto,
+  type DocumentListItemDto,
+  type UserDto,
 } from '@consilium/shared';
+import type { NewDocumentRow } from '../../db/schema';
 import { API_PREFIX } from '../../api-prefix';
 import { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
@@ -128,6 +132,59 @@ export class DocumentsService {
 
   async get(userId: string, id: string): Promise<DocumentDetailDto> {
     return toDetail(await this.require(userId, id));
+  }
+
+  /**
+   * Manual corrections ("Javítás"). Stored apart from the machine output,
+   * so re-processing never overwrites them; the filterable column gets the
+   * corrected value right away.
+   */
+  async patch(
+    userId: string,
+    id: string,
+    patch: DocumentPatch,
+  ): Promise<DocumentDetailDto> {
+    const row = await this.require(userId, id);
+    const editedAt = this.clock.now().toISOString();
+    const overrides: DocumentOverrides = { ...row.userOverrides };
+    const columns: Partial<NewDocumentRow> = {};
+    for (const field of editableFields) {
+      const value = patch[field];
+      if (value === undefined) {
+        continue;
+      }
+      overrides[field] = { value, editedAt };
+      Object.assign(columns, { [field]: value });
+    }
+    const updated = await this.documents.update(userId, id, {
+      ...columns,
+      userOverrides: overrides,
+    });
+    this.logger.log(
+      { documentId: id, fields: Object.keys(columns) },
+      'Document corrected',
+    );
+    return toDetail(updated ?? row);
+  }
+
+  /** Runs processing again; corrections survive (they are stored apart). */
+  async reprocess(userId: string, id: string): Promise<DocumentListItemDto> {
+    const row = await this.require(userId, id);
+    if (row.status === 'processing' || row.status === 'uploaded') {
+      throw new ApiException(
+        HttpStatus.CONFLICT,
+        'conflict',
+        'Document is already being processed',
+      );
+    }
+    const updated = await this.documents.update(userId, id, {
+      status: 'uploaded',
+      processingStep: 'queued',
+      processedPages: 0,
+      failureCode: null,
+    });
+    await this.queue.enqueue(userId, id, true);
+    return toListItem(updated ?? row);
   }
 
   /** Deletes the stored file first, then the rows (pages cascade). */

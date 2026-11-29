@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+/** Optional variable: an empty value in .env counts as unset. */
+const optionalText = z.preprocess(
+  (v) => (v === '' ? undefined : v),
+  z.string().min(1).optional(),
+);
+
 /**
  * Values shipped in .env.example so local development works after a copy.
  * They are public, so production refuses to start with them.
@@ -36,6 +42,14 @@ export const envSchema = z
      * off: API only; run the worker entry point separately (production).
      */
     WORKER_MODE: z.enum(['inline', 'off']).default('inline'),
+
+    // Claude API. Optional so the app starts without it; processing then
+    // fails with a readable "AI unavailable" reason.
+    ANTHROPIC_API_KEY: optionalText,
+    /** Model IDs per tier; never hardcoded (CLAUDE.md). */
+    LLM_MODEL_FAST: optionalText,
+    LLM_MODEL_STANDARD: optionalText,
+    LLM_MODEL_DEEP: optionalText,
 
     // Object storage (S3-compatible)
     S3_ENDPOINT: z.url(),

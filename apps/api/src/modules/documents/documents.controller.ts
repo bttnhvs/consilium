@@ -4,8 +4,10 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Body,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   type MessageEvent,
@@ -23,6 +25,8 @@ import {
   type DocumentListItemDto,
   type DocumentListQuery,
   documentListQuerySchema,
+  type DocumentPatch,
+  documentPatchSchema,
   MAX_PHOTOS_PER_DOCUMENT,
   MAX_UPLOAD_BYTES,
 } from '@consilium/shared';
@@ -103,6 +107,24 @@ export class DocumentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<DocumentDetailDto> {
     return this.documents.get(auth.user.id, id);
+  }
+
+  @Patch(':id')
+  patch(
+    @CurrentAuth() auth: RequestAuth,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(documentPatchSchema)) body: DocumentPatch,
+  ): Promise<DocumentDetailDto> {
+    return this.documents.patch(auth.user.id, id, body);
+  }
+
+  @Post(':id/reprocess')
+  @HttpCode(HttpStatus.ACCEPTED)
+  reprocess(
+    @CurrentAuth() auth: RequestAuth,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DocumentListItemDto> {
+    return this.documents.reprocess(auth.user.id, id);
   }
 
   @Delete(':id')

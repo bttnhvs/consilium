@@ -8,6 +8,7 @@ import { LoggingModule } from '../logging/logging.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { IngestionModule } from '../ingestion/ingestion.module';
 import { DocumentsModule } from '../modules/documents/documents.module';
+import { LlmModule } from '../providers/llm/llm.module';
 import { QueueModule } from '../providers/queue/queue.module';
 import { StorageModule } from '../providers/storage/storage.module';
 
@@ -18,6 +19,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     DatabaseModule,
     StorageModule,
     QueueModule,
+    LlmModule,
     AuthModule,
     DocumentsModule,
     IngestionModule,
