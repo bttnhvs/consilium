@@ -66,10 +66,10 @@ pnpm install
 cp .env.example .env
 docker compose up -d      # Postgres (localhost:5433) and RustFS
 pnpm db:migrate
-pnpm nx serve web         # web on http://localhost:4200, API on :3000
+pnpm nx serve web         # web on http://localhost:4300, API on :3100
 ```
 
-Open http://localhost:4200, create an account, and you land on the overview.
+Open http://localhost:4300, create an account, and you land on the overview.
 
 Checks:
 

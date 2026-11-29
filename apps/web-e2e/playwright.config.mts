@@ -13,7 +13,7 @@ import { defineConfig, devices } from '@playwright/test';
  *   Playwright container can reach the host while still calling it
  *   "localhost" (cookies and the CSRF origin check stay the same).
  */
-const baseURL = process.env['BASE_URL'] ?? 'http://localhost:4200';
+const baseURL = process.env['BASE_URL'] ?? 'http://localhost:4300';
 const externalServer = process.env['E2E_EXTERNAL_SERVER'] === '1';
 const resolverRules = process.env['E2E_HOST_RESOLVER_RULES'];
 

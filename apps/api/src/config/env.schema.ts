@@ -1,26 +1,63 @@
 import { z } from 'zod';
 
 /**
+ * Values shipped in .env.example so local development works after a copy.
+ * They are public, so production refuses to start with them.
+ */
+export const DEV_ONLY_SECRETS = {
+  FILE_ENCRYPTION_KEY: 'JDoCXcQ/TY8zOOdZT4TaBC+2IPHs5MjKUK/TTEgji+M=',
+  FILE_URL_SECRET: 'HoaliXFhy9QXXrLZglhRHQv0GlJca95g_iptMzC3sHY',
+} as const;
+
+/**
  * Every environment variable the API reads, validated once at startup.
  * A missing or malformed value stops the process with a clear message
  * instead of failing later inside a request.
  */
-export const envSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'test', 'production'])
-    .default('development'),
-  // Not PORT: the Angular dev server also reads PORT, and Nx loads .env into every task.
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  WEB_ORIGIN: z.url().default('http://localhost:4200'),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** Sliding session lifetime: each use extends it by this many days. */
-  SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
-  /** Login/register attempts per minute per IP. Raised only for e2e runs. */
-  AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
-  LOG_LEVEL: z
-    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
-    .default('info'),
-});
+export const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'test', 'production'])
+      .default('development'),
+    // Not PORT: the Angular dev server also reads PORT, and Nx loads .env into every task.
+    API_PORT: z.coerce.number().int().min(1).max(65535).default(3100),
+    WEB_ORIGIN: z.url().default('http://localhost:4300'),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Sliding session lifetime: each use extends it by this many days. */
+    SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+    /** Login/register attempts per minute per IP. Raised only for e2e runs. */
+    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+
+    // Object storage (S3-compatible)
+    S3_ENDPOINT: z.url(),
+    S3_REGION: z.string().min(1).default('us-east-1'),
+    S3_BUCKET: z.string().min(3),
+    S3_ACCESS_KEY: z.string().min(1),
+    S3_SECRET_KEY: z.string().min(1),
+    /** AES-256 key for files at rest, 32 bytes base64 (openssl rand -base64 32). */
+    FILE_ENCRYPTION_KEY: z
+      .string()
+      .refine((v) => Buffer.from(v, 'base64').length === 32),
+    /** HMAC secret for short-lived file links (openssl rand -base64 32). */
+    FILE_URL_SECRET: z.string().min(32),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') {
+      return;
+    }
+    for (const [name, devValue] of Object.entries(DEV_ONLY_SECRETS)) {
+      if (env[name as keyof typeof DEV_ONLY_SECRETS] === devValue) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'dev-only value',
+        });
+      }
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

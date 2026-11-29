@@ -53,7 +53,7 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4200,
+        "port": 4300,
         "proxyConfig": "apps/web/proxy.conf.json"
       },
       "configurations": {
@@ -81,7 +81,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "web:build",
-        "port": 4200,
+        "port": 4300,
         "staticFilePath": "dist/apps/web/browser",
         "spa": true
       }

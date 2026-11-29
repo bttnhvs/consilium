@@ -1,13 +1,20 @@
-import { InvalidEnvError, parseEnv } from './env.schema';
+import { DEV_ONLY_SECRETS, InvalidEnvError, parseEnv } from './env.schema';
 
-const required = { DATABASE_URL: 'postgres://u:p@localhost:5433/db' };
+const required = {
+  DATABASE_URL: 'postgres://u:p@localhost:5433/db',
+  S3_ENDPOINT: 'http://localhost:9000',
+  S3_BUCKET: 'test-bucket',
+  S3_ACCESS_KEY: 'key',
+  S3_SECRET_KEY: 'secret',
+  ...DEV_ONLY_SECRETS,
+};
 
 describe('parseEnv', () => {
   it('applies defaults for local development', () => {
     const env = parseEnv(required);
     expect(env.NODE_ENV).toBe('development');
-    expect(env.API_PORT).toBe(3000);
-    expect(env.WEB_ORIGIN).toBe('http://localhost:4200');
+    expect(env.API_PORT).toBe(3100);
+    expect(env.WEB_ORIGIN).toBe('http://localhost:4300');
   });
 
   it('coerces the port from a string', () => {
@@ -19,6 +26,21 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ DATABASE_URL: 'mysql://localhost/db' })).toThrow(
       /DATABASE_URL/,
     );
+  });
+
+  it('rejects a file key that is not 32 bytes', () => {
+    expect(() =>
+      parseEnv({ ...required, FILE_ENCRYPTION_KEY: 'c2hvcnQ=' }),
+    ).toThrow(/FILE_ENCRYPTION_KEY/);
+  });
+
+  it('refuses the dev-only secrets in production', () => {
+    expect(() => parseEnv({ ...required, NODE_ENV: 'production' })).toThrow(
+      /FILE_ENCRYPTION_KEY, FILE_URL_SECRET/,
+    );
+    expect(() =>
+      parseEnv({ ...required, NODE_ENV: 'development' }),
+    ).not.toThrow();
   });
 
   it('names the invalid variables without echoing their values', () => {

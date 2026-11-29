@@ -129,7 +129,7 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - cp .env.example .env
 - docker compose up -d        (Postgres with pgvector, RustFS)
 - pnpm db:migrate             (pnpm db:generate after a schema change)
-- pnpm nx serve web           (also starts the API: web on 4200, API on 3000)
+- pnpm nx serve web           (also starts the API: web on 4300, API on 3100)
 - pnpm nx serve api           (API alone)
 - pnpm nx run-many -t lint typecheck test
 - pnpm e2e                    (Playwright; needs browser system libraries)
