@@ -43,6 +43,20 @@ describe('parseEnv', () => {
     ).not.toThrow();
   });
 
+  it('defaults to Gemini and refuses fake answers in production', () => {
+    expect(parseEnv(required).LLM_PROVIDER).toBe('gemini');
+    expect(parseEnv({ ...required, LLM_PROVIDER: 'fake' }).LLM_PROVIDER).toBe(
+      'fake',
+    );
+    expect(() =>
+      parseEnv({
+        ...required,
+        NODE_ENV: 'production',
+        LLM_PROVIDER: 'fake',
+      }),
+    ).toThrow(/LLM_PROVIDER/);
+  });
+
   it('names the invalid variables without echoing their values', () => {
     try {
       parseEnv({

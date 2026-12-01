@@ -27,6 +27,7 @@
     "@aws-sdk/client-s3": "^3.1179.0",
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
+    "@google/genai": "^3.6.1",
     "@jsverse/transloco": "^8.4.0",
     "@lucide/angular": "1.80.0",
     "@nestjs/common": "^12.0.0",

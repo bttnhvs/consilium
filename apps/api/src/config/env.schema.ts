@@ -1,3 +1,4 @@
+import { aiProviders } from '@consilium/shared';
 import { z } from 'zod';
 
 /** Optional variable: an empty value in .env counts as unset. */
@@ -43,8 +44,11 @@ export const envSchema = z
      */
     WORKER_MODE: z.enum(['inline', 'off']).default('inline'),
 
-    // Claude API. Optional so the app starts without it; processing then
+    /** Model vendor; fake returns canned data and is refused in production. */
+    LLM_PROVIDER: z.enum(aiProviders).default('gemini'),
+    // Keys are optional so the app starts without them; processing then
     // fails with a readable "AI unavailable" reason.
+    GEMINI_API_KEY: optionalText,
     ANTHROPIC_API_KEY: optionalText,
     /** Model IDs per tier; never hardcoded (CLAUDE.md). */
     LLM_MODEL_FAST: optionalText,
@@ -67,6 +71,13 @@ export const envSchema = z
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') {
       return;
+    }
+    if (env.LLM_PROVIDER === 'fake') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['LLM_PROVIDER'],
+        message: 'dev-only value',
+      });
     }
     for (const [name, devValue] of Object.entries(DEV_ONLY_SECRETS)) {
       if (env[name as keyof typeof DEV_ONLY_SECRETS] === devValue) {

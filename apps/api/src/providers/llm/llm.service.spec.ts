@@ -1,0 +1,124 @@
+import type { Clock } from '../../common/clock';
+import type { AppConfig } from '../../config/config.module';
+import { extractionOutputSchema } from '../../ingestion/prompts/extract.prompt';
+import { transcriptionOutputSchema } from '../../ingestion/prompts/transcribe.prompt';
+import type { AgentRunsRepository } from './agent-runs.repository';
+import { FakeProvider } from './fake.provider';
+import { LlmService, type StructuredCall } from './llm.service';
+import {
+  LlmProvider,
+  LlmRefusalError,
+  type LlmResponse,
+  LlmUnavailableError,
+} from './llm.types';
+
+const usage = {
+  inputTokens: 10,
+  outputTokens: 5,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+};
+
+function setup(provider: LlmProvider, config: Partial<AppConfig> = {}) {
+  const insert = vi.fn().mockResolvedValue(undefined);
+  const service = new LlmService(
+    {
+      LLM_PROVIDER: 'gemini',
+      LLM_MODEL_STANDARD: 'model-standard',
+      ...config,
+    } as AppConfig,
+    provider,
+    { insert } as unknown as AgentRunsRepository,
+    { now: () => new Date(0) } as Clock,
+  );
+  return { service, insert };
+}
+
+const answering = (response: Partial<LlmResponse>): LlmProvider => ({
+  generate: async (request) => ({
+    model: request.model,
+    usage,
+    output: null,
+    failure: null,
+    ...response,
+  }),
+});
+
+const call: StructuredCall<typeof transcriptionOutputSchema> = {
+  userId: 'user-1',
+  agentId: 'ingestion.transcribe',
+  tier: 'standard',
+  effort: 'low',
+  system: 'system',
+  content: [{ kind: 'text', text: 'x' }],
+  schema: transcriptionOutputSchema,
+};
+
+describe('LlmService', () => {
+  it('returns validated output and records the run', async () => {
+    const output = { legibility: 'readable', markdown: 'a' };
+    const { service, insert } = setup(answering({ output }));
+    await expect(service.structured(call)).resolves.toEqual(output);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'model-standard',
+        status: 'ok',
+        inputTokens: 10,
+      }),
+    );
+  });
+
+  it('rejects output that breaks the schema, keeping the token count', async () => {
+    const { service, insert } = setup(answering({ output: { markdown: 1 } }));
+    await expect(service.structured(call)).rejects.toBeInstanceOf(
+      LlmUnavailableError,
+    );
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error', inputTokens: 10 }),
+    );
+  });
+
+  it('passes refusals through', async () => {
+    const { service } = setup(
+      answering({ failure: new LlmRefusalError('SAFETY') }),
+    );
+    await expect(service.structured(call)).rejects.toBeInstanceOf(
+      LlmRefusalError,
+    );
+  });
+
+  it('treats an unexpected SDK error as unavailable', async () => {
+    const { service } = setup({
+      generate: () => Promise.reject(new TypeError('fetch failed')),
+    });
+    await expect(service.structured(call)).rejects.toBeInstanceOf(
+      LlmUnavailableError,
+    );
+  });
+
+  it('fails readably without a model ID', async () => {
+    const { service } = setup(answering({}), { LLM_MODEL_STANDARD: undefined });
+    await expect(service.structured(call)).rejects.toThrow(
+      /LLM_MODEL_STANDARD/,
+    );
+  });
+});
+
+describe('FakeProvider', () => {
+  const { service } = setup(new FakeProvider(), {
+    LLM_PROVIDER: 'fake',
+    LLM_MODEL_STANDARD: undefined,
+  });
+
+  it('gives a valid answer to both ingestion calls, marked as sample data', async () => {
+    const page = await service.structured(call);
+    expect(page.markdown).toContain('MINTAADAT');
+    const result = await service.structured({
+      ...call,
+      agentId: 'ingestion.extract',
+      schema: extractionOutputSchema,
+    });
+    expect(result.extraction.title.value).toContain('MINTAADAT');
+    expect(result.extraction.summary).toContain('MINTAADAT');
+  });
+});

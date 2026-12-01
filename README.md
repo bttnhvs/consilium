@@ -29,7 +29,7 @@ flowchart LR
   WK[Worker<br/>pg-boss jobs: transcribe, extract, index]
   PG[(PostgreSQL 18<br/>pgvector + full-text)]
   OS[(S3-compatible storage<br/>encrypted files)]
-  LLM[Claude API]
+  LLM["LlmProvider<br/>Gemini, Claude or fake"]
   EMB[Embedding provider]
 
   W --> API
@@ -54,7 +54,7 @@ Built so far: the web app, the API with auth and sessions, and PostgreSQL. The o
 | API      | NestJS 12, REST + SSE, Zod validation shared with the web app                                                                                              |
 | Data     | PostgreSQL 18 with pgvector, Drizzle ORM and migrations                                                                                                    |
 | Storage  | S3-compatible (RustFS locally, Cloudflare R2 planned)                                                                                                      |
-| AI       | Claude API through `@anthropic-ai/sdk` (from Phase 1)                                                                                                      |
+| AI       | Swappable `LlmProvider`: Gemini API (default), Claude API, or a keyless fake for dev and tests                                                             |
 | Tests    | Vitest (unit), Playwright (end to end), GitHub Actions                                                                                                     |
 
 ## Run it locally
@@ -69,6 +69,8 @@ pnpm db:migrate
 pnpm nx serve web         # web on http://localhost:4300, API on :3100
 ```
 
+`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`.
+
 Open http://localhost:4300, create an account, and you land on the overview.
 
 Checks:
@@ -78,7 +80,7 @@ pnpm nx run-many -t lint typecheck test
 pnpm e2e                  # Playwright; needs Chromium system libraries
 ```
 
-If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 pnpm nx serve web` and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
+If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 LLM_PROVIDER=fake pnpm nx serve web` and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
 
 ## Key design decisions
 

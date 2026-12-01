@@ -1,29 +1,18 @@
-import Anthropic from '@anthropic-ai/sdk';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { $ZodType, output } from 'zod/v4/core';
+import { type $ZodType, type output, safeParse } from 'zod/v4/core';
 import { Clock } from '../../common/clock';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { AgentRunsRepository } from './agent-runs.repository';
-import { structuredOutput } from './output-format';
-
-export type ModelTier = 'fast' | 'standard' | 'deep';
-export type Effort = 'low' | 'medium' | 'high';
-
-/** The provider or its configuration failed; the job may retry. */
-export class LlmUnavailableError extends Error {
-  constructor(reason: string, options?: { cause?: unknown }) {
-    super(`LLM unavailable: ${reason}`, options);
-    this.name = 'LlmUnavailableError';
-  }
-}
-
-/** The model (and its fallback) declined; retrying will not help. */
-export class LlmRefusalError extends Error {
-  constructor(readonly category: string | null) {
-    super('LLM declined the request');
-    this.name = 'LlmRefusalError';
-  }
-}
+import {
+  type Effort,
+  type LlmContent,
+  LlmProvider,
+  LlmRefusalError,
+  LlmUnavailableError,
+  type LlmUsage,
+  type ModelTier,
+  NO_USAGE,
+} from './llm.types';
 
 export interface StructuredCall<T extends $ZodType> {
   userId: string;
@@ -34,27 +23,24 @@ export interface StructuredCall<T extends $ZodType> {
   effort: Effort;
   /** Stable text: cached, so put nothing per-request here. */
   system: string;
-  content: Anthropic.Beta.BetaContentBlockParam[];
+  content: LlmContent[];
   schema: T;
   maxTokens?: number;
 }
 
-/** Server-side fallback on a refusal (server-defined per model). */
-const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
-
 /**
- * The single place the app calls a model. Model IDs come from env
- * (LLM_MODEL_FAST / STANDARD / DEEP), never from code. Every call writes an
- * agent_runs row with tokens and duration; prompts and outputs are never
- * logged or stored.
+ * The single place the app calls a model. The vendor (LLM_PROVIDER) and the
+ * model IDs (LLM_MODEL_FAST / STANDARD / DEEP) come from env, never from
+ * code. Every call writes an agent_runs row with tokens and duration;
+ * prompts and outputs are never logged or stored.
  */
 @Injectable()
 export class LlmService {
   private readonly logger = new Logger(LlmService.name);
-  private client: Anthropic | null = null;
 
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly provider: LlmProvider,
     private readonly runs: AgentRunsRepository,
     private readonly clock: Clock,
   ) {}
@@ -62,51 +48,36 @@ export class LlmService {
   async structured<T extends $ZodType>(
     call: StructuredCall<T>,
   ): Promise<output<T>> {
-    const model = this.modelFor(call.tier);
-    const client = this.getClient();
+    let model = this.modelFor(call.tier);
     const started = this.clock.now().getTime();
-    let usage: Anthropic.Beta.BetaUsage | null = null;
-    let servedBy = model;
+    let usage = NO_USAGE;
     try {
-      const response = await client.beta.messages.parse({
+      const response = await this.provider.generate({
+        agentId: call.agentId,
         model,
-        max_tokens: call.maxTokens ?? 16_000,
-        betas: [FALLBACK_BETA],
-        fallbacks: 'default',
-        // Cached prefix: the system prompt is identical for every call of
-        // this agent (no dates, ids or user data in it).
-        system: [
-          {
-            type: 'text',
-            text: call.system,
-            cache_control: { type: 'ephemeral' },
-          },
-        ],
-        messages: [{ role: 'user', content: call.content }],
-        output_config: {
-          effort: call.effort,
-          format: structuredOutput(call.schema),
-        },
+        effort: call.effort,
+        system: call.system,
+        content: call.content,
+        schema: call.schema,
+        maxTokens: call.maxTokens ?? 16_000,
       });
+      model = response.model;
       usage = response.usage;
-      servedBy = response.model;
-
-      if (response.stop_reason === 'refusal') {
-        throw new LlmRefusalError(response.stop_details?.category ?? null);
+      if (response.failure) {
+        throw response.failure;
       }
-      if (response.stop_reason === 'max_tokens') {
-        throw new LlmUnavailableError('output truncated');
+      // Never trust the vendor's schema support: validate every answer.
+      const parsed = safeParse(call.schema, response.output);
+      if (!parsed.success) {
+        throw new LlmUnavailableError('output does not match the schema');
       }
-      if (response.parsed_output == null) {
-        throw new LlmUnavailableError('no structured output');
-      }
-      await this.record(call, servedBy, 'ok', usage, started, null);
-      return response.parsed_output as output<T>;
+      await this.record(call, model, 'ok', usage, started, null);
+      return parsed.data;
     } catch (error) {
       const failure = this.classify(error);
       await this.record(
         call,
-        servedBy,
+        model,
         'error',
         usage,
         started,
@@ -123,14 +94,8 @@ export class LlmService {
     ) {
       return error;
     }
-    if (error instanceof Anthropic.APIError) {
-      // Rate limits, overload, 5xx, auth and connection problems: the job
-      // retries with backoff and finally fails as "ai_unavailable".
-      return new LlmUnavailableError(`api ${error.status ?? 'connection'}`, {
-        cause: error,
-      });
-    }
-    // Includes structured-output parse failures from the SDK.
+    // Network errors, timeouts, anything unexpected from an SDK: the job
+    // retries with backoff and finally fails as "ai_unavailable".
     return new LlmUnavailableError('unexpected response', { cause: error });
   }
 
@@ -138,7 +103,7 @@ export class LlmService {
     call: StructuredCall<$ZodType>,
     model: string,
     status: 'ok' | 'error',
-    usage: Anthropic.Beta.BetaUsage | null,
+    usage: LlmUsage,
     started: number,
     error: string | null,
   ): Promise<void> {
@@ -149,10 +114,7 @@ export class LlmService {
       agentId: call.agentId,
       model,
       status,
-      inputTokens: usage?.input_tokens ?? 0,
-      outputTokens: usage?.output_tokens ?? 0,
-      cacheReadTokens: usage?.cache_read_input_tokens ?? 0,
-      cacheWriteTokens: usage?.cache_creation_input_tokens ?? 0,
+      ...usage,
       durationMs,
       error,
     });
@@ -163,14 +125,17 @@ export class LlmService {
         model,
         status,
         durationMs,
-        inputTokens: usage?.input_tokens ?? 0,
-        outputTokens: usage?.output_tokens ?? 0,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
       },
       'Model call',
     );
   }
 
   private modelFor(tier: ModelTier): string {
+    if (this.config.LLM_PROVIDER === 'fake') {
+      return 'fake';
+    }
     const model = {
       fast: this.config.LLM_MODEL_FAST,
       standard: this.config.LLM_MODEL_STANDARD,
@@ -180,18 +145,5 @@ export class LlmService {
       throw new LlmUnavailableError(`LLM_MODEL_${tier.toUpperCase()} not set`);
     }
     return model;
-  }
-
-  private getClient(): Anthropic {
-    if (!this.config.ANTHROPIC_API_KEY) {
-      throw new LlmUnavailableError('ANTHROPIC_API_KEY not set');
-    }
-    this.client ??= new Anthropic({
-      apiKey: this.config.ANTHROPIC_API_KEY,
-      // The queue retries whole jobs with backoff; one quick SDK retry here.
-      maxRetries: 1,
-      timeout: 120_000,
-    });
-    return this.client;
   }
 }

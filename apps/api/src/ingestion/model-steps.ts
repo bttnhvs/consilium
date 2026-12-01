@@ -1,11 +1,11 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { Injectable } from '@nestjs/common';
 import type { Extraction } from '@consilium/shared';
+import { LlmService } from '../providers/llm/llm.service';
 import {
   LlmRefusalError,
-  LlmService,
   LlmUnavailableError,
-} from '../providers/llm/llm.service';
+} from '../providers/llm/llm.types';
 import {
   EXTRACT_SYSTEM,
   extractionOutputSchema,
@@ -73,7 +73,7 @@ async function mapLimited<T, R>(
 }
 
 @Injectable()
-export class ClaudeTranscription extends TranscriptionStep {
+export class ModelTranscription extends TranscriptionStep {
   constructor(private readonly llm: LlmService) {
     super();
   }
@@ -99,15 +99,8 @@ export class ClaudeTranscription extends TranscriptionStep {
             system: TRANSCRIBE_SYSTEM,
             schema: transcriptionOutputSchema,
             content: [
-              {
-                type: 'document',
-                source: {
-                  type: 'base64',
-                  media_type: 'application/pdf',
-                  data: page.toString('base64'),
-                },
-              },
-              { type: 'text', text: 'Transcribe this page.' },
+              { kind: 'pdf', data: page },
+              { kind: 'text', text: 'Transcribe this page.' },
             ],
           });
           done += 1;
@@ -165,7 +158,7 @@ export function pagesAsDocument(pages: TranscribedPage[]): string {
 }
 
 @Injectable()
-export class ClaudeExtraction extends ExtractionStep {
+export class ModelExtraction extends ExtractionStep {
   constructor(private readonly llm: LlmService) {
     super();
   }
@@ -186,7 +179,7 @@ export class ClaudeExtraction extends ExtractionStep {
         schema: extractionOutputSchema,
         content: [
           {
-            type: 'text',
+            kind: 'text',
             text: `<document>\n${pagesAsDocument(pages)}\n</document>\n\nSummary language: ${language}.`,
           },
         ],

@@ -46,3 +46,12 @@ export type UserDto = z.infer<typeof userSchema>;
 
 export const aiConsentSchema = z.object({ granted: z.boolean() });
 export type AiConsentDto = z.infer<typeof aiConsentSchema>;
+
+/** Model vendors the API can be configured with (LLM_PROVIDER). */
+export const aiProviders = ['gemini', 'anthropic', 'fake'] as const;
+export type AiProvider = (typeof aiProviders)[number];
+
+/** GET /ai/provider: who receives document content, for the consent text. */
+export interface AiProviderDto {
+  provider: AiProvider;
+}

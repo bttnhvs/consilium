@@ -219,7 +219,11 @@
     },
     "consent": {
       "title": "Mielőtt feltöltöd az első leletet",
-      "body1": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: az Anthropic Claude nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
+      "body1": {
+        "gemini": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: a Google Gemini nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
+        "anthropic": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: az Anthropic Claude nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
+        "fake": "Fejlesztői mód: a dokumentum tartalma nem kerül külső szolgáltatóhoz, a kinyert adatok előre megírt mintaadatok lesznek."
+      },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltatók csak a feldolgozáshoz szükséges tartalmat kapják meg.",
       "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni.",
       "accept": "Elfogadom",

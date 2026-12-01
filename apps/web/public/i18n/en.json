@@ -219,7 +219,11 @@
     },
     "consent": {
       "title": "Before you upload your first document",
-      "body1": "To process a document, its content is sent to outside providers: Anthropic’s Claude AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
+      "body1": {
+        "gemini": "To process a document, its content is sent to outside providers: Google’s Gemini AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
+        "anthropic": "To process a document, its content is sent to outside providers: Anthropic’s Claude AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
+        "fake": "Development mode: document content is not sent to any outside provider, and the extracted data will be pre-written sample data."
+      },
       "body2": "Your files are stored encrypted and only you can see them. Providers receive only what processing needs.",
       "body3": "Without your consent we cannot accept uploads.",
       "accept": "I agree",

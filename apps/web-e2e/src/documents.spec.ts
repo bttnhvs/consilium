@@ -63,16 +63,16 @@ test('upload a PDF, open it in the viewer, then delete it', async ({
   const consent = page.getByRole('dialog', {
     name: 'Mielőtt feltöltöd az első leletet',
   });
+  await expect(consent.getByText('Fejlesztői mód')).toBeVisible();
   await consent.getByRole('button', { name: 'Elfogadom' }).click();
   await expect(consent).toBeHidden();
   await expect(
     page.getByText('Feltöltve. A feldolgozás elindult.'),
   ).toBeVisible();
 
-  // Processing needs a model; without an API key it fails, which is fine
-  // here: the row and the original file are available either way.
-  const row = page.getByRole('link', { name: /e2e-kitalalt-lelet/ });
-  await expect(row).toBeVisible();
+  // The server must run with LLM_PROVIDER=fake: canned data, no outside call.
+  const row = page.getByRole('link', { name: /MINTAADAT – laborlelet/ });
+  await expect(row).toBeVisible({ timeout: 20_000 });
   await row.click();
   await expect(page).toHaveURL(/\/documents\/[0-9a-f-]+$/);
 
@@ -84,6 +84,9 @@ test('upload a PDF, open it in the viewer, then delete it', async ({
   await expect(
     viewer.getByRole('img', { name: 'Az eredeti dokumentum 2. oldala' }),
   ).toBeVisible();
+
+  // Extracted data reaches the page (status "ready").
+  await expect(page.getByRole('row', { name: /Ferritin/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Törlés' }).click();
   const confirm = page.getByRole('dialog', {

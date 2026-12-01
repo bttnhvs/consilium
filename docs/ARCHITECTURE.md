@@ -64,7 +64,7 @@ Az EESZT-ből letöltött PDF-ek ugyanúgy feltölthetők, mint bármely más do
 
 ## Tech stack
 
-Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy AI-szolgáltató (Claude API): minél kevesebb mozgó alkatrész, hogy egyedül is üzemeltethető legyen.
+Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy cserélhető AI-szolgáltató (alapból a Gemini API): minél kevesebb mozgó alkatrész, hogy egyedül is üzemeltethető legyen.
 
 | Réteg | Választás | Indok |
 | --- | --- | --- |
@@ -80,19 +80,19 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy AI-szolgáltató (Claud
 | ORM | Drizzle ORM | Típusos SQL, a pgvector és a tsvector oszlopokat is kezeli. |
 | Háttérfeladatok | pg-boss | Postgres-alapú sor, nem kell Redis. |
 | Fájltárolás | S3-kompatibilis (lokálisan RustFS, élesben Cloudflare R2 vagy hasonló). A MinIO közösségi kiadása 2025 végén archiválódott, hivatalos Docker image nem jelenik meg belőle, ezért lokálisan a RustFS fut (Apache-2.0) | Titkosított objektumok, aláírt, lejáró URL-ek. |
-| LLM | Claude API, hivatalos TypeScript SDK (`@anthropic-ai/sdk`) | PDF- és képértés, tool use, strukturált kimenet. |
-| Embedding | Külön szolgáltató egy `EmbeddingProvider` interfész mögött (alapértelmezés: Voyage AI többnyelvű modell) | A Claude API nem ad embeddinget; az interfész miatt cserélhető. |
+| LLM | `LlmProvider` interfész mögött, az `LLM_PROVIDER` választja ki: `gemini` (alapértelmezett, `@google/genai`), `anthropic` (választható, `@anthropic-ai/sdk`), `fake` (előre megírt mintaadat; élesben tiltott) | A Gemininek van ingyenes kerete, PDF-et ért és sémás kimenetet ad. A fake mód kulcs nélkül is végigviszi a feldolgozást (fejlesztés, CI, e2e). A választ minden szolgáltatónál Zod ellenőrzi. |
+| Embedding | Külön szolgáltató egy `EmbeddingProvider` interfész mögött (alapértelmezés: Voyage AI többnyelvű modell) | Az interfész miatt cserélhető; a 2. fázisban ingyenes megoldást kell választani. |
 | Auth | NestJS saját `SessionGuard`, argon2id, szerveroldali munkamenet httpOnly sütiben | Egyszerű, saját kezű, jól elmagyarázható interjún. Passport nem kell: egyetlen stratégia van (e-mail + jelszó), amit egy rövid guard átláthatóbban kezel. |
 | Tesztek | Vitest (backend logika), Playwright (néhány végigvitt folyamat) | Kevés, de értékes teszt: parserek, guardrailek, fő felhasználói utak. |
 | Futtatás | Docker Compose lokálisan; élesben egy kis VPS vagy konténer-hoszting + menedzselt Postgres | A meglévő megosztott tárhely Node-ot és Postgrest nem futtat, a statikus frontend viszont mehet rá. |
 
-### Miért sima Claude API és nem Agent SDK
+### Miért sima modell-API és nem Agent SDK
 
-A Claude Agent SDK is tud programból definiált alágenseket ([dokumentáció](https://code.claude.com/docs/en/agent-sdk/subagents)), de fájl- és parancssor-eszközökre épülő, fejlesztői jellegű ágensekhez készült. Egy többfelhasználós webes backendben átláthatóbb a saját, néhány száz soros orchestrator a Messages API tool use funkciójára építve: te döntöd el, melyik ágens mit lát, mit naplózol, mit streamelsz. Interjún is többet ér, ha el tudod magyarázni, hogyan működik.
+A Claude Agent SDK is tud programból definiált alágenseket ([dokumentáció](https://code.claude.com/docs/en/agent-sdk/subagents)), de fájl- és parancssor-eszközökre épülő, fejlesztői jellegű ágensekhez készült. Egy többfelhasználós webes backendben átláthatóbb a saját, néhány száz soros orchestrator a modell-API tool use funkciójára építve: te döntöd el, melyik ágens mit lát, mit naplózol, mit streamelsz. Interjún is többet ér, ha el tudod magyarázni, hogyan működik.
 
 ### Modellválasztás
 
-A modellazonosítók környezeti változóban élnek, nem a kódban. Három szint: gyors és olcsó modell (Haiku) az útválasztáshoz és osztályozáshoz, középső (Sonnet) a szakértőkhöz és a dokumentum-kinyeréshez, a legerősebb (Opus) csak a konzílium összegzéséhez, ha a minőség indokolja.
+A modellazonosítók környezeti változóban élnek, nem a kódban. Három szint: gyors és olcsó modell az útválasztáshoz és osztályozáshoz, középső a szakértőkhöz és a dokumentum-kinyeréshez, a legerősebb csak a konzílium összegzéséhez, ha a minőség indokolja.
 
 ## Rendszerarchitektúra
 
@@ -146,15 +146,15 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 ## Dokumentum-feldolgozás és keresés
 
-A feltöltés azonnal visszatér, a feldolgozás háttérfeladatként fut, és a felület élőben mutatja az állapotát. A befotózott lelet ugyanazon az úton megy, mint a PDF: a Claude látás-képessége írja át szöveggé, külön OCR-motor nem kell.
+A feltöltés azonnal visszatér, a feldolgozás háttérfeladatként fut, és a felület élőben mutatja az állapotát. A befotózott lelet ugyanazon az úton megy, mint a PDF: a modell látás-képessége írja át szöveggé, külön OCR-motor nem kell.
 
 ### A feldolgozás lépései
 
 1. **Feltöltés.** A kliens `POST /documents`-re küldi a fájlt (max. 25 MB). A szerver ellenőrzi a típust a fájl tartalma alapján, kiszámolja a `sha256`-ot, duplikátumnál a meglévő dokumentumot adja vissza. Több fotó esetén a fotók feltöltéskor normalizálódnak és egy PDF-fé fűződnek, így a további lépések és a néző mindig PDF-et kapnak.
 2. **Tárolás.** Titkosítva az objektumtárba kerül, `documents` sor `uploaded` állapotban, `document.process` feladat a sorba.
-3. **Előkészítés.** HEIC átalakítás JPEG-re, EXIF szerinti forgatás, átméretezés (hosszú oldal max. 2000 px), összefűzés PDF-be; ez már a feltöltéskor megtörténik. Eszköz: `sharp`, `heic-decode` (a `sharp` előre fordított változata nem olvas HEIC-et), `@cantoo/pdf-lib`. A nézőhöz a szerver nem renderel oldalképet: a böngésző PDF.js-szel jeleníti meg a PDF-et, a Claude pedig közvetlenül PDF-et kap.
-4. **Átírás.** Oldalanként egy Claude-hívás (`ingestion.transcribe`, standard modell, alacsony effort): a PDF-et a szerver egyoldalas PDF-ekre vágja, és mindegyiket dokumentumblokként küldi; a Claude PDF-bemenete a szövegréteget és a képet is látja, ezért külön szerveroldali szövegkinyerés nincs. Strukturált kimenet: `{ legibility, markdown }`, táblázatok Markdown táblázatként. Három oldal fut párhuzamosan, a haladás oldalanként megy a kliensnek. Ha egyik oldal sem olvasható, a hiba végleges (`unreadable`). Eredmény: `document_pages.text`.
-5. **Strukturált kinyerés.** Egy hívás a teljes átírt szövegre, Zod sémával kényszerített kimenettel: típus, dátum, intézmény, orvos, szakterület, diagnózisok (BNO-kóddal, ha szerepel), gyógyszerek, laborelemek, javasolt kontroll, 3–5 mondatos összefoglaló. Minden mező mellé oldalszám és bizonyosság (high, medium, low). A hívás (`ingestion.extract`, standard modell, közepes effort) a Claude strukturált kimenetét használja a közös lib sémájával (`output_config.format`), az oldalak `<page number="N">` címkékben mennek, az összefoglaló a felhasználó nyelvén készül. Ha a modell szerint nem egészségügyi dokumentum, a hiba végleges (`unsupported_content`); a dokumentumon kívülre mutató oldalszám `null` lesz. Minden modellhívás szerveroldali tartalékmodellt kér visszautasítás esetére (`fallbacks: "default"`), és `agent_runs` sort ír. A promptok külön fájlokban vannak (`apps/api/src/ingestion/prompts/`), a rendszerprompt cache-elt, és kimondja, hogy a dokumentum szövege adat, nem utasítás.
+3. **Előkészítés.** HEIC átalakítás JPEG-re, EXIF szerinti forgatás, átméretezés (hosszú oldal max. 2000 px), összefűzés PDF-be; ez már a feltöltéskor megtörténik. Eszköz: `sharp`, `heic-decode` (a `sharp` előre fordított változata nem olvas HEIC-et), `@cantoo/pdf-lib`. A nézőhöz a szerver nem renderel oldalképet: a böngésző PDF.js-szel jeleníti meg a PDF-et, a modell pedig közvetlenül PDF-et kap.
+4. **Átírás.** Oldalanként egy modellhívás (`ingestion.transcribe`, standard modell, alacsony effort): a PDF-et a szerver egyoldalas PDF-ekre vágja, és mindegyiket közvetlenül küldi; a modell PDF-bemenete a szövegréteget és a képet is látja, ezért külön szerveroldali szövegkinyerés nincs. Strukturált kimenet: `{ legibility, markdown }`, táblázatok Markdown táblázatként. Három oldal fut párhuzamosan, a haladás oldalanként megy a kliensnek. Ha egyik oldal sem olvasható, a hiba végleges (`unreadable`). Eredmény: `document_pages.text`.
+5. **Strukturált kinyerés.** Egy hívás a teljes átírt szövegre, Zod sémával kényszerített kimenettel: típus, dátum, intézmény, orvos, szakterület, diagnózisok (BNO-kóddal, ha szerepel), gyógyszerek, laborelemek, javasolt kontroll, 3–5 mondatos összefoglaló. Minden mező mellé oldalszám és bizonyosság (high, medium, low). A hívás (`ingestion.extract`, standard modell, közepes effort) a szolgáltató strukturált kimenetét használja a közös lib sémájával, az oldalak `<page number="N">` címkékben mennek, az összefoglaló a felhasználó nyelvén készül. Ha a modell szerint nem egészségügyi dokumentum, a hiba végleges (`unsupported_content`); a dokumentumon kívülre mutató oldalszám `null` lesz. Minden modellhívás `agent_runs` sort ír; Claude esetén szerveroldali tartalékmodellt is kér visszautasítás esetére (`fallbacks: "default"`). A promptok külön fájlokban vannak (`apps/api/src/ingestion/prompts/`), a rendszerprompt cache-elt, és kimondja, hogy a dokumentum szövege adat, nem utasítás.
 6. **Normalizálás.** A laborelemek neve egy szótáron megy át (`analyte_key`, pl. „D-vitamin (25-OH)” és „25-OH D3” ugyanaz a kulcs), a mértékegységek egységesülnek. Az ismeretlen elem megmarad nyers névvel.
 7. **Darabolás és indexelés.** Oldalon belül kb. 800 karakteres, 100 karakter átfedésű darabok, bekezdéshatáron vágva. Minden darab kap embeddinget és `tsvector`-t (`hungarian` konfiguráció, ékezet-függetlenítéssel).
 8. **Lezárás.** Állapot `ready`, SSE-esemény a kliensnek, majd `insight.generate` feladat (mi változott a korábbiakhoz képest).
@@ -305,6 +305,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
 |  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted }`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés le van tiltva. |
+| AI | `GET /ai/provider` | A beállított modellszolgáltató (`{ provider }`), a hozzájárulás szövegéhez. |
 | Profil | `GET/PUT /profile`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái. |
 | Dokumentumok | `POST /documents` (multipart, `files`) | Egy PDF vagy legfeljebb 20 fotó (oldalsorrendben), fájlonként max. 25 MB. Új dokumentumnál 201, duplikátumnál 200 a meglévővel. Hozzájárulás nélkül 403 `consent_required`. |
 |  | `GET /documents` | Lista szűrőkkel és lapozással. |
@@ -410,6 +411,8 @@ Az egészségügyi adat a GDPR szerint különleges kategória, ezért az app ú
 
 A dokumentumok tartalma feldolgozáskor az LLM- és az embedding-szolgáltatóhoz kerül. A beállítások oldal ezt kimondja, felsorolja a szolgáltatókat, és az első feltöltés előtt hozzájárulást kér. A szolgáltatók adatkezelési feltételeit (megőrzési idő, tanításra használják-e) élesítés előtt ellenőrizni kell az aktuális dokumentációjukban.
 
+A Gemini feltételei (2026. március 23-tól hatályos változat, 2026 novemberében ellenőrizve) szerint az EGT-ben az ingyenes keretre is a fizetős adatkezelés vonatkozik (a tartalmat nem használják fejlesztésre), viszont EGT-beli, svájci vagy brit felhasználóknak elérhetővé tett alkalmazás csak fizetős szolgáltatást használhat. Ezért az ingyenes kulcs csak helyi fejlesztésre való, kitalált dokumentumokkal; a nyilvános demó szolgáltatójáról a 8. fázis előtt dönteni kell.
+
 ### Demo mód
 
 A nyilvános demó külön adatbázis-seedből épül: egy kitalált páciens 15–20 generált, valósághű magyar és angol dokumentummal és fél évnyi szimulált méréssel. A demo felhasználó nem tölthet fel, nem köthet össze eszközt, és napi kérdéskerete van. A saját adataid egy másik, nem nyilvános példányban élnek.
@@ -485,13 +488,15 @@ If we change a decision, update docs/ARCHITECTURE.md in the same change.
 - NestJS: REST under /api/v1, SSE for streaming
 - PostgreSQL 16+ with pgvector, Drizzle ORM, pg-boss for background jobs
 - S3-compatible object storage (RustFS locally)
-- Claude API via @anthropic-ai/sdk (vision, tool use, structured output)
+- LLM behind an LlmProvider interface, chosen by LLM_PROVIDER: gemini
+  (@google/genai, default, free tier), anthropic (@anthropic-ai/sdk, optional,
+  paid), fake (canned sample data for dev, CI and e2e; refused in production)
 - Embeddings behind an EmbeddingProvider interface
 - Zod schemas in libs/shared are the single source for DTOs, validation
   and agent output schemas
 - Vitest for unit tests, Playwright for end-to-end tests
 
-Before using any external API (Claude, embeddings, Withings), check its
+Before using any external API (Gemini, Claude, embeddings, Withings), check its
 current documentation. Do not rely on remembered model names, parameters
 or endpoints. Model IDs live in env vars: LLM_MODEL_FAST, LLM_MODEL_STANDARD,
 LLM_MODEL_DEEP. Never hardcode a model ID.

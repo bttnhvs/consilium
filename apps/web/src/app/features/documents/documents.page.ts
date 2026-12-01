@@ -6,9 +6,11 @@ import {
   signal,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import type { AiProviderDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideFileText, LucideX } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
+import { DocumentsApi } from '../../core/documents/documents.api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
@@ -44,6 +46,7 @@ import { classifySelection, move } from './upload-selection';
 export class DocumentsPage implements OnInit {
   protected readonly store = inject(DocumentsStore);
   private readonly auth = inject(AuthStore);
+  private readonly api = inject(DocumentsApi);
   private readonly dialog = inject(MatDialog);
   private readonly toasts = inject(ToastService);
 
@@ -102,11 +105,19 @@ export class DocumentsPage implements OnInit {
     if (this.auth.hasAiConsent()) {
       return true;
     }
+    let data: AiProviderDto;
+    try {
+      data = await this.api.aiProvider();
+    } catch {
+      this.toasts.show('errors.network_error');
+      return false;
+    }
     const accepted = await firstValueFrom(
       this.dialog
-        .open<ConsentDialogComponent, unknown, boolean>(
+        .open<ConsentDialogComponent, AiProviderDto, boolean>(
           ConsentDialogComponent,
           {
+            data,
             ariaLabelledBy: 'consent-title',
             autoFocus: 'first-tabbable',
             restoreFocus: true,

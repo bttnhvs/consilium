@@ -23,13 +23,15 @@ If we change a decision, update docs/ARCHITECTURE.md in the same change.
 - NestJS: REST under /api/v1, SSE for streaming
 - PostgreSQL 16+ with pgvector, Drizzle ORM, pg-boss for background jobs
 - S3-compatible object storage (RustFS locally; MinIO CE images are no longer published)
-- Claude API via @anthropic-ai/sdk (vision, tool use, structured output)
+- LLM behind an LlmProvider interface, chosen by LLM_PROVIDER: gemini
+  (@google/genai, default, free tier), anthropic (@anthropic-ai/sdk, optional,
+  paid), fake (canned sample data for dev, CI and e2e; refused in production)
 - Embeddings behind an EmbeddingProvider interface
 - Zod schemas in libs/shared are the single source for DTOs, validation
   and agent output schemas
 - Vitest for unit tests, Playwright for end-to-end tests
 
-Before using any external API (Claude, embeddings, Withings), check its
+Before using any external API (Gemini, Claude, embeddings, Withings), check its
 current documentation. Do not rely on remembered model names, parameters
 or endpoints. Model IDs live in env vars: LLM_MODEL_FAST, LLM_MODEL_STANDARD,
 LLM_MODEL_DEEP. Never hardcode a model ID.
@@ -134,7 +136,8 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - pnpm nx run-many -t lint typecheck test
 - pnpm e2e                    (Playwright; needs browser system libraries)
 - pnpm e2e:docker             (Playwright in Docker against running servers;
-                               start them with AUTH_RATE_LIMIT=1000)
+                               start them with AUTH_RATE_LIMIT=1000
+                               LLM_PROVIDER=fake)
 - pnpm db:seed:demo           (Phase 8, not yet available)
 Keep this list correct when scripts change.
 

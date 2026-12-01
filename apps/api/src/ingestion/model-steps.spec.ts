@@ -1,20 +1,19 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { type Extraction, extractionSchema } from '@consilium/shared';
 import type { DocumentRow } from '../db/schema';
+import type { LlmService, StructuredCall } from '../providers/llm/llm.service';
 import {
   LlmRefusalError,
-  type LlmService,
   LlmUnavailableError,
-  type StructuredCall,
-} from '../providers/llm/llm.service';
+} from '../providers/llm/llm.types';
 import { structuredOutput } from '../providers/llm/output-format';
 import {
-  ClaudeExtraction,
-  ClaudeTranscription,
+  ModelExtraction,
+  ModelTranscription,
   pagesAsDocument,
   sanitizePages,
   splitPdf,
-} from './claude-steps';
+} from './model-steps';
 import { extractionOutputSchema } from './prompts/extract.prompt';
 import { AiUnavailableError, PermanentProcessingError } from './steps';
 
@@ -79,13 +78,13 @@ describe('splitPdf', () => {
   });
 });
 
-describe('ClaudeTranscription', () => {
+describe('ModelTranscription', () => {
   it('transcribes every page in order and reports progress', async () => {
     const llm = new FakeLlm(() => ({
       legibility: 'readable',
       markdown: 'szöveg',
     }));
-    const step = new ClaudeTranscription(llm as unknown as LlmService);
+    const step = new ModelTranscription(llm as unknown as LlmService);
     const progress: number[] = [];
 
     const pages = await step.transcribe(
@@ -102,8 +101,7 @@ describe('ClaudeTranscription', () => {
     const first = llm.calls[0];
     expect(first?.agentId).toBe('ingestion.transcribe');
     expect(first?.content[0]).toMatchObject({
-      type: 'document',
-      source: { media_type: 'application/pdf' },
+      kind: 'pdf',
     });
   });
 
@@ -112,7 +110,7 @@ describe('ClaudeTranscription', () => {
       legibility: 'unreadable',
       markdown: 'x',
     }));
-    const step = new ClaudeTranscription(llm as unknown as LlmService);
+    const step = new ModelTranscription(llm as unknown as LlmService);
     await expect(
       step.transcribe(context, await pdfWithPages(2), async () => undefined),
     ).rejects.toMatchObject({ code: 'unreadable' });
@@ -120,7 +118,7 @@ describe('ClaudeTranscription', () => {
 
   it('turns a refusal into unsupported content and an outage into a retry', async () => {
     const pdf = await pdfWithPages(1);
-    const refused = new ClaudeTranscription(
+    const refused = new ModelTranscription(
       new FakeLlm(() => {
         throw new LlmRefusalError('cyber');
       }) as unknown as LlmService,
@@ -129,7 +127,7 @@ describe('ClaudeTranscription', () => {
       refused.transcribe(context, pdf, async () => undefined),
     ).rejects.toEqual(new PermanentProcessingError('unsupported_content'));
 
-    const down = new ClaudeTranscription(
+    const down = new ModelTranscription(
       new FakeLlm(() => {
         throw new LlmUnavailableError('api 529');
       }) as unknown as LlmService,
@@ -140,7 +138,7 @@ describe('ClaudeTranscription', () => {
   });
 });
 
-describe('ClaudeExtraction', () => {
+describe('ModelExtraction', () => {
   const pages = [
     { pageNo: 1, text: 'LABORATÓRIUMI LELET' },
     { pageNo: 2, text: '| Ferritin | 15 | µg/l |' },
@@ -151,7 +149,7 @@ describe('ClaudeExtraction', () => {
       isMedicalDocument: true,
       extraction: fixtureExtraction,
     }));
-    const step = new ClaudeExtraction(llm as unknown as LlmService);
+    const step = new ModelExtraction(llm as unknown as LlmService);
 
     const result = await step.extract({ ...context, locale: 'en' }, pages);
 
@@ -168,7 +166,7 @@ describe('ClaudeExtraction', () => {
       isMedicalDocument: false,
       extraction: fixtureExtraction,
     }));
-    const step = new ClaudeExtraction(llm as unknown as LlmService);
+    const step = new ModelExtraction(llm as unknown as LlmService);
     await expect(step.extract(context, pages)).rejects.toMatchObject({
       code: 'unsupported_content',
     });

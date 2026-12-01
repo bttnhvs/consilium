@@ -1,0 +1,68 @@
+import type { Extraction } from '@consilium/shared';
+
+const at = <T>(value: T) => ({ value, page: 1, confidence: 'high' as const });
+
+const lab = (
+  name: string,
+  valueNum: number,
+  unit: string,
+  refLow: number | null,
+  refHigh: number | null,
+  flag: 'low' | 'high' | 'normal',
+): Extraction['labValues'][number] => ({
+  name,
+  valueNum,
+  valueText: null,
+  unit,
+  refLow,
+  refHigh,
+  flag,
+  page: 1,
+  confidence: 'high',
+});
+
+/** Fictional, and says so: nobody should take it for their own results. */
+const extraction: Extraction = {
+  docType: at('lab' as const),
+  title: at('MINTAADAT – laborlelet'),
+  documentDate: at('2026-10-14'),
+  institution: at('Példa Labor Kft.'),
+  doctor: { value: 'Dr. Minta Béla', page: 1, confidence: 'low' },
+  specialty: at('laboratory' as const),
+  language: at('hu'),
+  diagnoses: [],
+  medications: [],
+  labValues: [
+    lab('Hemoglobin', 138, 'g/l', 120, 160, 'normal'),
+    lab('Ferritin', 11, 'µg/l', 15, 150, 'low'),
+    lab('LDL-koleszterin', 3.6, 'mmol/l', null, 3.4, 'high'),
+  ],
+  followUps: [
+    {
+      text: 'Kontroll vérvétel 3 hónap múlva.',
+      dueDate: '2027-01-14',
+      page: 1,
+      confidence: 'high',
+    },
+  ],
+  summary:
+    'MINTAADAT: ez nem a feltöltött dokumentum tartalma, hanem a fejlesztői mód előre megírt válasza. Egy kitalált laborlelet három értékkel. A ferritin a referencia alatt, az LDL-koleszterin felette van; ezt érdemes megkérdezni az orvosodtól.',
+};
+
+export const FAKE_OUTPUTS: Record<string, unknown> = {
+  'ingestion.transcribe': {
+    legibility: 'readable',
+    markdown: `# MINTAADAT – laborlelet
+
+Példa Labor Kft. – 2026.10.14. – Dr. Minta Béla
+
+| Vizsgálat | Eredmény | Egység | Referencia |
+| --- | --- | --- | --- |
+| Hemoglobin | 138 | g/l | 120–160 |
+| Ferritin | 11 L | µg/l | 15–150 |
+| LDL-koleszterin | 3,6 H | mmol/l | < 3,4 |
+
+Javaslat: kontroll vérvétel 3 hónap múlva.`,
+  },
+  'ingestion.extract': { isMedicalDocument: true, extraction },
+};

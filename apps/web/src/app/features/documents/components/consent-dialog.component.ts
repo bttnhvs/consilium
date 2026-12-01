@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import type { AiProviderDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideShieldCheck } from '@lucide/angular';
 
@@ -17,7 +18,7 @@ import { LucideShieldCheck } from '@lucide/angular';
         ><svg lucideShieldCheck></svg
       ></span>
       <h2 id="consent-title">{{ 'documents.consent.title' | transloco }}</h2>
-      <p>{{ 'documents.consent.body1' | transloco }}</p>
+      <p>{{ bodyKey | transloco }}</p>
       <p>{{ 'documents.consent.body2' | transloco }}</p>
       <p class="muted">{{ 'documents.consent.body3' | transloco }}</p>
       <div class="actions">
@@ -65,6 +66,9 @@ import { LucideShieldCheck } from '@lucide/angular';
   `,
 })
 export class ConsentDialogComponent {
+  /** Names the vendor the API is configured with. */
+  protected readonly bodyKey = `documents.consent.body1.${inject<AiProviderDto>(MAT_DIALOG_DATA).provider}`;
+
   private readonly ref =
     inject<MatDialogRef<ConsentDialogComponent, boolean>>(MatDialogRef);
 

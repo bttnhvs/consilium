@@ -12,7 +12,7 @@ import { DocumentsModule } from '../modules/documents/documents.module';
 import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentProcessor, type ProcessJob } from './document-processor';
 import { UsersRepository } from '../modules/auth/users.repository';
-import { ClaudeExtraction, ClaudeTranscription } from './claude-steps';
+import { ModelExtraction, ModelTranscription } from './model-steps';
 import { ExtractionStep, TranscriptionStep } from './steps';
 
 /**
@@ -55,8 +55,8 @@ export class DocumentWorker implements OnApplicationBootstrap {
     DocumentWorker,
     Clock,
     UsersRepository,
-    { provide: TranscriptionStep, useClass: ClaudeTranscription },
-    { provide: ExtractionStep, useClass: ClaudeExtraction },
+    { provide: TranscriptionStep, useClass: ModelTranscription },
+    { provide: ExtractionStep, useClass: ModelExtraction },
   ],
 })
 export class IngestionModule {}

@@ -6,6 +6,7 @@ import {
 } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  AiProviderDto,
   DocumentDetailDto,
   DocumentFileDto,
   DocumentListDto,
@@ -23,6 +24,13 @@ export type UploadEvent =
 @Injectable({ providedIn: 'root' })
 export class DocumentsApi {
   private readonly http = inject(HttpClient);
+
+  /** Which vendor will receive document content (consent text). */
+  aiProvider(): Promise<AiProviderDto> {
+    return firstValueFrom(
+      this.http.get<AiProviderDto>(`${API_BASE}/ai/provider`),
+    );
+  }
 
   list(): Promise<DocumentListDto> {
     return firstValueFrom(
