@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { AiProvider } from '@consilium/shared';
 import { eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import { type NewUserRow, type UserRow, users } from '../../db/schema';
@@ -40,10 +41,18 @@ export class UsersRepository {
     return row;
   }
 
-  async setAiConsent(userId: string, at: Date | null): Promise<UserRow> {
+  /** Null withdraws the consent. */
+  async setAiConsent(
+    userId: string,
+    consent: { at: Date; provider: AiProvider } | null,
+  ): Promise<UserRow> {
     const [row] = await this.db
       .update(users)
-      .set({ aiConsentAt: at, updatedAt: new Date() })
+      .set({
+        aiConsentAt: consent?.at ?? null,
+        aiConsentProvider: consent?.provider ?? null,
+        updatedAt: new Date(),
+      })
       .where(eq(users.id, userId))
       .returning();
     if (!row) {

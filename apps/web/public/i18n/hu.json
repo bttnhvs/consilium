@@ -76,7 +76,7 @@
     "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
     "unsupported_file": "Ezt a fájlt nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
     "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
-    "consent_required": "A feltöltéshez előbb el kell fogadnod az adatkezelési hozzájárulást."
+    "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Próbáld újra, és megkérdezzük."
   },
   "shell": {
     "skip": "Ugrás a tartalomra",
@@ -177,6 +177,7 @@
       "unsupported_content": "Ez nem tűnik egészségügyi dokumentumnak, ezért nem dolgoztuk fel.",
       "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
       "ai_unavailable": "Az AI-szolgáltatás most nem érhető el. Próbáld újra pár perc múlva.",
+      "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Nyomd meg az újrafeldolgozást a megadásához.",
       "internal_error": "Váratlan hiba történt a feldolgozás közben. Próbáld újra."
     },
     "empty": {
@@ -218,14 +219,14 @@
       "cancel": "Mégse"
     },
     "consent": {
-      "title": "Mielőtt feltöltöd az első leletet",
+      "title": "Mielőtt feldolgozzuk a leleteidet",
       "body1": {
         "gemini": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: a Google Gemini nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
         "anthropic": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: az Anthropic Claude nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
         "fake": "Fejlesztői mód: a dokumentum tartalma nem kerül külső szolgáltatóhoz, a kinyert adatok előre megírt mintaadatok lesznek."
       },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltatók csak a feldolgozáshoz szükséges tartalmat kapják meg.",
-      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni.",
+      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni. Ha a szolgáltató megváltozik, újra megkérdezünk.",
       "accept": "Elfogadom",
       "decline": "Most nem"
     },

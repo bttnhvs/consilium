@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { AiProvider } from '@consilium/shared';
 import type { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
 import type { AppConfig } from '../../config/config.module';
@@ -17,10 +18,14 @@ class FakeUsers {
   async findById(id: string) {
     return this.rows.find((r) => r.id === id);
   }
-  async setAiConsent(id: string, at: Date | null): Promise<UserRow> {
+  async setAiConsent(
+    id: string,
+    consent: { at: Date; provider: AiProvider } | null,
+  ): Promise<UserRow> {
     const row = this.rows.find((r) => r.id === id);
     if (!row) throw new Error('User not found');
-    row.aiConsentAt = at;
+    row.aiConsentAt = consent?.at ?? null;
+    row.aiConsentProvider = consent?.provider ?? null;
     return row;
   }
   async create(values: NewUserRow): Promise<UserRow> {
@@ -34,6 +39,7 @@ class FakeUsers {
       locale: values.locale ?? 'hu',
       isDemo: values.isDemo ?? false,
       aiConsentAt: null,
+      aiConsentProvider: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -99,7 +105,10 @@ function setup() {
   const clock = new FakeClock();
   const users = new FakeUsers();
   const sessions = new FakeSessions(clock);
-  const config = { SESSION_TTL_DAYS: 14 } as AppConfig;
+  const config = {
+    SESSION_TTL_DAYS: 14,
+    LLM_PROVIDER: 'fake',
+  } as AppConfig;
   const service = new AuthService(
     users as unknown as UsersRepository,
     sessions as unknown as SessionsRepository,
@@ -107,7 +116,7 @@ function setup() {
     clock as unknown as Clock,
     config,
   );
-  return { service, users, sessions, clock };
+  return { service, users, sessions, clock, config };
 }
 
 const registration = {
@@ -208,11 +217,41 @@ describe('AuthService', () => {
     const { user } = await service.register(registration);
     expect(user.aiConsentAt).toBeNull();
 
-    const granted = await service.setAiConsent(user.id, true);
+    const granted = await service.setAiConsent(user.id, {
+      granted: true,
+      provider: 'fake',
+    });
     expect(granted.aiConsentAt).toBe(clock.now().toISOString());
 
-    const withdrawn = await service.setAiConsent(user.id, false);
+    const withdrawn = await service.setAiConsent(user.id, { granted: false });
     expect(withdrawn.aiConsentAt).toBeNull();
+  });
+
+  it('consent counts only for the provider it was given for', async () => {
+    const { service, users, config } = setup();
+    const { user, session } = await service.register(registration);
+    await service.setAiConsent(user.id, { granted: true, provider: 'fake' });
+
+    config.LLM_PROVIDER = 'gemini';
+    const resolved = await service.resolve(session.token);
+    expect(resolved?.auth.user.aiConsentAt).toBeNull();
+
+    // The dialog showed another provider than the one now configured.
+    await expectApiError(
+      service.setAiConsent(user.id, { granted: true, provider: 'fake' }),
+      'conflict',
+    );
+    expect(users.rows[0]?.aiConsentProvider).toBe('fake');
+  });
+
+  it('asks again when an older consent names no provider', async () => {
+    const { service, users } = setup();
+    const { session } = await service.register(registration);
+    const row = users.rows[0];
+    if (!row) throw new Error('expected a user');
+    row.aiConsentAt = new Date();
+    const resolved = await service.resolve(session.token);
+    expect(resolved?.auth.user.aiConsentAt).toBeNull();
   });
 
   it('logout deletes the session', async () => {

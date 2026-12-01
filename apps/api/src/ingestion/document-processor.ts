@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
   DocType,
   DocumentOverrides,
@@ -8,10 +8,12 @@ import type {
   Specialty,
 } from '@consilium/shared';
 import { Clock } from '../common/clock';
+import { APP_CONFIG, type AppConfig } from '../config/config.module';
 import type { DocumentRow, NewDocumentRow } from '../db/schema';
 import { DocumentEvents } from '../modules/documents/document-events.service';
 import { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
 import { DocumentsRepository } from '../modules/documents/documents.repository';
+import { consentAt } from '../modules/auth/ai-consent';
 import { UsersRepository } from '../modules/auth/users.repository';
 import { StorageProvider } from '../providers/storage/storage.provider';
 import {
@@ -76,6 +78,7 @@ export class DocumentProcessor {
     private readonly extraction: ExtractionStep,
     private readonly clock: Clock,
     private readonly users: UsersRepository,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async process(job: ProcessJob, attempt: Attempt): Promise<void> {
@@ -90,6 +93,12 @@ export class DocumentProcessor {
 
     const started = this.clock.now().getTime();
     try {
+      // Last gate before content leaves: consent may have been withdrawn, or
+      // the provider changed, while the job waited in the queue.
+      const user = await this.users.findById(userId);
+      if (!user || !consentAt(user, this.config.LLM_PROVIDER)) {
+        throw new PermanentProcessingError('consent_required');
+      }
       await this.set(userId, documentId, {
         status: 'processing',
         processingStep: 'transcribing',
@@ -97,8 +106,7 @@ export class DocumentProcessor {
         failureCode: null,
       });
       const pdf = await this.storage.get(document.storageKey);
-      const user = await this.users.findById(userId);
-      const context = { userId, locale: user?.locale ?? 'hu', document };
+      const context = { userId, locale: user.locale, document };
 
       const pages = await this.transcription.transcribe(
         context,

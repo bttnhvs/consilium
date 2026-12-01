@@ -114,7 +114,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 | Tábla | Fő mezők | Megjegyzés |
 | --- | --- | --- |
-| `users` | email, password\_hash, locale, is\_demo, ai\_consent\_at | Az e-mail kisbetűsítve, `lower(email)` egyedi indexszel. A demo felhasználó csak olvashat. Az `ai_consent_at` a hozzájárulás ideje (az AI-szolgáltatók megkapják a dokumentumok tartalmát); amíg üres, feltöltés nincs. |
+| `users` | email, password\_hash, locale, is\_demo, ai\_consent\_at, ai\_consent\_provider | Az e-mail kisbetűsítve, `lower(email)` egyedi indexszel. A demo felhasználó csak olvashat. Az `ai_consent_at` a hozzájárulás ideje (az AI-szolgáltatók megkapják a dokumentumok tartalmát); amíg üres, feltöltés nincs. Az `ai_consent_provider` az a szolgáltató, amelyre a hozzájárulás szól; csak addig érvényes, amíg ez van beállítva, váltás után újra kérjük. |
 | `sessions` | user\_id, token\_hash, created\_at, last\_seen\_at, expires\_at | Szerveroldali munkamenet. A sütiben véletlen token van, itt csak a SHA-256 hash-e; a sor törlése azonnal kijelentkeztet. |
 | `health_profiles` | user\_id, birth\_date, sex, height\_cm, blood\_type, notes | Egy sor felhasználónként; minden ágens megkapja. |
 | `conditions` | name, icd10\_code, status (active, resolved), since, source\_document\_id | Ismert betegségek, állapotok. |
@@ -304,7 +304,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | --- | --- | --- |
 | Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
-|  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted }`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés le van tiltva. |
+|  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted: true, provider }` vagy `{ granted: false }`; ha a szolgáltató közben megváltozott, 409 `conflict`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés és az újrafeldolgozás le van tiltva, és a worker sem küld ki tartalmat (`consent_required`). |
 | AI | `GET /ai/provider` | A beállított modellszolgáltató (`{ provider }`), a hozzájárulás szövegéhez. |
 | Profil | `GET/PUT /profile`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái. |
 | Dokumentumok | `POST /documents` (multipart, `files`) | Egy PDF vagy legfeljebb 20 fotó (oldalsorrendben), fájlonként max. 25 MB. Új dokumentumnál 201, duplikátumnál 200 a meglévővel. Hozzájárulás nélkül 403 `consent_required`. |

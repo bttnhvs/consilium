@@ -34,22 +34,29 @@ export const loginSchema = z.object({
 });
 export type LoginDto = z.infer<typeof loginSchema>;
 
+/** Model vendors the API can be configured with (LLM_PROVIDER). */
+export const aiProviders = ['gemini', 'anthropic', 'fake'] as const;
+export type AiProvider = (typeof aiProviders)[number];
+
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.string(),
   locale: localeSchema,
   isDemo: z.boolean(),
-  /** ISO time of the AI-provider consent; null until given (uploads disabled). */
+  /**
+   * ISO time of the consent for the currently configured AI provider; null
+   * when not given or given for another provider (processing disabled).
+   */
   aiConsentAt: z.nullable(z.string()),
 });
 export type UserDto = z.infer<typeof userSchema>;
 
-export const aiConsentSchema = z.object({ granted: z.boolean() });
+/** Granting names the provider the user was shown; withdrawing needs none. */
+export const aiConsentSchema = z.discriminatedUnion('granted', [
+  z.object({ granted: z.literal(true), provider: z.enum(aiProviders) }),
+  z.object({ granted: z.literal(false) }),
+]);
 export type AiConsentDto = z.infer<typeof aiConsentSchema>;
-
-/** Model vendors the API can be configured with (LLM_PROVIDER). */
-export const aiProviders = ['gemini', 'anthropic', 'fake'] as const;
-export type AiProvider = (typeof aiProviders)[number];
 
 /** GET /ai/provider: who receives document content, for the consent text. */
 export interface AiProviderDto {

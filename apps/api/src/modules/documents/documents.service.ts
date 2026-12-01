@@ -62,13 +62,7 @@ export class DocumentsService {
   ) {}
 
   async upload(user: UserDto, files: IncomingFile[]): Promise<UploadResult> {
-    if (!user.aiConsentAt) {
-      throw new ApiException(
-        HttpStatus.FORBIDDEN,
-        'consent_required',
-        'AI consent required before uploading',
-      );
-    }
+    this.requireConsent(user);
     const prepared = await this.prepare(files);
 
     const existing = await this.documents.findBySha256(
@@ -168,7 +162,9 @@ export class DocumentsService {
   }
 
   /** Runs processing again; corrections survive (they are stored apart). */
-  async reprocess(userId: string, id: string): Promise<DocumentListItemDto> {
+  async reprocess(user: UserDto, id: string): Promise<DocumentListItemDto> {
+    this.requireConsent(user);
+    const userId = user.id;
     const row = await this.require(userId, id);
     if (row.status === 'processing' || row.status === 'uploaded') {
       throw new ApiException(
@@ -231,6 +227,16 @@ export class DocumentsService {
       throw new ApiException(HttpStatus.NOT_FOUND, 'not_found', 'Not found');
     }
     return row;
+  }
+
+  private requireConsent(user: UserDto): void {
+    if (!user.aiConsentAt) {
+      throw new ApiException(
+        HttpStatus.FORBIDDEN,
+        'consent_required',
+        'AI consent required before processing',
+      );
+    }
   }
 
   private async prepare(files: IncomingFile[]) {

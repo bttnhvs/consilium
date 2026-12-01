@@ -76,7 +76,7 @@
     "network_error": "We could not reach the server. Check your internet connection, then try again.",
     "unsupported_file": "We cannot process this file. Use PDF, JPG, PNG or HEIC.",
     "too_many_pages": "Too many pages: a document can have at most 40.",
-    "consent_required": "Please accept the data processing consent before uploading."
+    "consent_required": "This needs your consent for the AI provider. Try again and we will ask."
   },
   "shell": {
     "skip": "Skip to content",
@@ -177,6 +177,7 @@
       "unsupported_content": "This does not look like a medical document, so it was not processed.",
       "too_many_pages": "Too many pages: a document can have at most 40.",
       "ai_unavailable": "The AI service is not available right now. Try again in a few minutes.",
+      "consent_required": "This needs your consent for the AI provider. Process it again to give it.",
       "internal_error": "Something went wrong during processing. Try again."
     },
     "empty": {
@@ -218,14 +219,14 @@
       "cancel": "Cancel"
     },
     "consent": {
-      "title": "Before you upload your first document",
+      "title": "Before we process your documents",
       "body1": {
         "gemini": "To process a document, its content is sent to outside providers: Google’s Gemini AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
         "anthropic": "To process a document, its content is sent to outside providers: Anthropic’s Claude AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
         "fake": "Development mode: document content is not sent to any outside provider, and the extracted data will be pre-written sample data."
       },
       "body2": "Your files are stored encrypted and only you can see them. Providers receive only what processing needs.",
-      "body3": "Without your consent we cannot accept uploads.",
+      "body3": "Without your consent we cannot accept uploads. If the provider changes, we will ask again.",
       "accept": "I agree",
       "decline": "Not now"
     },

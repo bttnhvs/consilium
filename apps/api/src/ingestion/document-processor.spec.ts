@@ -1,5 +1,6 @@
-import type { Extraction } from '@consilium/shared';
+import type { AiProvider, Extraction } from '@consilium/shared';
 import type { Clock } from '../common/clock';
+import type { AppConfig } from '../config/config.module';
 import type { DocumentRow, NewDocumentRow } from '../db/schema';
 import type { DocumentEvents } from '../modules/documents/document-events.service';
 import type { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
@@ -70,6 +71,7 @@ function setup(
     transcribe?: () => Promise<TranscribedPage[]>;
     extract?: () => Promise<Extraction>;
     row?: Partial<DocumentRow>;
+    consentFor?: AiProvider;
   } = {},
 ) {
   let row: DocumentRow | undefined = { ...baseRow(), ...options.row };
@@ -133,7 +135,14 @@ function setup(
     transcription as unknown as TranscriptionStep,
     extractionStep as unknown as ExtractionStep,
     clock as unknown as Clock,
-    { findById: async () => ({ locale: 'hu' }) } as unknown as UsersRepository,
+    {
+      findById: async () => ({
+        locale: 'hu',
+        aiConsentAt: new Date(),
+        aiConsentProvider: options.consentFor ?? 'fake',
+      }),
+    } as unknown as UsersRepository,
+    { LLM_PROVIDER: 'fake' } as AppConfig,
   );
   return { processor, getRow: () => row, published, storedPages };
 }
@@ -160,6 +169,17 @@ describe('DocumentProcessor', () => {
     expect(row?.docType).toBe('lab');
     expect(row?.documentDate).toBe('2026-10-14');
     expect(row?.extraction).toEqual(extraction);
+  });
+
+  it('sends nothing when consent was given for another provider', async () => {
+    const transcribe = vi.fn();
+    const { processor, getRow } = setup({ transcribe, consentFor: 'gemini' });
+    await processor.process(job, { final: false });
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(getRow()).toMatchObject({
+      status: 'failed',
+      failureCode: 'consent_required',
+    });
   });
 
   it('never touches the user corrections', async () => {

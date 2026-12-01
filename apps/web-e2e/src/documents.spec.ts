@@ -61,7 +61,7 @@ test('upload a PDF, open it in the viewer, then delete it', async ({
 
   // First upload asks for consent to send content to the AI provider.
   const consent = page.getByRole('dialog', {
-    name: 'Mielőtt feltöltöd az első leletet',
+    name: 'Mielőtt feldolgozzuk a leleteidet',
   });
   await expect(consent.getByText('Fejlesztői mód')).toBeVisible();
   await consent.getByRole('button', { name: 'Elfogadom' }).click();

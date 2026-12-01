@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { LoginDto, RegisterDto, UserDto } from '@consilium/shared';
+import type {
+  AiConsentDto,
+  LoginDto,
+  RegisterDto,
+  UserDto,
+} from '@consilium/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../api/api-error';
 
@@ -25,9 +30,9 @@ export class AuthApi {
     );
   }
 
-  setAiConsent(granted: boolean): Promise<UserDto> {
+  setAiConsent(consent: AiConsentDto): Promise<UserDto> {
     return firstValueFrom(
-      this.http.put<UserDto>(`${API_BASE}/auth/ai-consent`, { granted }),
+      this.http.put<UserDto>(`${API_BASE}/auth/ai-consent`, consent),
     );
   }
 

@@ -1,5 +1,10 @@
 import { computed, inject } from '@angular/core';
-import type { LoginDto, RegisterDto, UserDto } from '@consilium/shared';
+import type {
+  AiConsentDto,
+  LoginDto,
+  RegisterDto,
+  UserDto,
+} from '@consilium/shared';
 import {
   patchState,
   signalStore,
@@ -79,12 +84,20 @@ export const AuthStore = signalStore(
         },
 
         /** Rejects with a ClientError. */
-        async setAiConsent(granted: boolean): Promise<void> {
+        async setAiConsent(consent: AiConsentDto): Promise<void> {
           try {
-            const user = await api.setAiConsent(granted);
+            const user = await api.setAiConsent(consent);
             patchState(store, { user });
           } catch (error) {
             throw toClientError(error);
+          }
+        },
+
+        /** The server said the consent no longer counts: ask next time. */
+        consentExpired(): void {
+          const user = store.user();
+          if (user) {
+            patchState(store, { user: { ...user, aiConsentAt: null } });
           }
         },
 

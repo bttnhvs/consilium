@@ -124,7 +124,7 @@ export class DocumentsController {
     @CurrentAuth() auth: RequestAuth,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<DocumentListItemDto> {
-    return this.documents.reprocess(auth.user.id, id);
+    return this.documents.reprocess(auth.user, id);
   }
 
   @Delete(':id')

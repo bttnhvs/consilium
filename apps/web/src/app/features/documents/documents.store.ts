@@ -17,6 +17,7 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { DocumentEventsService } from '../../core/documents/document-events.service';
 import { DocumentsApi } from '../../core/documents/documents.api';
 import { ToastService } from '../../shared/ui/toast/toast.service';
+import { ConsentService } from './consent.service';
 import {
   type FilterGroup,
   groupByYear,
@@ -120,9 +121,20 @@ export const DocumentsStore = signalStore(
       api = inject(DocumentsApi),
       events = inject(DocumentEventsService),
       toasts = inject(ToastService),
+      auth = inject(AuthStore),
+      consent = inject(ConsentService),
     ) => {
       let live: Subscription | null = null;
       let nextLocalId = 1;
+
+      /** A page opened before a provider change still thinks it has consent. */
+      const errorCode = (error: unknown): ClientErrorCode => {
+        const { code } = toClientError(error);
+        if (code === 'consent_required') {
+          auth.consentExpired();
+        }
+        return code;
+      };
 
       const upsert = (doc: DocumentListItemDto) => {
         const others = store.items().filter((d) => d.id !== doc.id);
@@ -213,7 +225,7 @@ export const DocumentsStore = signalStore(
               );
             },
             error: (error: unknown) => {
-              update({ error: toClientError(error).code });
+              update({ error: errorCode(error) });
             },
           });
         },
@@ -224,11 +236,17 @@ export const DocumentsStore = signalStore(
           });
         },
 
-        async reprocess(id: string): Promise<void> {
+        /** False when refused or not consented; the user has been told. */
+        async reprocess(id: string): Promise<boolean> {
+          if (!(await consent.ensure())) {
+            return false;
+          }
           try {
             upsert(await api.reprocess(id));
+            return true;
           } catch (error) {
-            toasts.show(`errors.${toClientError(error).code}`);
+            toasts.show(`errors.${errorCode(error)}`);
+            return false;
           }
         },
 

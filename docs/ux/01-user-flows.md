@@ -25,7 +25,7 @@ flowchart LR
 | Step | User sees | System does |
 | --- | --- | --- |
 | 1 | Register form (email, password, language) | Creates account, sets locale, sends no marketing |
-| 2 | Consent screen listing the LLM and embedding providers in plain words | Stores consent with timestamp; without it uploads and consult stay disabled |
+| 2 | Consent screen listing the LLM and embedding providers in plain words | Stores consent with timestamp and provider, asks again when the provider changes; without it uploads and consult stay disabled |
 | 3 | Profile basics, three fields, each optional | Saves `health_profiles` row |
 | 4 | Conditions, allergies, medications as add-a-row lists | Saves rows; every agent receives them as context |
 | 5 | Three choices: upload, connect phone, later | Routes to the chosen screen |

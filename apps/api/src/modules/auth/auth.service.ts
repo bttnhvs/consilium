@@ -1,9 +1,16 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { LoginDto, RegisterDto, UserDto } from '@consilium/shared';
+import type {
+  AiConsentDto,
+  AiProvider,
+  LoginDto,
+  RegisterDto,
+  UserDto,
+} from '@consilium/shared';
 import { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import type { UserRow } from '../../db/schema';
+import { consentAt } from './ai-consent';
 import type { IssuedSession, RequestAuth } from './auth.types';
 import { PasswordService } from './password.service';
 import { generateSessionToken, hashSessionToken } from './session-token';
@@ -25,13 +32,13 @@ export interface ResolvedSession {
   renewed?: IssuedSession;
 }
 
-export function toUserDto(row: UserRow): UserDto {
+export function toUserDto(row: UserRow, provider: AiProvider): UserDto {
   return {
     id: row.id,
     email: row.email,
     locale: row.locale,
     isDemo: row.isDemo,
-    aiConsentAt: row.aiConsentAt?.toISOString() ?? null,
+    aiConsentAt: consentAt(row, provider)?.toISOString() ?? null,
   };
 }
 
@@ -53,7 +60,10 @@ export class AuthService {
         passwordHash,
         locale: dto.locale,
       });
-      return { user: toUserDto(row), session: await this.startSession(row.id) };
+      return {
+        user: this.toDto(row),
+        session: await this.startSession(row.id),
+      };
     } catch (error) {
       if (error instanceof EmailTakenError) {
         throw new ApiException(
@@ -78,16 +88,29 @@ export class AuthService {
         'Invalid email or password',
       );
     }
-    return { user: toUserDto(row), session: await this.startSession(row.id) };
+    return { user: this.toDto(row), session: await this.startSession(row.id) };
   }
 
   /** Gives or withdraws consent to send document content to AI providers. */
-  async setAiConsent(userId: string, granted: boolean): Promise<UserDto> {
+  async setAiConsent(userId: string, dto: AiConsentDto): Promise<UserDto> {
+    const provider = this.config.LLM_PROVIDER;
+    if (dto.granted && dto.provider !== provider) {
+      // The provider changed after the user read the text: ask again.
+      throw new ApiException(
+        HttpStatus.CONFLICT,
+        'conflict',
+        'AI provider changed',
+      );
+    }
     const row = await this.users.setAiConsent(
       userId,
-      granted ? this.clock.now() : null,
+      dto.granted ? { at: this.clock.now(), provider } : null,
     );
-    return toUserDto(row);
+    return this.toDto(row);
+  }
+
+  private toDto(row: UserRow): UserDto {
+    return toUserDto(row, this.config.LLM_PROVIDER);
   }
 
   async logout(auth: RequestAuth): Promise<void> {
@@ -112,7 +135,7 @@ export class AuthService {
       return undefined;
     }
 
-    const auth: RequestAuth = { user: toUserDto(row), sessionId: session.id };
+    const auth: RequestAuth = { user: this.toDto(row), sessionId: session.id };
     if (
       now.getTime() - session.lastSeenAt.getTime() <
       SESSION_TOUCH_INTERVAL_MS

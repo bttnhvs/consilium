@@ -162,7 +162,7 @@ export class DocumentPage implements OnInit {
   }
 
   protected async reprocess(): Promise<void> {
-    await this.store.reprocess(this.id());
+    if (!(await this.store.reprocess(this.id()))) return;
     const current = this.doc();
     if (current) {
       this.doc.set({

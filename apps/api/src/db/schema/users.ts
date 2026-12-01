@@ -1,3 +1,4 @@
+import type { AiProvider } from '@consilium/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -27,6 +28,11 @@ export const users = pgTable(
      * (docs/ux/01-user-flows.md, Flow 1 step 2). Null: uploads stay disabled.
      */
     aiConsentAt: timestamp('ai_consent_at', { withTimezone: true }),
+    /**
+     * The provider the consent was given for. It counts only while that
+     * provider is configured; null (older rows) means ask again.
+     */
+    aiConsentProvider: text('ai_consent_provider').$type<AiProvider>(),
     ...timestamps(),
   },
   (t) => [

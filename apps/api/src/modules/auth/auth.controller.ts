@@ -81,6 +81,6 @@ export class AuthController {
     @CurrentAuth() auth: RequestAuth,
     @Body(new ZodValidationPipe(aiConsentSchema)) body: AiConsentDto,
   ): Promise<UserDto> {
-    return this.auth.setAiConsent(auth.user.id, body.granted);
+    return this.auth.setAiConsent(auth.user.id, body);
   }
 }

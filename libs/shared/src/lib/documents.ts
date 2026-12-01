@@ -62,6 +62,7 @@ export const failureCodes = [
   'unsupported_content',
   'too_many_pages',
   'ai_unavailable',
+  'consent_required',
   'internal_error',
 ] as const;
 export const failureCodeSchema = z.enum(failureCodes);
