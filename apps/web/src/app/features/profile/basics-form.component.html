@@ -1,0 +1,96 @@
+<form (ngSubmit)="submit(birth)" novalidate>
+  <div class="field">
+    <label for="basics-birth">{{ 'profile.birthDate' | transloco }}</label>
+    <input
+      #birth
+      id="basics-birth"
+      class="input"
+      type="date"
+      name="birthDate"
+      min="1900-01-01"
+      autocomplete="bday"
+      [max]="today"
+      [(ngModel)]="birthDate"
+      [attr.aria-invalid]="dateError()"
+      [attr.aria-describedby]="
+        dateError() ? 'basics-birth-error' : 'basics-birth-hint'
+      "
+    />
+    @if (dateError()) {
+      <p class="error" id="basics-birth-error">
+        <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg>
+        {{ 'profile.birthDateError' | transloco }}
+      </p>
+    } @else {
+      <p class="hint" id="basics-birth-hint">
+        {{ 'profile.birthDateHint' | transloco }}
+      </p>
+    }
+  </div>
+
+  <fieldset class="field" aria-describedby="basics-sex-hint">
+    <legend>{{ 'profile.sex.label' | transloco }}</legend>
+    <div class="radios">
+      @for (option of sexOptions; track option) {
+        <label>
+          <input type="radio" name="sex" [value]="option" [(ngModel)]="sex" />
+          {{ 'profile.sex.' + (option ?? 'none') | transloco }}
+        </label>
+      }
+    </div>
+    <p class="hint" id="basics-sex-hint">
+      {{ 'profile.sex.hint' | transloco }}
+    </p>
+  </fieldset>
+
+  <div class="field">
+    <label for="basics-height">{{ 'profile.height' | transloco }}</label>
+    <input
+      id="basics-height"
+      class="input"
+      name="height"
+      inputmode="numeric"
+      autocomplete="off"
+      [(ngModel)]="height"
+      [attr.aria-invalid]="heightError()"
+      [attr.aria-describedby]="heightError() ? 'basics-height-error' : null"
+    />
+    @if (heightError()) {
+      <p class="error" id="basics-height-error">
+        <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg>
+        {{ 'profile.heightError' | transloco }}
+      </p>
+    }
+  </div>
+
+  @if (showBloodType()) {
+    <div class="field">
+      <label for="basics-blood">{{ 'profile.bloodType' | transloco }}</label>
+      <select
+        id="basics-blood"
+        class="input"
+        name="bloodType"
+        [(ngModel)]="bloodType"
+      >
+        <option [ngValue]="null">{{ 'profile.unknown' | transloco }}</option>
+        @for (type of bloodTypes; track type) {
+          <option [ngValue]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="buttons">
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="pending()"
+      [attr.aria-busy]="pending()"
+    >
+      {{ submitKey() | transloco }}
+    </button>
+    <button class="btn btn-quiet" type="button" (click)="cancelled.emit()">
+      {{ cancelKey() | transloco }}
+    </button>
+  </div>
+</form>

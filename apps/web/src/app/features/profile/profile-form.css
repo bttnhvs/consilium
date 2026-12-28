@@ -1,0 +1,68 @@
+/* docs/ux/prototype/src/app.css: Profile forms */
+form {
+  display: grid;
+  gap: 18px;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: var(--hh-text-sm);
+  font-weight: var(--hh-weight-semibold);
+}
+
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--hh-line-control);
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-surface);
+  font-size: var(--hh-text-base);
+  font-weight: var(--hh-weight-regular);
+  cursor: pointer;
+}
+
+.radios label:has(:checked) {
+  border-color: var(--hh-accent);
+  background: var(--hh-accent-soft);
+}
+
+.radios label:has(:focus-visible) {
+  outline: 3px solid var(--hh-focus);
+  outline-offset: 2px;
+}
+
+.radios input {
+  accent-color: var(--hh-accent);
+  outline: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:host(.stacked) .buttons {
+  display: grid;
+}
+
+select.input {
+  appearance: auto;
+}

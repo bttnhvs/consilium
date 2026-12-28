@@ -11,7 +11,8 @@ const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
         'documents',
         'search',
         'labs',
-        'timeline'
+        'timeline',
+        'profile',
       ].includes(item.id),
   )
   .map((item) => ({
@@ -37,6 +38,13 @@ export const appRoutes: Route[] = [
     data: { titleKey: 'auth.register.title' },
     loadComponent: () =>
       import('./features/auth/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: 'welcome',
+    canActivate: [authGuard],
+    data: { titleKey: 'welcome.title' },
+    loadComponent: () =>
+      import('./features/profile/welcome.page').then((m) => m.WelcomePage),
   },
   {
     path: '',
@@ -88,6 +96,12 @@ export const appRoutes: Route[] = [
           import('./features/timeline/timeline.page').then(
             (m) => m.TimelinePage,
           ),
+      },
+      {
+        path: 'profile',
+        data: { titleKey: 'nav.profile' },
+        loadComponent: () =>
+          import('./features/profile/profile.page').then((m) => m.ProfilePage),
       },
       ...comingSoonRoutes,
     ],

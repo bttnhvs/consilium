@@ -1,0 +1,148 @@
+/* docs/ux/prototype/src/app.css: Profile */
+.layout,
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.basics-form {
+  display: block;
+  margin-top: 12px;
+}
+
+.facts {
+  margin: 8px 0 0;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hh-line);
+}
+
+.facts dt {
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--hh-weight-semibold);
+  text-align: right;
+}
+
+.missing {
+  color: var(--hh-ink-3);
+  font-weight: var(--hh-weight-regular);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hh-line);
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 10px 16px;
+}
+
+.item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-sm);
+}
+
+.item-actions {
+  display: flex;
+  flex: none;
+}
+
+.empty {
+  padding: 0 16px 16px;
+  font-size: var(--hh-text-sm);
+}
+
+.suggest {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--hh-radius-lg);
+  background: var(--hh-info-soft);
+}
+
+.suggest > svg {
+  margin-top: 2px;
+  color: var(--hh-info);
+}
+
+.suggest h2 {
+  font-size: var(--hh-text-md);
+}
+
+.suggest-text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.suggest-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privacy {
+  display: flex;
+  gap: 8px;
+  font-size: var(--hh-text-sm);
+}
+
+.privacy svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+@container app (min-width: 900px) {
+  .list li {
+    padding-left: 24px;
+    padding-right: 16px;
+  }
+  .empty {
+    padding: 0 24px 24px;
+  }
+}
+
+@container app (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

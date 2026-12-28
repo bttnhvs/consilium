@@ -22,6 +22,9 @@ import { LucideTestTube } from '@lucide/angular';
         </p>
         <section class="panel auth-card" [attr.aria-labelledby]="headingId">
           <header class="auth-head">
+            @if (step()) {
+              <p class="muted step">{{ step() }}</p>
+            }
             <h1 [id]="headingId" tabindex="-1">{{ heading() }}</h1>
             <p class="muted">{{ lead() }}</p>
           </header>
@@ -73,6 +76,9 @@ import { LucideTestTube } from '@lucide/angular';
       display: grid;
       gap: 6px;
     }
+    .step {
+      font-size: var(--hh-text-sm);
+    }
     .auth-head h1 {
       font-size: var(--hh-text-xl);
     }
@@ -89,5 +95,7 @@ import { LucideTestTube } from '@lucide/angular';
 export class AuthFrameComponent {
   readonly heading = input.required<string>();
   readonly lead = input.required<string>();
+  /** "1. lépés a 2-ből", above the heading. */
+  readonly step = input<string>();
   protected readonly headingId = 'auth-heading';
 }

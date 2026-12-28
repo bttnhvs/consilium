@@ -89,3 +89,12 @@ html {
   --mat-sys-display-medium-font: var(--hh-font-sans);
   --mat-sys-display-large-font: var(--hh-font-sans);
 }
+
+/* Drawer (docs/ux/04-components.md): right on desktop, bottom on phones. */
+.hh-drawer {
+  --mat-dialog-container-shape: 0;
+}
+
+.hh-drawer-bottom {
+  --mat-dialog-container-shape: 18px 18px 0 0;
+}

@@ -70,7 +70,7 @@ export class RegisterPage {
     this.errorCode.set(null);
     try {
       await this.auth.register(dto);
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl('/welcome');
     } catch (error) {
       this.errorCode.set(isClientError(error) ? error.code : 'internal_error');
     } finally {

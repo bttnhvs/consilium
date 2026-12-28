@@ -1,0 +1,129 @@
+<header>
+  <h2 id="drawer-title">{{ titleKey() | transloco }}</h2>
+  <button
+    class="icon-btn"
+    type="button"
+    [attr.aria-label]="'shell.close' | transloco"
+    (click)="ref.close()"
+  >
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+</header>
+<div class="body">
+  <form class="panel" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="item-name">{{ keys.name | transloco }}</label>
+      <input
+        id="item-name"
+        class="input"
+        name="name"
+        maxlength="200"
+        autocomplete="off"
+        cdkFocusInitial
+        [(ngModel)]="name"
+        [attr.aria-invalid]="nameError()"
+        [attr.aria-describedby]="
+          nameError() ? 'item-name-error' : 'item-name-hint'
+        "
+      />
+      @if (nameError()) {
+        <p class="error" id="item-name-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ keys.error | transloco }}
+        </p>
+      } @else {
+        <p class="hint" id="item-name-hint">{{ keys.hint | transloco }}</p>
+      }
+    </div>
+
+    @if (data.kind === 'condition') {
+      <fieldset class="field">
+        <legend>{{ 'profile.conditions.status' | transloco }}</legend>
+        <div class="radios">
+          @for (option of statuses; track option) {
+            <label>
+              <input
+                type="radio"
+                name="status"
+                [value]="option"
+                [(ngModel)]="status"
+              />
+              {{ 'profile.conditions.' + option | transloco }}
+            </label>
+          }
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="item-since">{{
+          'profile.conditions.sinceYear' | transloco
+        }}</label>
+        <input
+          id="item-since"
+          class="input"
+          name="since"
+          inputmode="numeric"
+          maxlength="4"
+          autocomplete="off"
+          [(ngModel)]="since"
+          [attr.aria-invalid]="sinceError()"
+          [attr.aria-describedby]="sinceError() ? 'item-since-error' : null"
+        />
+        @if (sinceError()) {
+          <p class="error" id="item-since-error">
+            <svg
+              lucideCircleExclamationPoint
+              [size]="16"
+              aria-hidden="true"
+            ></svg>
+            {{ 'profile.conditions.sinceError' | transloco }}
+          </p>
+        }
+      </div>
+    } @else {
+      <div class="field">
+        <label for="item-reaction">{{
+          'profile.allergies.reaction' | transloco
+        }}</label>
+        <input
+          id="item-reaction"
+          class="input"
+          name="reaction"
+          maxlength="200"
+          autocomplete="off"
+          [(ngModel)]="reaction"
+        />
+      </div>
+      <div class="field">
+        <label for="item-severity">{{
+          'profile.allergies.severity' | transloco
+        }}</label>
+        <select
+          id="item-severity"
+          class="input"
+          name="severity"
+          [(ngModel)]="severity"
+        >
+          <option [ngValue]="null">{{ 'profile.unknown' | transloco }}</option>
+          @for (option of severities; track option) {
+            <option [ngValue]="option">
+              {{ 'profile.allergies.' + option | transloco }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="store.saving()"
+      [attr.aria-busy]="store.saving()"
+    >
+      {{ 'profile.save' | transloco }}
+    </button>
+  </form>
+</div>

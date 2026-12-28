@@ -1,0 +1,307 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.profile' | transloco }}</h1>
+    <p>{{ 'profile.lead' | transloco }}</p>
+  </header>
+
+  @switch (store.status()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('error') {
+      <hh-error-state
+        [heading]="'profile.error.title' | transloco"
+        [text]="'profile.error.text' | transloco"
+        (retry)="store.load()"
+      />
+    }
+    @case ('ready') {
+      @if (store.profile(); as profile) {
+        @if (profile.suggestions[0]; as suggestion) {
+          <section class="suggest" aria-labelledby="suggestion-title">
+            <svg lucideFileText aria-hidden="true"></svg>
+            <div class="suggest-text">
+              <h2 id="suggestion-title">
+                {{ 'profile.suggestion.title' | transloco }}
+              </h2>
+              <p>
+                <b>{{ suggestion.name }}</b>
+                @if (suggestion.icd10Code; as code) {
+                  ({{ 'profile.conditions.icd' | transloco: { code } }})
+                }
+                {{ 'profile.suggestion.text' | transloco }}
+              </p>
+              <hh-source-link
+                [documentId]="suggestion.documentId"
+                [title]="suggestion.documentTitle"
+                [page]="suggestion.page"
+              />
+            </div>
+            <div class="suggest-actions">
+              <button
+                class="btn btn-secondary btn-sm"
+                type="button"
+                [disabled]="store.saving()"
+                (click)="accept(suggestion)"
+              >
+                <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+                {{ 'profile.suggestion.accept' | transloco }}
+              </button>
+              <button
+                class="btn btn-quiet btn-sm"
+                type="button"
+                [disabled]="store.saving()"
+                (click)="refuse(suggestion)"
+              >
+                {{ 'profile.suggestion.refuse' | transloco }}
+              </button>
+            </div>
+          </section>
+        }
+
+        <div class="layout">
+          <section class="panel panel-pad" aria-labelledby="basics-title">
+            <div class="head">
+              <h2 class="section-title" id="basics-title">
+                {{ 'profile.basics' | transloco }}
+              </h2>
+              @if (!editing()) {
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  (click)="editing.set(true)"
+                >
+                  <svg lucidePencil [size]="16" aria-hidden="true"></svg>
+                  {{ 'profile.edit' | transloco }}
+                </button>
+              }
+            </div>
+            @if (editing()) {
+              <hh-basics-form
+                class="basics-form"
+                [value]="profile"
+                [pending]="store.saving()"
+                (submitted)="saveBasics($event)"
+                (cancelled)="editing.set(false)"
+              />
+            } @else {
+              <dl class="facts">
+                <div>
+                  <dt>{{ 'profile.birthDate' | transloco }}</dt>
+                  <dd>
+                    @if (profile.birthDate; as date) {
+                      {{
+                        'profile.birthDateAge'
+                          | transloco
+                            : { date: (date | huDate: 'long'), age: age() }
+                      }}
+                    } @else {
+                      <span class="missing">{{
+                        'profile.missing' | transloco
+                      }}</span>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'profile.sex.label' | transloco }}</dt>
+                  <dd>
+                    @if (profile.sex; as sex) {
+                      {{ 'profile.sex.' + sex | transloco }}
+                    } @else {
+                      <span class="missing">{{
+                        'profile.missing' | transloco
+                      }}</span>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'profile.heightShort' | transloco }}</dt>
+                  <dd>
+                    @if (profile.heightCm; as height) {
+                      {{ height }} cm
+                    } @else {
+                      <span class="missing">{{
+                        'profile.missing' | transloco
+                      }}</span>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'profile.bloodType' | transloco }}</dt>
+                  <dd>
+                    @if (profile.bloodType; as bloodType) {
+                      {{ bloodType }}
+                    } @else {
+                      <span class="missing">{{
+                        'profile.missing' | transloco
+                      }}</span>
+                    }
+                  </dd>
+                </div>
+              </dl>
+            }
+          </section>
+
+          <div class="column">
+            <section class="panel" aria-labelledby="conditions-title">
+              <div class="head panel-pad">
+                <h2 class="section-title" id="conditions-title">
+                  {{ 'profile.conditions.title' | transloco }}
+                </h2>
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  [attr.aria-label]="'profile.conditions.addLabel' | transloco"
+                  (click)="openCondition(null)"
+                >
+                  <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+                  {{ 'profile.add' | transloco }}
+                </button>
+              </div>
+              @if (profile.conditions.length) {
+                <ul class="rows list">
+                  @for (item of profile.conditions; track item.id) {
+                    <li>
+                      <span class="item">
+                        <b>{{ item.name }}</b>
+                        <span class="meta">
+                          <span
+                            class="tag"
+                            [class.tag-info]="item.status === 'active'"
+                            [class.tag-neutral]="item.status === 'resolved'"
+                            >{{
+                              'profile.conditions.' + item.status | transloco
+                            }}</span
+                          >
+                          @if (item.sinceYear; as year) {
+                            <span>{{
+                              'profile.conditions.' +
+                                (item.status === 'active' ? 'since' : 'started')
+                                | transloco: { year }
+                            }}</span>
+                          }
+                          @if (item.icd10Code; as code) {
+                            <span>{{
+                              'profile.conditions.icd' | transloco: { code }
+                            }}</span>
+                          }
+                        </span>
+                      </span>
+                      <span class="item-actions">
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'profile.editItem' | transloco: { name: item.name }
+                          "
+                          (click)="openCondition(item)"
+                        >
+                          <svg lucidePencil aria-hidden="true"></svg>
+                        </button>
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'profile.deleteItem'
+                              | transloco: { name: item.name }
+                          "
+                          (click)="remove('conditions', item.id, item.name)"
+                        >
+                          <svg lucideX aria-hidden="true"></svg>
+                        </button>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty muted">
+                  {{ 'profile.conditions.empty' | transloco }}
+                </p>
+              }
+            </section>
+
+            <section class="panel" aria-labelledby="allergies-title">
+              <div class="head panel-pad">
+                <h2 class="section-title" id="allergies-title">
+                  {{ 'profile.allergies.title' | transloco }}
+                </h2>
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  [attr.aria-label]="'profile.allergies.addLabel' | transloco"
+                  (click)="openAllergy(null)"
+                >
+                  <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+                  {{ 'profile.add' | transloco }}
+                </button>
+              </div>
+              @if (profile.allergies.length) {
+                <ul class="rows list">
+                  @for (item of profile.allergies; track item.id) {
+                    <li>
+                      <span class="item">
+                        <b>{{ item.substance }}</b>
+                        <span class="meta">
+                          @if (item.reaction; as text) {
+                            <span>{{
+                              'profile.allergies.reactionValue'
+                                | transloco: { text }
+                            }}</span>
+                          }
+                          @if (item.severity; as severity) {
+                            <span>{{
+                              'profile.allergies.severityValue'
+                                | transloco
+                                  : {
+                                      text:
+                                        ('profile.allergies.' + severity
+                                        | transloco),
+                                    }
+                            }}</span>
+                          }
+                        </span>
+                      </span>
+                      <span class="item-actions">
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'profile.editItem'
+                              | transloco: { name: item.substance }
+                          "
+                          (click)="openAllergy(item)"
+                        >
+                          <svg lucidePencil aria-hidden="true"></svg>
+                        </button>
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'profile.deleteItem'
+                              | transloco: { name: item.substance }
+                          "
+                          (click)="remove('allergies', item.id, item.substance)"
+                        >
+                          <svg lucideX aria-hidden="true"></svg>
+                        </button>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty muted">
+                  {{ 'profile.allergies.empty' | transloco }}
+                </p>
+              }
+            </section>
+          </div>
+        </div>
+
+        <p class="privacy muted">
+          <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+          <span>{{ 'profile.privacy' | transloco }}</span>
+        </p>
+      }
+    }
+  }
+</div>
