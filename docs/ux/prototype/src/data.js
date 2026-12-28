@@ -139,3 +139,30 @@ const PROFILE = {
   allergies: [{ name: 'Penicillin', reaction: 'kiütés', severity: 'közepes' }],
   suggestions: [{ name: 'Kéztőalagút-szindróma, jobb oldal', code: 'G56.0', doc: 'hand-2026-06', page: 1 }]
 };
+
+/* Phase 4: conversations with the GP agent only. `seen` marks turns that are already finished. */
+const GP_TURNS = [
+  { q: 'Mostanában sokat fáradok. Mit mutatnak a legutóbbi leleteim?', tools: ['Profil', 'Labortrend: D-vitamin (25-OH)', 'Labortrend: Ferritin', 'Labortrend: Hemoglobin', 'Keresés a leletekben: fáradtság'], seconds: 14.2, quotes: 4 },
+  { q: 'És mit egyek, ha alacsony a ferritin?', tools: ['Profil', 'Keresés a leletekben: étrend, vas'], seconds: 7.8, quotes: 1 }
+];
+const CONVERSATIONS = [
+  { id: 'c1', title: 'Mostanában sokat fáradok', date: '2026-11-17' },
+  { id: 'c2', title: 'Mit jelent a zárójelentésem?', date: '2026-07-15' },
+  { id: 'c3', title: 'Anyajegyszűrés eredménye', date: '2026-08-31' }
+].sort((a, b) => b.date.localeCompare(a.date));
+
+/* Plain-language explanations, one per document, made on request and then stored. */
+const EXPLANATIONS = {
+  'hand-2026-06': {
+    text: ['A jobb csuklódban egy szűk csatornán fut át egy ideg, amely a hüvelyk-, a mutató- és a középső ujjad érzéséért felel. A lelet szerint ez az ideg nyomás alatt volt, ezért műtéttel több helyet adtak neki.', 'A műtét helyi érzéstelenítésben, szövődmény nélkül zajlott, és még aznap hazamehettél.'],
+    terms: [['carpalis alagút szindróma', 'Kéztőalagút-szindróma: a csukló középső idege nyomás alá kerül, ami zsibbadást okozhat.'], ['decompressio', 'Tehermentesítés: a nyomás megszüntetése műtéttel.'], ['nervus medianus', 'A kar egyik fő idege, a tenyér és az első ujjak érzését adja.']]
+  },
+  default: {
+    text: ['Ez egy rutin laborvizsgálat eredménye. A vérkép a vérsejtjeidet számolja meg, a ferritin a vasraktárat, a TSH a pajzsmirigy működését jelzi.', 'A leleten két érték tér el a megadott tartománytól vagy van annak a szélén. Hogy ez nálad mit jelent, azt az orvosod tudja megítélni.'],
+    terms: [['25-OH-D-vitamin', 'A D-vitamin raktározott formája; ebből látszik, mennyi van belőle a szervezetben.'], ['ferritin', 'A vasat raktározó fehérje.'], ['TSH', 'Az agyalapi mirigy hormonja, a pajzsmirigyet szabályozza.']]
+  }
+};
+/* What the document says, word for word, for the source panel. */
+const QUOTES = {
+  vitd: '25-OH-D-vitamin 38 nmol/l 75–250 L', ferritin: 'Ferritin 15 µg/l 15–150', hgb: 'Hemoglobin 121 g/l 120–160', tsh: 'TSH 2,4 mIU/l'
+};

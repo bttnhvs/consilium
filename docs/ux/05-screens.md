@@ -66,6 +66,14 @@ UI copy is Hungarian here because it is the default locale; it goes into the i18
 
 ---
 
+### Közérthetően (document page, Phase 4)
+
+A panel under the summary. "Magyarázd el közérthetően" asks for it once; the result is stored: two or three short paragraphs, then the technical terms of the document with their meaning, then "Gépi magyarázat, nem orvosi vélemény." Reprocessing the document removes it. States: not asked yet, being written, ready, failed with retry.
+
+"Kérdezz erről" opens a new conversation with the question filled in but not sent.
+
+---
+
 ## 4. Konzultáció `/consult`
 
 **Job:** ask a question, watch the specialists work, and check every claim against its source.
@@ -87,6 +95,29 @@ UI copy is Hungarian here because it is the default locale; it goes into the i18
 - One specialist failed: answer is still shown; the failed row says "Hiba" and the GP summary names what is missing.
 - Empty (no conversation yet): explanation + two suggested questions.
 - Error: "A szakértők most nem érhetők el. Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, próbáld újra pár perc múlva."
+
+---
+
+### Phase 4: the GP agent alone
+
+Until the team arrives in Phase 5 the screen has no mode switch, no specialist picker and no router row. In the prototype bar: "Konzultáció: Háziorvos (4. fázis)", with examples for the special cases.
+
+| Block | Content |
+| --- | --- |
+| Header | Title, "A háziorvos ágens a leleteidből válaszol, és minden állítás mellé odateszi a forrást.", "Új beszélgetés" |
+| Previous conversations | Side panel from 1000 px; below that "Korábbiak" opens the same list in a bottom sheet. Title (from the first question), date, delete with confirmation |
+| Turn | Question; urgent notice if any; activity line; answer |
+| Activity line | Open while running: the tools used, then "Források ellenőrzése". Collapsed when done: "5 lépés, 4 ellenőrzött forrás" |
+| Answer | Author, lead, findings with sources, general-knowledge marker, what is missing from the documents, "Kérdések az orvosodhoz" |
+| Composer | At the bottom, disabled while a run is going; the medical footer is always under it |
+
+- The answer appears only after every quote was found on the cited page. A claim whose quote is not there is not shown as the user's data.
+- The emergency check runs in code on the question, so its notice shows at once, before the answer.
+- **Source panel:** "A leletben ez áll" with the quote, then the page image, then "Teljes dokumentum". The line is not marked on the image, because the transcription has no coordinates.
+- **Deleted document:** its sources read "A forrást törölted" and cannot be opened; the quote is gone, the answer text stays. The delete dialog of the document says so.
+- **Daily limit reached:** the composer is replaced by "Elérted a mai 20 kérdést. Holnap újra kérdezhetsz."
+- **Failure:** "Most nem érkezett válasz" in place of the answer, with retry; the question is kept and does not count towards the limit.
+- **Empty:** short explanation and two suggested questions.
 
 ---
 

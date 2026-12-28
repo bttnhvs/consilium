@@ -35,7 +35,10 @@ const S = {
   measure: { metric: 'weight', days: 30 },
   lab: 'vitd', timelineSp: 'all', profileEdit: false, welcomeStep: 1,
   consult: { mode: 'consilium', expert: 'lab', urgent: false, played: true, question: CONSULT_RUN.question, activityOpen: true },
-  dismissedInsight: false
+  dismissedInsight: false,
+  /* Phase 4 shows the GP agent alone; the full team arrives in Phase 5. */
+  team: 'gp', example: 'none', explain: {},
+  gp: { turns: 1, q: '', open: null, run: null, id: 'c1', draft: '' }
 };
 
 /* ---------- small components ---------- */
@@ -181,6 +184,7 @@ function stateView(screen, kind) {
       <div class="metrics">${'<div class="sk" style="height:118px"></div>'.repeat(4)}</div>
       ${'<div class="sk" style="height:64px"></div>'.repeat(4)}</div></div>`;
   }
+  if (kind === 'error' && screen === 'consult' && S.team === 'gp') return renderConsult();
   const c = STATE_COPY[screen][kind];
   if (kind === 'empty' && screen === 'consult') return renderConsult(true);
   return `<div class="screen"><div class="panel state ${kind === 'error' ? 'error' : ''}">
@@ -462,6 +466,7 @@ function renderDocument(id) {
       <div class="doc-aside" style="display:grid;gap:20px">
         <section class="panel panel-pad"><h2 class="section-title">Összefoglaló</h2><p style="margin-top:8px">${esc(d.summary)}</p>
           <p class="xs faint" style="margin-top:10px">Gépi összefoglaló a dokumentum szövegéből. Az eredeti a bal oldalon van.</p></section>
+        ${explainPanel(id)}
         <section class="panel panel-pad" aria-labelledby="ex-t"><div class="section-head" style="margin-bottom:4px"><h2 class="section-title" id="ex-t">Kinyert adatok</h2>
           ${low ? '<span class="tag tag-warn">1 mezőt ellenőrizz</span>' : ''}</div>
           <dl class="extract">
@@ -539,7 +544,108 @@ function answerBlocks() {
   ].filter(Boolean);
 }
 
+/* ---------- Phase 4: the GP agent alone ---------- */
+const DISCLAIMER = () => `<div class="disclaimer">${icon('info', 'sm')}<span>Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal.</span></div>`;
+const URGENT = `<strong>Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t.</strong>
+  <p class="small" style="margin-top:4px">Ne várj a válaszra vagy az időpontodra. Ha bizonytalan vagy, akkor is hívd.</p>`;
+
+function gpActivity(i) {
+  const t = GP_TURNS[i], run = S.gp.run && i === S.gp.turns - 1 ? S.gp.run : { agent: 'done', shown: t.tools.length, check: 'done' };
+  const open = S.gp.open === i || S.gp.run && i === S.gp.turns - 1;
+  const st = k => k === 'done' ? `<span class="status done">${icon('check', 'sm')}Kész</span>` : k === 'work' ? '<span class="status work"><span class="spinner"></span>Dolgozik</span>' : `<span class="status wait">${icon('clock', 'sm')}Vár</span>`;
+  const done = run.check === 'done';
+  return `<section class="panel activity" aria-label="Hogyan készült a válasz">
+    <button class="activity-toggle" data-gp-open="${i}" aria-expanded="${!!open}"><span>${done ? `<b>${t.tools.length} lépés, ${t.quotes} ellenőrzött forrás</b> <span class="small faint">${fmtNum(t.seconds, 1)} mp</span>` : '<b>A háziorvos dolgozik</b>'}</span>${icon(open ? 'chevron-up' : 'chevron-down')}</button>
+    ${open ? `<div class="rows" style="border-top:1px solid var(--hh-line)">
+      <div class="act-row sp-gp">${cap('gp')}<span><b>Háziorvos</b></span>${st(run.agent)}
+        ${run.shown ? `<ul class="tools">${t.tools.slice(0, run.shown).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+      <div class="act-row"><span class="cap" style="--c:var(--hh-ink-3)" aria-hidden="true">${icon('shield', 'sm')}</span><span><b>Források ellenőrzése</b><br><span class="small muted">${done ? `${t.quotes} idézet szó szerint szerepel a leletekben` : 'Minden idézetet megkeresünk a leletben'}</span></span>${st(run.check)}</div>
+    </div>` : ''}</section>`;
+}
+function gpAnswer(i) {
+  const by = `<div class="answer-by sp-gp">${cap('gp', true)}<span class="who"><b>Háziorvos</b><span class="small muted">AI-ágens, a leleteid alapján</span></span></div>`;
+  const general = `<span class="general-note">${icon('info', 'sm')}Általános ismeret, nem a leleteidből</span>`;
+  const first = (id, page, hl) => S.example === 'deleted' ? `<span class="cite gone">${icon('file', 'sm')}<span class="t">A forrást törölted</span></span>` : cite(id, page, hl);
+  if (i === 0) return `${by}
+    <p class="answer-lead">A 2026. október 14-i laborod két értéke összefügghet a fáradtsággal. Hogy valóban ez okozza-e, azt csak orvos tudja megítélni.</p>
+    <ul class="points">
+      <li class="flag"><span><b>D-vitamin (25-OH): 38 nmol/l.</b> A leleten megadott tartomány (75–250) alatt van, és egy év alatt 58-ról csökkent. ${first('lab-2026-10', 1, 'vitd')} ${cite('lab-2025-09', 1, 'vitd')}</span></li>
+      <li class="flag"><span><b>Ferritin: 15 µg/l.</b> A tartomány alsó határán van. ${first('lab-2026-10', 1, 'ferritin')}</span></li>
+      <li><span><b>Hemoglobin: 121 g/l.</b> A tartományon (120–160) belül van. ${first('lab-2026-10', 1, 'hgb')}</span></li>
+      <li><span>${general}<br>A ferritin a szervezet vasraktárát jelzi. Alacsony vasraktár mellett gyakori a fáradékonyság.</span></li></ul>
+    <p class="missing">${icon('clock', 'sm')}<span>B12-vitamin- és folsaveredményt nem találtam a leleteid között.</span></p>
+    <div class="doctor-qs"><h4>Kérdések az orvosodhoz</h4><ol><li>Érdemes-e részletesebben megvizsgálni a vasháztartásomat?</li><li>Mikor ismételjük meg a laborvizsgálatot?</li></ol></div>`;
+  return `${by}<p class="answer-lead">A leleteidben nincs étrendi javaslat, ezért csak általánosságban tudok válaszolni.</p>
+    <ul class="points"><li class="flag"><span>A legutóbbi ferritined 15 µg/l volt. ${cite('lab-2026-10', 1, 'ferritin')}</span></li>
+      <li><span>${general}<br>Vasban gazdag a vörös hús, a máj, a hüvelyesek és a spenót. A C-vitamin segíti a vas felszívódását, az étkezéshez ivott kávé és tea ronthatja.</span></li></ul>
+    <div class="doctor-qs"><h4>Kérdések az orvosodhoz</h4><ol><li>Elég-e az étrend, vagy más teendő is van az alacsony vasraktárral?</li></ol></div>`;
+}
+function gpHistory() {
+  if (!CONVERSATIONS.length) return '<p class="small muted panel-pad">Még nincs korábbi beszélgetésed.</p>';
+  return `<ul class="rows convs">${CONVERSATIONS.map(c => `<li class="conv ${S.gp.id === c.id ? 'on' : ''}"><button class="conv-open" data-conv="${c.id}" ${S.gp.id === c.id ? 'aria-current="true"' : ''}><b class="small">${esc(c.title)}</b><span class="xs faint">${fmtDate(c.date)}</span></button>
+    <button class="icon-btn" data-conv-del="${c.id}" aria-label="Törlés: ${esc(c.title)}">${icon('x')}</button></li>`).join('')}</ul>`;
+}
+function renderGpConsult(empty = false) {
+  const turns = empty ? 0 : S.gp.turns, failed = S.state === 'error', limit = S.example === 'limit';
+  const thread = [];
+  for (let i = 0; i < turns; i++) {
+    const running = S.gp.run && i === turns - 1;
+    thread.push(`<div class="msg-user">${esc(i === 0 && S.gp.q ? S.gp.q : GP_TURNS[i].q)}</div>`);
+    /* The emergency check runs in code on the question itself, so this appears at once, before the answer. */
+    if (S.example === 'urgent' && i === turns - 1) thread.push(`<div class="urgent" role="alert"><span class="ico">${icon('alert')}</span><div>${URGENT}</div></div>`);
+    if (failed && i === turns - 1) thread.push(`<div class="alert-box" role="alert">${icon('alert')}<div><b>Most nem érkezett válasz</b><p class="small">Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, és nem számít bele a napi keretbe.</p>
+      <button class="btn btn-secondary btn-sm" data-action="retry">${icon('refresh', 'sm')}Újrapróbálás</button></div></div>`);
+    else thread.push(gpActivity(i), `<section class="panel answer" aria-label="Válasz" aria-live="polite">${running ? '<p class="small faint">A válasz akkor jelenik meg, amikor a forrásait is ellenőriztük. Ez általában 10–30 másodperc.</p>' : gpAnswer(i)}</section>`);
+  }
+  return `<div class="screen consult-screen" style="padding-bottom:0">
+    <div class="screen-head"><div><h1 tabindex="-1">Konzultáció</h1><p>A háziorvos ágens a leleteidből válaszol, és minden állítás mellé odateszi a forrást.</p></div>
+      <div class="consult-actions">${turns ? `<button class="btn btn-secondary btn-sm" data-action="new-conv">${icon('plus', 'sm')}Új beszélgetés</button>` : ''}
+      <button class="btn btn-quiet btn-sm only-narrow" data-action="history">${icon('clock', 'sm')}Korábbiak</button></div></div>
+    <div class="consult">
+      <div class="thread">${turns ? thread.join('') : `<div class="panel state"><div class="ico-wrap">${icon('chat')}</div><h2>Kérdezz a leleteidről</h2><p>Kérdezhetsz egy leletről, egy laborérték alakulásáról, vagy arról, mit érdemes megbeszélned az orvosoddal.</p>
+        <div class="suggestions" style="justify-content:center"><button type="button" data-ask="Mit mutat a legutóbbi laborom?">Mit mutat a legutóbbi laborom?</button><button type="button" data-ask="Mit kérdezzek az orvosomtól?">Mit kérdezzek az orvosomtól?</button></div></div>`}</div>
+      <aside class="consult-side only-wide"><section class="panel"><h2 class="section-title side-title">Korábbi beszélgetések</h2>${gpHistory()}</section></aside>
+    </div>
+    <div class="consult-dock">
+      ${limit ? `<div class="limit" role="status">${icon('clock', 'sm')}<span><b>Elérted a mai 20 kérdést.</b> Holnap újra kérdezhetsz. A korábbi válaszaidat addig is megnézheted.</span></div>`
+      : `<form class="composer" data-action="send"><label class="sr-only" for="composer-in">Kérdés a háziorvosnak</label>
+        <textarea id="composer-in" rows="1" maxlength="1000" placeholder="Kérdezz a leleteidről…" ${S.gp.run ? 'disabled' : ''}>${esc(S.gp.draft || '')}</textarea>
+        <button class="btn btn-primary" type="submit" ${S.gp.run ? 'disabled' : ''}>${icon('send')}<span class="sr-only">Küldés</span></button></form>`}
+      ${DISCLAIMER()}</div>
+  </div>`;
+}
+let gpTimers = [];
+function playGp(q) {
+  gpTimers.forEach(clearTimeout); gpTimers = [];
+  if (S.gp.turns >= GP_TURNS.length) S.gp.turns = 0;
+  if (!S.gp.turns) { S.gp.q = q; S.gp.id = 'c1'; }
+  S.gp.turns++; S.gp.draft = ''; S.gp.open = null;
+  const t = GP_TURNS[S.gp.turns - 1], run = S.gp.run = { agent: 'work', shown: 0, check: 'wait' }, steps = [];
+  t.tools.forEach((_, i) => steps.push(() => { run.shown = i + 1; }));
+  steps.push(() => { run.agent = 'done'; run.check = 'work'; }, () => { S.gp.run = null; });
+  const show = () => { if (location.hash === '#consult') { render({ keep: true }); $$('.thread .msg-user').at(-1)?.scrollIntoView({ block: 'start' }); } };
+  if (reduceMotion()) S.gp.run = null; else steps.forEach((fn, i) => gpTimers.push(setTimeout(() => { fn(); show(); }, 600 * (i + 1))));
+  if (location.hash !== '#consult') location.hash = 'consult'; else show();
+}
+function confirmDelete(title, text, onYes) {
+  openDrawer(title, `<p>${text}</p>`, '<button class="btn btn-quiet" data-action="close-drawer">Mégsem</button><button class="btn btn-danger" id="confirm-yes">Törlés</button>');
+  $('#confirm-yes').onclick = () => { closeDrawer(); onYes(); };
+}
+
+/* ---------- plain-language explanation on the document page ---------- */
+function explainPanel(id) {
+  const st = S.explain[id], x = EXPLANATIONS[id] || EXPLANATIONS.default;
+  return `<section class="panel panel-pad" aria-labelledby="ex-p"><h2 class="section-title" id="ex-p">Közérthetően</h2>
+    <div aria-live="polite">${st === 'done' ? `${x.text.map(p => `<p style="margin-top:8px">${esc(p)}</p>`).join('')}
+      <h3 class="terms-title">Szakkifejezések ebben a leletben</h3><dl class="terms">${x.terms.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+      <p class="xs faint" style="margin-top:12px">Gépi magyarázat, nem orvosi vélemény. A szakkifejezések jelentése általános ismeret.</p>`
+    : st === 'work' ? '<p class="small muted" style="margin-top:8px;display:flex;gap:8px;align-items:center"><span class="spinner"></span>Készül a magyarázat. Ez általában fél percen belül megvan.</p>'
+    : `<p class="muted" style="margin-top:8px">Elmagyarázzuk hétköznapi nyelven, mi áll ebben a leletben, és mit jelentenek a latin és szakkifejezések.</p>
+      <button class="btn btn-secondary" style="margin-top:12px" data-explain="${id}">${icon('info')}Magyarázd el közérthetően</button>`}</div></section>`;
+}
+
 function renderConsult(emptyState = false) {
+  if (S.team === 'gp') return renderGpConsult(emptyState);
   const single = S.consult.mode === 'single';
   const showThread = !emptyState && S.consult.played;
   return `<div class="screen" style="padding-bottom:0">
@@ -812,6 +918,12 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 
 function openCitation(docId, page, hl) {
   const d = docById(docId);
+  if (S.team === 'gp') {
+    openDrawer(d.title, `<p class="small muted">${DOC_TYPES[d.type]}, ${fmtDateLong(d.date)}, ${page}. oldal</p>
+      <figure class="quote"><figcaption>A leletben ez áll</figcaption><blockquote>${esc(QUOTES[hl] || d.summary)}</blockquote></figure>${paper(docId, page)}`,
+      `<span class="small faint">${esc(d.inst)}</span><a class="btn btn-secondary btn-sm" href="#doc-${docId}" data-open-doc-page="${page}">Teljes dokumentum</a>`);
+    return;
+  }
   openDrawer(`${d.title}`, `<p class="small muted" style="margin-bottom:10px">${DOC_TYPES[d.type]}, ${fmtDateLong(d.date)}, ${page}. oldal. A kiemelt sorra hivatkozik a válasz.</p>${paper(docId, page, hl)}`,
     `<span class="small faint">${esc(d.inst)}</span><a class="btn btn-secondary btn-sm" href="#doc-${docId}" data-open-doc-page="${page}" data-hl="${hl}">Teljes dokumentum</a>`);
 }
@@ -889,6 +1001,13 @@ document.addEventListener('click', e => {
   if (ds.page && el.closest('.viewer')) { S.doc.page += +ds.page; S.doc.hl = ''; render(); return; }
   if (ds.mode) { S.consult.mode = ds.mode; S.consult.run = null; render(); return; }
   if (ds.expert) { S.consult.expert = ds.expert; render(); return; }
+  if (ds.gpOpen) { S.gp.open = S.gp.open === +ds.gpOpen ? null : +ds.gpOpen; render({ keep: true }); $(`[data-gp-open="${ds.gpOpen}"]`)?.focus(); return; }
+  if (ds.conv) { closeDrawer(); Object.assign(S.gp, { id: ds.conv, turns: 2, run: null, q: '' }); render(); return; }
+  if (ds.convDel) { const c = CONVERSATIONS.find(x => x.id === ds.convDel);
+    confirmDelete('Törlöd a beszélgetést?', `„${esc(c.title)}”: a kérdéseid és a válaszok végleg törlődnek. A leleteid megmaradnak.`, () => { CONVERSATIONS.splice(CONVERSATIONS.indexOf(c), 1); if (S.gp.id === c.id) Object.assign(S.gp, { turns: 0, id: null }); render(); toast('Beszélgetés törölve.'); }); return; }
+  if (ds.explain) { S.explain[ds.explain] = 'work'; render({ keep: true }); setTimeout(() => { S.explain[ds.explain] = 'done'; render({ keep: true }); }, reduceMotion() ? 0 : 1800); return; }
+  if (S.team === 'gp' && ds.ask) { e.preventDefault(); playGp(ds.ask); return; }
+  if (S.team === 'gp' && ds.askDoc) { const d = docById(ds.askDoc); Object.assign(S.gp, { turns: 0, id: null, run: null, draft: `Mit jelent ez a lelet: ${d.title}, ${fmtDate(d.date)}?` }); location.hash = 'consult'; setTimeout(() => $('#composer-in')?.focus(), 60); return; }
   if (ds.ask) { e.preventDefault(); playRun(ds.ask); return; }
   if (ds.askDoc) { const d = docById(ds.askDoc); S.consult.mode = 'consilium'; playRun(`Mit jelentenek a ${fmtDateLong(d.date)} lelet eltérései?`); return; }
   if (ds.askLab) { S.consult.mode = 'single'; S.consult.expert = 'lab'; playRun(`Hogyan alakult a ${LAB_SERIES[ds.askLab].name} értékem?`); return; }
@@ -899,7 +1018,7 @@ document.addEventListener('click', e => {
     if (k === 'view') $('#stage').dataset.view = v;
     if (k === 'theme') document.documentElement.dataset.theme = v;
     $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === ds.proto));
-    if (k === 'state') render(); return;
+    if (['state', 'team', 'example'].includes(k)) render(); return;
   }
   switch (ds.action) {
     case 'dismiss-insight': S.dismissedInsight = true; render(); toast('Az észrevételt elrejtetted. Az Észrevételek között továbbra is megtalálod.'); break;
@@ -916,6 +1035,8 @@ document.addEventListener('click', e => {
     case 'edit-field': S.doc.editing = true; render(); $('#fld')?.focus(); break;
     case 'reprocess': toast('Újrafeldolgozás elindítva. A kézzel javított mezőid megmaradnak.'); break;
     case 'replay': playRun(); break;
+    case 'new-conv': gpTimers.forEach(clearTimeout); Object.assign(S.gp, { turns: 0, id: null, run: null, draft: '' }); render(); $('#composer-in')?.focus(); break;
+    case 'history': openDrawer('Korábbi beszélgetések', `<div class="panel">${gpHistory()}</div>`); break;
     case 'toggle-activity': S.consult.activityOpen = !S.consult.activityOpen; renderConsultParts(); break;
     case 'toggle-urgent': S.consult.urgent = !S.consult.urgent; S.consult.run = null; render(); break;
     case 'sync': $('#sync-text').textContent = 'Szinkronizálás…'; setTimeout(() => { $('#sync-text').textContent = 'Utolsó szinkron: most, Android app. Nincs új mérés.'; }, reduceMotion() ? 0 : 1200); break;
@@ -927,8 +1048,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
-  if (f.dataset.action === 'ask') { const v = $('#ask-in').value.trim(); playRun(v || CONSULT_RUN.question); }
-  if (f.dataset.action === 'send') { const v = $('#composer-in').value.trim(); if (!v) { $('#composer-in').focus(); return; } playRun(v); toast('A prototípus egy előre rögzített választ mutat.'); }
+  if (f.dataset.action === 'ask') { const v = $('#ask-in').value.trim(); (S.team === 'gp' ? playGp : playRun)(v || CONSULT_RUN.question); }
+  if (f.dataset.action === 'send') { const v = $('#composer-in').value.trim(); if (!v) { $('#composer-in').focus(); return; } if (S.team === 'gp') playGp(v); else playRun(v); toast('A prototípus egy előre rögzített választ mutat.'); }
   if (f.dataset.action === 'save-field') { const id = currentRoute().id; S.doc.edited[id] = $('#fld').value; S.doc.editing = false; render(); toast('Mentve. Újrafeldolgozáskor sem írja felül a rendszer.'); }
   if (f.dataset.action === 'save-basics') { Object.assign(PROFILE, { birth: $('#pf-birth').value, sex: f.querySelector('[name=pf-sex]:checked')?.value || '', height: $('#pf-height').value, blood: $('#pf-blood').value }); S.profileEdit = false; render(); toast('Alapadatok mentve.'); }
   if (f.dataset.action === 'welcome-next') { S.welcomeStep = 2; render(); $('#screen h1')?.focus(); }
