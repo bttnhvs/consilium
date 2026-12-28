@@ -8,11 +8,19 @@ export function uniqueEmail(): string {
   return `e2e-${id}@example.com`;
 }
 
-export async function register(page: Page, email: string): Promise<void> {
+export async function createAccount(page: Page, email: string): Promise<void> {
   await page.goto('/register');
   await page.getByLabel('E-mail-cím').fill(email);
   await page.getByLabel('Jelszó', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Fiók létrehozása' }).click();
+  await expect(page).toHaveURL('/welcome');
+}
+
+/** A new account on the overview, with the first steps skipped. */
+export async function register(page: Page, email: string): Promise<void> {
+  await createAccount(page, email);
+  await page.getByRole('button', { name: 'Kihagyom' }).click();
+  await page.getByRole('link', { name: 'Előbb körülnézek' }).click();
   await expect(page).toHaveURL('/');
 }
 
@@ -26,7 +34,7 @@ export async function login(page: Page, email: string): Promise<void> {
  * A two-page PDF built in memory: fictional text only, valid xref offsets,
  * so both the API's checks and PDF.js accept it.
  */
-function fictionalPdf(): Buffer {
+function fictionalPdf(label = 'E2E teszt lelet'): Buffer {
   const pageObject = (contentId: number) =>
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] ` +
     `/Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`;
@@ -40,8 +48,8 @@ function fictionalPdf(): Buffer {
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     pageObject(6),
     pageObject(7),
-    stream('Kitalalt Labor Kft. - E2E teszt lelet, 1. oldal'),
-    stream('Kitalalt Labor Kft. - E2E teszt lelet, 2. oldal'),
+    stream(`Kitalalt Labor Kft. - ${label}, 1. oldal`),
+    stream(`Kitalalt Labor Kft. - ${label}, 2. oldal`),
   ];
   let pdf = '%PDF-1.4\n';
   const offsets: number[] = [];
@@ -59,8 +67,8 @@ function fictionalPdf(): Buffer {
   return Buffer.from(pdf, 'latin1');
 }
 
-/** Picks the fictional PDF on /documents and accepts the first-use consent. */
-export async function uploadFirstDocument(page: Page): Promise<void> {
+/** Picks a fictional PDF on /documents; another label is another document. */
+export async function pickPdf(page: Page, label?: string): Promise<void> {
   // The picker input is hidden behind the "Fájl kiválasztása" button.
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Fájl kiválasztása' }).click();
@@ -69,8 +77,13 @@ export async function uploadFirstDocument(page: Page): Promise<void> {
   ).setFiles({
     name: 'e2e-kitalalt-lelet.pdf',
     mimeType: 'application/pdf',
-    buffer: fictionalPdf(),
+    buffer: fictionalPdf(label),
   });
+}
+
+/** Uploads the first document and accepts the first-use consent. */
+export async function uploadFirstDocument(page: Page): Promise<void> {
+  await pickPdf(page);
 
   // First upload asks for consent to send content to the AI provider.
   const consent = page.getByRole('dialog', {

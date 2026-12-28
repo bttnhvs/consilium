@@ -30,7 +30,9 @@ const extraction: Extraction = {
   doctor: { value: 'Dr. Minta Béla', page: 1, confidence: 'low' },
   specialty: at('laboratory' as const),
   language: at('hu'),
-  diagnoses: [],
+  diagnoses: [
+    { name: 'Vashiány', icd10: 'E61.1', page: 1, confidence: 'high' },
+  ],
   medications: [],
   labValues: [
     lab('Hemoglobin', 138, 'g/l', 120, 160, 'normal'),
@@ -61,6 +63,8 @@ Példa Labor Kft. – 2026.10.14. – Dr. Minta Béla
 | Hemoglobin | 138 | g/l | 120–160 |
 | Ferritin | 11 L | µg/l | 15–150 |
 | LDL-koleszterin | 3,6 H | mmol/l | < 3,4 |
+
+Diagnózis: Vashiány (E61.1)
 
 Javaslat: kontroll vérvétel 3 hónap múlva.`,
   },
