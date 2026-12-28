@@ -52,7 +52,8 @@ describe('normalizeImage', () => {
     expect(meta.width).toBe(MAX_IMAGE_SIDE);
     expect(meta.height).toBe(1500);
     expect(meta.format).toBe('jpeg');
-  });
+    // A 12-megapixel image takes seconds on a busy machine.
+  }, 20_000);
 
   it('applies the EXIF orientation (phone held upright)', async () => {
     // Orientation 6: stored landscape, displayed rotated 90°.

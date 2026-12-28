@@ -67,6 +67,11 @@
         },
         "development": {
           "buildTarget": "web:build:development"
+        },
+        "e2e": {
+          "buildTarget": "web:build:production",
+          "watch": false,
+          "liveReload": false
         }
       },
       "dependsOn": ["api:serve"]

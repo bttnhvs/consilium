@@ -5,8 +5,9 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * End-to-end flows against the real API and database.
  *
- * - Default: starts `nx serve web` (which also serves the API) unless it is
- *   already running. Needs Postgres from docker compose, migrated.
+ * - Default: starts `nx run web:serve:e2e` (the production web build plus
+ *   the API; the development build is 24 MB heavier and too slow for the
+ *   timeouts) unless something already runs on the port. Needs Postgres from docker compose, migrated.
  * - E2E_EXTERNAL_SERVER=1: never start servers; test the ones already
  *   running (used by `pnpm e2e:docker`).
  * - E2E_HOST_RESOLVER_RULES: passed to Chromium, so a browser inside the
@@ -32,7 +33,7 @@ export default defineConfig({
   webServer: externalServer
     ? undefined
     : {
-        command: 'pnpm exec nx run web:serve',
+        command: 'pnpm exec nx run web:serve:e2e',
         url: baseURL,
         reuseExistingServer: !process.env['CI'],
         cwd: workspaceRoot,
