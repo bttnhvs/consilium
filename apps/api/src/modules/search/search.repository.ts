@@ -37,7 +37,8 @@ export class SearchRepository {
   /**
    * Passages containing any of the terms: most different terms first, then
    * text rank. Title, institution and doctor count for the first passage, so
-   * a corrected title is found although it is not in the page text.
+   * a corrected title is found although it is not in the page text. They
+   * can only raise its rank: the longer text must not push page 1 down.
    */
   async byWords(
     userId: string,
@@ -58,8 +59,12 @@ export class SearchRepository {
         select ${documentChunks.id} as chunk_id,
           ${documents.id} as document_id,
           ${documents.documentDate} as document_date,
+          ${documentChunks.chunkNo} as chunk_no,
           (select count(*) from terms where ${vector} @@ term) as matched,
-          (select sum(ts_rank(${vector}, term, 1)) from terms) as rank
+          (select sum(greatest(
+            ts_rank(${documentChunks.tsv}, term, 1),
+            ts_rank(${vector}, term, 1)
+          )) from terms) as rank
         from ${documentChunks}
         join ${documents} on ${documents.id} = ${documentChunks.documentId}
         where ${this.visible(userId, filters)}
@@ -67,7 +72,8 @@ export class SearchRepository {
       select chunk_id, document_id from hits
       -- A passage with one of four words is noise next to one with all four.
       where matched > 0 and matched * 2 >= (select max(matched) from hits)
-      order by matched desc, rank desc, document_date desc nulls last
+      order by matched desc, rank desc, document_date desc nulls last,
+        chunk_no
       limit ${CANDIDATES}
     `);
     return result.rows.map(toRanked);
@@ -88,10 +94,12 @@ export class SearchRepository {
       const result = await tx.execute<{
         chunk_id: string;
         document_id: string;
+        chunk_no: number;
         distance: number;
       }>(sql`
         select ${documentChunks.id} as chunk_id,
           ${documents.id} as document_id,
+          ${documentChunks.chunkNo} as chunk_no,
           ${distance} as distance
         from ${documentChunks}
         join ${documents} on ${documents.id} = ${documentChunks.documentId}
@@ -100,9 +108,14 @@ export class SearchRepository {
         order by ${distance}
         limit ${CANDIDATES}
       `);
-      return result.rows
-        .filter((row) => 1 - row.distance >= query.minSimilarity)
-        .map(toRanked);
+      return (
+        result.rows
+          .filter((row) => 1 - row.distance >= query.minSimilarity)
+          // Same distance: the earlier page. Not in SQL, where a second sort
+          // key could keep the vector index from being used.
+          .sort((a, b) => a.distance - b.distance || a.chunk_no - b.chunk_no)
+          .map(toRanked)
+      );
     });
   }
 
