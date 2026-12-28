@@ -121,7 +121,12 @@ Content to confirm before release: the blood-pressure reference lines and their 
 | Chart: points per test date, labelled values, reference band, out-of-range points amber | | Right column |
 | Normalisation note when names differ: „D3-vitamin (25-OH)” és „25-OH-D-vitamin” | | Right column |
 | Values and sources table: date, result + flag, reference (hidden below 600 px), citation tab | | Right column |
-| "Kérdezd a laborértelmezőt" | | Right column |
+| "Kérdezd a laborértelmezőt" (Phase 5) | | Right column |
+
+- The band in the chart is the range on the latest document; when laboratories print different ranges the legend says so. Every value is judged, and coloured, by its own range.
+- A value converted to the unit of the trend also shows what the document says: "A leleten: 15,2 ng/ml". An uncertain reading carries "Bizonytalan kiolvasás".
+- A value without a document date is in the table but not on the chart.
+- Out-of-range analytes come first in the list. The chosen one is in the URL.
 
 **States:** empty ("Még nincs laboreredményed. Tölts fel egy laborleletet…"), single measurement (chart shows one point with the band; text "Egy mérés: a trendhez legalább kettő kell"), loading, error.
 
@@ -147,7 +152,7 @@ Added in Phase 0, built from the component set without a prototype screen (owner
 - Field errors appear under the field after leaving it or on submit: `aria-invalid`, `aria-describedby`, critical colour plus an icon.
 - Server errors appear as a `role="alert"` box at the top of the form: "Hibás e-mail-cím vagy jelszó.", "Ezzel az e-mail-címmel már van fiók…", "Túl sok próbálkozás. Várj egy percet…", "Nem értük el a szervert…".
 - Pending: the button is disabled, `aria-busy`, label "Belépés…" / "Fiók létrehozása…".
-- After login the user returns to the page they asked for (`returnUrl`, same-app paths only); after registration to the overview.
+- After login the user returns to the page they asked for (`returnUrl`, same-app paths only); after registration to the first steps (screen 11).
 
 The profile and "add data now?" steps of Flow 1 are screen 11; the consent comes before the first upload (Phase 1).
 
@@ -189,7 +194,7 @@ The profile and "add data now?" steps of Flow 1 are screen 11; the consent comes
 | Specialty filter | Chips with a colour dot and count, scrolls sideways | One row, wraps to scroll |
 | Year heading | Year + "6 dokumentum" | Same |
 | Entry | Dot and date above the card, line on the left | Date left of the line, card on the right |
-| "Dátum nélkül" | Last section; documents without a date, with "Dátum megadása" | Same |
+| "Dátum nélkül" | Last section; documents without a date, with "Dátum megadása" (opens the date field on the document page) | Same |
 
 **Entry card:** title, specialty (coloured, always with its name), institution, the first two lines of the summary, and "1 érték a tartományon kívül" when a lab value is outside its range. The whole card is one link to the document. Newest first. Measurements and symptoms join in the phases that bring them.
 
