@@ -64,3 +64,27 @@ test('two lab reports give one trend; a corrected date moves the value', async (
   ).toBeVisible();
   await expect(offer).toBeHidden();
 });
+
+test('a document without a date leads to its date field', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await register(page, uniqueEmail());
+  await page.goto('/documents');
+  await uploadFirstDocument(page);
+  const row = page.getByRole('link', { name: /MINTAADAT – laborlelet/ });
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await row.click();
+  await page.getByRole('button', { name: 'Dátum javítása' }).click();
+  const date = page.getByLabel('Dátum', { exact: true });
+  await date.fill('');
+  await page.getByRole('button', { name: 'Mentés' }).click();
+  await expect(page.getByText('Kézzel javítva')).toBeVisible();
+
+  await page.goto('/timeline');
+  await page.getByRole('link', { name: /^Dátum megadása/ }).click();
+  await expect(date).toBeFocused();
+  await date.fill('2026-01-05');
+  await page.getByRole('button', { name: 'Mentés' }).click();
+  await expect(page.getByText('2026. jan. 5.').first()).toBeVisible();
+  await page.goto('/timeline');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(/2026/);
+});
