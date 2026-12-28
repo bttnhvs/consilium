@@ -29,6 +29,20 @@
       "when": 1796127263155,
       "tag": "0003_ai_consent_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798481974528,
+      "tag": "0004_search_text_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798481976135,
+      "tag": "0005_document_chunks",
+      "breakpoints": true
     }
   ]
 }
