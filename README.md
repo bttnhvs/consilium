@@ -4,7 +4,7 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 0 (foundations) of 9.** Sign-up, sign-in, the app shell with navigation, and the empty overview work end to end. Documents, search, lab trends, the agents and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+> **Status: Phase 1 (documents) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. Search, lab trends, the agents and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
 
 | Desktop                                                       | Mobile, dark theme                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -43,7 +43,7 @@ flowchart LR
   O --> LLM
 ```
 
-Built so far: the web app, the API with auth and sessions, and PostgreSQL. The other boxes are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
+Built so far: the web app, the API with auth and documents, the worker's transcription and extraction steps, PostgreSQL, encrypted file storage and the `LlmProvider`. The Android app, indexing, search, embeddings and the agents are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
 
 ## Stack
 
@@ -71,7 +71,7 @@ pnpm nx serve web         # web on http://localhost:4320, API on :3100
 
 `.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`.
 
-Open http://localhost:4320, create an account, and you land on the overview.
+Open http://localhost:4320, create an account, and upload a document on the Documents page.
 
 Checks:
 
