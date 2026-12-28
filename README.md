@@ -4,11 +4,13 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 1 (documents) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. Search, lab trends, the agents and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+> **Status: Phase 2 (search) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab trends, the agents and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
 
 | Desktop                                                       | Mobile, dark theme                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ![Overview on desktop](docs/screenshots/overview-desktop.png) | ![Overview on a 375 px phone, dark theme](docs/screenshots/overview-mobile-dark.png) |
+
+![Search results: matching words marked, one hit found by meaning](docs/screenshots/search-desktop.png)
 
 All data shown is fictional.
 
@@ -43,7 +45,7 @@ flowchart LR
   O --> LLM
 ```
 
-Built so far: the web app, the API with auth and documents, the worker's transcription and extraction steps, PostgreSQL, encrypted file storage and the `LlmProvider`. The Android app, indexing, search, embeddings and the agents are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
+Built so far: the web app, the API with auth and documents, hybrid search, the worker's transcription, extraction and indexing steps, PostgreSQL, encrypted file storage, and the LLM and embedding providers. The Android app and the agents are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
 
 ## Stack
 
@@ -54,7 +56,7 @@ Built so far: the web app, the API with auth and documents, the worker's transcr
 | API      | NestJS 12, REST + SSE, Zod validation shared with the web app                                                                                              |
 | Data     | PostgreSQL 18 with pgvector, Drizzle ORM and migrations                                                                                                    |
 | Storage  | S3-compatible (RustFS locally, Cloudflare R2 planned)                                                                                                      |
-| AI       | Swappable `LlmProvider`: Gemini API (default), Claude API, or a keyless fake for dev and tests                                                             |
+| AI       | Swappable `LlmProvider`: Gemini API (default), Claude API, or a keyless fake for dev and tests; Gemini embeddings behind an `EmbeddingProvider`            |
 | Tests    | Vitest (unit), Playwright (end to end), GitHub Actions                                                                                                     |
 
 ## Run it locally
@@ -69,7 +71,7 @@ pnpm db:migrate
 pnpm nx serve web         # web on http://localhost:4320, API on :3100
 ```
 
-`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`.
+`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`; search by meaning uses the same key.
 
 Open http://localhost:4320, create an account, and upload a document on the Documents page.
 
@@ -77,16 +79,17 @@ Checks:
 
 ```bash
 pnpm nx run-many -t lint typecheck test
+pnpm eval:search          # search quality on fictional documents and questions
 pnpm e2e                  # Playwright; needs Chromium system libraries
 ```
 
-If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 LLM_PROVIDER=fake pnpm nx serve web` and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
+If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 LLM_PROVIDER=fake pnpm nx run web:serve:e2e` (production web build) and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
 
 ## Key design decisions
 
 - **The document is the source of truth.** Every agent claim about the user's data must cite a document page; the UI opens that page with the line highlighted. Uncited statements are marked as general knowledge.
 - **Coordinator pattern, not free-talking agents.** A router picks at most three specialists, they work in parallel with read-only tools, a synthesiser writes one answer and a separate safety review checks it. Runs are bounded and every model call is logged with tokens and duration.
-- **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Agents use the same search function as the UI.
+- **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Hungarian endings defeat a stemmer alone ("ferritin" and "ferritint" get different stems), so words also match by unaccented prefix. A similarity threshold, measured with `pnpm eval:search`, keeps unrelated questions at zero results. Without consent or quota the search falls back to words and says so. Agents will use the same search function as the UI.
 - **Server-side sessions.** A 256-bit random token in an httpOnly, SameSite=Lax cookie; the database keeps only its SHA-256 hash, so a leak yields no usable cookies and any session can be revoked at once. CSRF protection checks the browser's `Sec-Fetch-Site` and `Origin` headers. Passwords use argon2id, and unknown emails cost the same time as wrong passwords.
 - **One error shape.** Every API error is `{ code, message, details? }`; the web app translates the code, never the message. Framework messages that could echo a URL or query are replaced.
 - **Privacy in the logs.** Logs carry request ids, paths without query strings, status and timing. No bodies, headers, document text, prompts or model output.
