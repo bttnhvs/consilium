@@ -11,6 +11,7 @@ import { DocumentsModule } from '../modules/documents/documents.module';
 import { EmbeddingModule } from '../providers/embedding/embedding.module';
 import { SearchModule } from '../modules/search/search.module';
 import { LabsModule } from '../modules/labs/labs.module';
+import { TimelineModule } from '../modules/timeline/timeline.module';
 import { LlmModule } from '../providers/llm/llm.module';
 import { QueueModule } from '../providers/queue/queue.module';
 import { StorageModule } from '../providers/storage/storage.module';
@@ -29,6 +30,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     IngestionModule,
     SearchModule,
     LabsModule,
+    TimelineModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
