@@ -4,6 +4,7 @@ import {
   DestroyRef,
   inject,
   input,
+  type OnInit,
   signal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -73,12 +74,14 @@ export const SKELETON_DELAY_MS = 400;
     }
   `,
 })
-export class SkeletonComponent {
+export class SkeletonComponent implements OnInit {
   readonly blocks = input.required<readonly SkeletonBlock[]>();
+  readonly delayMs = input(SKELETON_DELAY_MS);
   protected readonly visible = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor() {
-    const timer = setTimeout(() => this.visible.set(true), SKELETON_DELAY_MS);
-    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+  ngOnInit(): void {
+    const timer = setTimeout(() => this.visible.set(true), this.delayMs());
+    this.destroyRef.onDestroy(() => clearTimeout(timer));
   }
 }

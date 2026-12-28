@@ -39,29 +39,6 @@
 
 .search-field {
   display: none;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--hh-line-control);
-  border-radius: var(--hh-radius-md);
-  background: var(--hh-surface);
-  color: var(--hh-ink-3);
-}
-
-.search-field input {
-  flex: 1;
-  min-width: 0;
-  align-self: stretch;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: var(--hh-ink);
-}
-
-.search-field:focus-within {
-  outline: 3px solid var(--hh-focus);
-  outline-offset: 1px;
 }
 
 .main {
@@ -107,7 +84,7 @@
     display: none;
   }
   .search-field {
-    display: flex;
+    display: block;
     flex: 1;
     max-width: 520px;
   }

@@ -14,7 +14,10 @@ import {
   LucideTriangleExclamationPoint,
 } from '@lucide/angular';
 import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
-import { rowProgress, specialtyColor } from '../document-labels';
+import {
+  rowProgress,
+  specialtyColor,
+} from '../../../core/documents/document-labels';
 
 /**
  * hh-document-row (docs/ux/04-components.md): ready, processing (step,

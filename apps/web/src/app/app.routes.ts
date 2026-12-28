@@ -2,9 +2,9 @@ import type { Route } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { PRIMARY_NAV, SECONDARY_NAV } from './core/layout/navigation';
 
-/** Every destination except the overview is a placeholder in Phase 0. */
+/** Destinations whose phase has not come yet. */
 const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
-  .filter((item) => item.path !== '/' && item.id !== 'documents')
+  .filter((item) => !['overview', 'documents', 'search'].includes(item.id))
   .map((item) => ({
     path: item.path.slice(1),
     data: { titleKey: item.labelKey, navId: item.id },
@@ -59,6 +59,12 @@ export const appRoutes: Route[] = [
           import('./features/documents/document.page').then(
             (m) => m.DocumentPage,
           ),
+      },
+      {
+        path: 'search',
+        data: { titleKey: 'nav.search' },
+        loadComponent: () =>
+          import('./features/search/search.page').then((m) => m.SearchPage),
       },
       ...comingSoonRoutes,
     ],

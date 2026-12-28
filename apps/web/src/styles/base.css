@@ -187,6 +187,110 @@
     border-radius: var(--hh-radius-lg);
   }
 
+  /* ---------- Lists: rows, filter chips, tags ---------- */
+  .rows > * + * {
+    border-top: 1px solid var(--hh-line);
+  }
+
+  .year-label {
+    font-size: var(--hh-text-sm);
+    font-weight: var(--hh-weight-bold);
+    color: var(--hh-ink-3);
+    padding: 0 4px 8px;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--hh-radius-pill);
+    border: 1px solid var(--hh-line-control);
+    background: var(--hh-surface);
+    color: var(--hh-ink-2);
+    font-size: var(--hh-text-sm);
+    font-weight: var(--hh-weight-semibold);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--hh-ink);
+    border-color: var(--hh-ink);
+    color: var(--hh-surface);
+  }
+
+  .chip .count {
+    font-weight: var(--hh-weight-regular);
+    opacity: 0.8;
+  }
+
+  .doc-thumb {
+    position: relative;
+    width: 38px;
+    height: 46px;
+    border-radius: 4px;
+    border: 1px solid var(--hh-line-strong);
+    background: var(--hh-paper);
+    overflow: hidden;
+  }
+
+  .doc-thumb::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 10px;
+    height: 22px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--hh-line-strong) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  .stripe {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: var(--hh-radius-xs);
+    font-size: var(--hh-text-xs);
+    font-weight: var(--hh-weight-semibold);
+    white-space: nowrap;
+  }
+
+  .tag-warn {
+    background: var(--hh-warn-soft);
+    color: var(--hh-warn);
+  }
+
+  .tag-info {
+    background: var(--hh-info-soft);
+    color: var(--hh-info);
+  }
+
+  /* 44 px touch targets on narrow containers (docs/ux/06-accessibility.md). */
+  @container app (max-width: 899px) {
+    .chip {
+      min-height: 44px;
+    }
+  }
+
   /* ---------- Form fields ---------- */
   .field {
     display: grid;

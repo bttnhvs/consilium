@@ -1,0 +1,170 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.search' | transloco }}</h1>
+    @if (!query()) {
+      <p>{{ 'search.lead' | transloco }}</p>
+    }
+  </header>
+
+  @if (store.hasDocuments() === false) {
+    <hh-empty-state
+      [icon]="searchIcon"
+      [heading]="'search.noDocuments.title' | transloco"
+      [text]="'search.noDocuments.text' | transloco"
+    >
+      <a hhStateAction class="btn btn-primary" routerLink="/documents">
+        {{ 'search.noDocuments.action' | transloco }}
+      </a>
+    </hh-empty-state>
+  } @else {
+    <hh-search-field
+      class="page-field"
+      inputId="page-q"
+      [value]="q() ?? ''"
+      [placeholder]="'search.placeholder' | transloco"
+      (searched)="searchFor($event)"
+    />
+
+    @if (!query()) {
+      <section aria-labelledby="examples-title">
+        <h2 class="year-label" id="examples-title">
+          {{ 'search.examplesTitle' | transloco }}
+        </h2>
+        <div class="examples">
+          @for (key of examples; track key) {
+            @let example = 'search.examples.' + key | transloco;
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="searchFor(example)"
+            >
+              <svg lucideSearch [size]="16" aria-hidden="true"></svg>
+              {{ example }}
+            </button>
+          }
+        </div>
+      </section>
+    } @else {
+      <div class="filters">
+        @if (store.result()) {
+          <div
+            class="chip-row"
+            role="group"
+            [attr.aria-label]="'documents.filters.label' | transloco"
+          >
+            @for (chip of chips(); track chip.group) {
+              <button
+                class="chip"
+                type="button"
+                [attr.aria-pressed]="chip.group === group()"
+                (click)="setGroup(chip.group)"
+              >
+                {{ 'documents.filters.' + chip.group | transloco }}
+                <span class="count">{{ chip.count }}</span>
+              </button>
+            }
+          </div>
+        }
+        <div class="selects">
+          <label>
+            {{ 'documents.field.specialty' | transloco }}
+            <select (change)="setSelect('specialty', $event)">
+              <option value="" [selected]="!selectedSpecialty()">
+                {{ 'documents.filters.all' | transloco }}
+              </option>
+              @for (option of specialties; track option) {
+                <option
+                  [value]="option"
+                  [selected]="option === selectedSpecialty()"
+                >
+                  {{ 'documents.specialty.' + option | transloco }}
+                </option>
+              }
+            </select>
+          </label>
+          <label>
+            {{ 'search.period.label' | transloco }}
+            <select (change)="setSelect('period', $event)">
+              <option value="" [selected]="!selectedPeriod()">
+                {{ 'search.period.any' | transloco }}
+              </option>
+              @for (option of periods; track option) {
+                <option
+                  [value]="option"
+                  [selected]="option === selectedPeriod()"
+                >
+                  {{ 'search.period.' + option | transloco }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+
+      @if (store.status() === 'error') {
+        <hh-error-state
+          [heading]="'search.error.title' | transloco"
+          [text]="'search.error.text' | transloco"
+          (retry)="retry()"
+        />
+      } @else if (store.result(); as result) {
+        @if (result.mode === 'words') {
+          <p class="notice" role="status">
+            <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+            {{ 'search.wordsOnly' | transloco }}
+          </p>
+        }
+        @if (hits().length) {
+          <section aria-labelledby="hits-title">
+            <h2 class="year-label" id="hits-title">
+              {{
+                'search.count'
+                  | transloco: { count: hits().length, q: store.resultFor() }
+              }}
+            </h2>
+            <div class="panel rows">
+              @for (hit of hits(); track hit.documentId) {
+                <hh-search-hit [hit]="hit" />
+              }
+            </div>
+          </section>
+        } @else {
+          <hh-empty-state
+            [icon]="searchIcon"
+            [heading]="'search.none.title' | transloco"
+            [text]="
+              (filtered() ? 'search.none.filtered' : 'search.none.text')
+                | transloco
+            "
+          >
+            @if (filtered()) {
+              <button
+                hhStateAction
+                class="btn btn-secondary"
+                type="button"
+                (click)="clearFilters()"
+              >
+                {{ 'documents.noMatch.action' | transloco }}
+              </button>
+            }
+          </hh-empty-state>
+        }
+      } @else {
+        <hh-skeleton [blocks]="skeleton" [delayMs]="0" />
+      }
+    }
+
+    <p class="sr-only" role="status">
+      @if (store.status() === 'ready') {
+        @if (hits().length) {
+          {{
+            'search.count'
+              | transloco: { count: hits().length, q: store.resultFor() }
+          }}
+        } @else {
+          {{ 'search.none.title' | transloco }}
+        }
+      }
+    </p>
+  }
+</div>

@@ -167,7 +167,7 @@ The consent, profile and "add data now?" steps of Flow 1 come with the phases th
 
 **Result row** (`hh-search-hit`): type stripe, title, type + date + institution, the passage with the matching words marked, page number, "+2 további találat ebben a dokumentumban". The whole row is one link; it opens the document at that page. A hit found by meaning only has no marked words, so it carries the tag "Jelentés alapján" to explain why it is there.
 
-- Typing searches after a 250 ms pause; Enter searches at once. The query and filters live in the URL, so Back and reload keep them.
+- Typing searches after a 250 ms pause; Enter searches at once. From another screen the top bar searches on Enter only, so typing never pulls the user away. The query and filters live in the URL, so Back and reload keep them.
 - Marked words use `--hh-accent-soft` plus semibold, so colour is not the only cue.
 - Marking the line on the original page comes with citations in Phase 4; until then the viewer opens at the right page.
 

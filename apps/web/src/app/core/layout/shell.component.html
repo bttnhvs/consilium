@@ -16,19 +16,14 @@
       {{ title.currentKey() ?? 'app.name' | transloco }}
     </span>
 
-    <form class="search-field" role="search" (ngSubmit)="search()">
-      <svg lucideSearch aria-hidden="true"></svg>
-      <label class="sr-only" for="global-q">
-        {{ 'shell.searchLabel' | transloco }}
-      </label>
-      <input
-        id="global-q"
-        type="search"
-        name="q"
-        [(ngModel)]="query"
-        [placeholder]="'shell.searchPlaceholder' | transloco"
-      />
-    </form>
+    <hh-search-field
+      class="search-field"
+      inputId="global-q"
+      [value]="query()"
+      [live]="onSearchPage()"
+      [placeholder]="'shell.searchPlaceholder' | transloco"
+      (searched)="search($event)"
+    />
 
     <a
       class="icon-btn search-btn"

@@ -2,14 +2,14 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
   Injector,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import {
   NavigationEnd,
@@ -19,7 +19,8 @@ import {
 } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideMenu, LucideSearch } from '@lucide/angular';
-import { filter, skip } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip } from 'rxjs';
+import { SearchFieldComponent } from '../../shared/ui/search-field/search-field.component';
 import { ToastOutletComponent } from '../../shared/ui/toast/toast-outlet.component';
 import { AuthStore } from '../auth/auth.store';
 import { TranslatedTitleStrategy } from '../i18n/translated-title.strategy';
@@ -42,7 +43,7 @@ import { TabBarComponent } from './tab-bar.component';
   imports: [
     RouterOutlet,
     RouterLink,
-    FormsModule,
+    SearchFieldComponent,
     TranslocoPipe,
     SidebarComponent,
     TabBarComponent,
@@ -64,16 +65,32 @@ export class ShellComponent {
 
   protected readonly primary = PRIMARY_NAV;
   protected readonly secondary = SECONDARY_NAV;
-  protected query = '';
+  /** The address without its query, and the search in it. */
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.readUrl()),
+    ),
+    { initialValue: this.readUrl() },
+  );
+  protected readonly onSearchPage = computed(
+    () => this.url().path === '/search',
+  );
+  protected readonly query = computed(() =>
+    this.onSearchPage() ? this.url().q : '',
+  );
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // On every route change after the first, focus the new screen's <h1>
+    // On every screen change after the first (not when only the query
+    // changes, e.g. while typing a search), focus the new screen's <h1>
     // so screen reader and keyboard users land on the new content.
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
+        map(() => this.readUrl().path),
+        distinctUntilChanged(),
         skip(1),
         takeUntilDestroyed(inject(DestroyRef)),
       )
@@ -87,9 +104,14 @@ export class ShellComponent {
     this.main().nativeElement.focus();
   }
 
-  protected search(): void {
-    const q = this.query.trim();
-    void this.router.navigate(['/search'], { queryParams: q ? { q } : {} });
+  protected search(q: string): void {
+    const refine = this.onSearchPage();
+    void this.router.navigate(['/search'], {
+      queryParams: { q: q || null },
+      // Refining keeps the filters and does not fill up the history.
+      queryParamsHandling: refine ? 'merge' : 'replace',
+      replaceUrl: refine,
+    });
   }
 
   protected openMore(): void {
@@ -111,6 +133,14 @@ export class ShellComponent {
   protected async logout(): Promise<void> {
     await this.auth.logout();
     await this.router.navigateByUrl('/login');
+  }
+
+  private readUrl(): { path: string; q: string } {
+    const tree = this.router.parseUrl(this.router.url);
+    return {
+      path: this.router.url.split(/[?#]/)[0] ?? '/',
+      q: tree.queryParamMap.get('q') ?? '',
+    };
   }
 
   private focusHeading(): void {

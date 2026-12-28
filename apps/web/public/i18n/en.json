@@ -222,8 +222,8 @@
     "consent": {
       "title": "Before we process your documents",
       "body1": {
-        "gemini": "To process a document, its content is sent to outside providers: Google’s Gemini AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
-        "anthropic": "To process a document, its content is sent to outside providers: Anthropic’s Claude AI model (transcription, data extraction, summary) and, later, a text-analysis provider for search.",
+        "gemini": "To process a document, its content is sent to Google’s Gemini AI service (transcription, data extraction, summary, search index). When you search, your question is sent there too, so we can also find results by meaning.",
+        "anthropic": "To process a document, its content is sent to Anthropic’s Claude AI model (transcription, data extraction, summary). Searching sends nothing out, so it only finds exact words.",
         "fake": "Development mode: document content is not sent to any outside provider, and the extracted data will be pre-written sample data."
       },
       "body2": "Your files are stored encrypted and only you can see them. Providers receive only what processing needs.",
@@ -290,6 +290,42 @@
         "title": "The original file is not available right now",
         "text": "You can still see the extracted data. Try again in a few minutes."
       }
+    }
+  },
+  "search": {
+    "lead": "Type a word, or ask in your own words. Photographed documents are searched too.",
+    "placeholder": "e.g. ferritin or my hand goes numb",
+    "examplesTitle": "Try one",
+    "examples": {
+      "word": "ferritin",
+      "question": "when was my thyroid checked?",
+      "symptom": "my hand goes numb"
+    },
+    "period": {
+      "label": "Period",
+      "any": "Any time",
+      "3m": "Last 3 months",
+      "1y": "Last year",
+      "5y": "Last 5 years"
+    },
+    "count": "Documents for “{{q}}”: {{count}}",
+    "page": "Page {{n}}",
+    "byMeaning": "By meaning",
+    "more": "+{{count}} more in this document",
+    "wordsOnly": "Right now we can only search for exact words, not by meaning. Try words that appear in the document.",
+    "none": {
+      "title": "No results",
+      "text": "Try a shorter phrase, or describe it differently.",
+      "filtered": "Clear the filters, or try a shorter phrase."
+    },
+    "noDocuments": {
+      "title": "Nothing to search yet",
+      "text": "Upload a document. Once it is processed you can search its text, even if it was a photo.",
+      "action": "Upload your first document"
+    },
+    "error": {
+      "title": "The search did not work",
+      "text": "The server did not respond. Check your internet connection, then try again."
     }
   }
 }

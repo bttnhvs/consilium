@@ -23,7 +23,7 @@ import {
   groupByYear,
   groupOf,
   matchesFilter,
-} from './document-labels';
+} from '../../core/documents/document-labels';
 
 export interface PendingUpload {
   localId: number;

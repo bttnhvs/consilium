@@ -1,0 +1,62 @@
+/* docs/ux/prototype/src/app.css: Search */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.selects label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 140px;
+  max-width: 220px;
+  font-size: var(--hh-text-sm);
+  color: var(--hh-ink-2);
+}
+
+.selects select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--hh-line-control);
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-surface);
+  color: var(--hh-ink);
+  font-size: var(--hh-text-md);
+}
+
+.notice {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  padding: 10px 14px;
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-info-soft);
+  color: var(--hh-ink);
+  font-size: var(--hh-text-sm);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--hh-info);
+}
+
+/* Wide layout: the top bar already holds the search field. */
+@container app (min-width: 900px) {
+  .page-field {
+    display: none;
+  }
+}

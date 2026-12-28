@@ -16,7 +16,7 @@ import { DocumentRowComponent } from './components/document-row.component';
 import { DropZoneComponent } from './components/drop-zone.component';
 import { PhotoStripComponent } from './components/photo-strip.component';
 import { ConsentService } from './consent.service';
-import { FILTER_GROUPS } from './document-labels';
+import { FILTER_GROUPS } from '../../core/documents/document-labels';
 import { DocumentsStore } from './documents.store';
 import { classifySelection, move } from './upload-selection';
 

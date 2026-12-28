@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { DocumentDetailDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -35,8 +35,12 @@ import {
   type FieldSave,
 } from './components/extracted-fields.component';
 import { PdfViewerComponent } from './components/pdf-viewer.component';
-import { rowProgress, specialtyColor } from './document-labels';
+import {
+  rowProgress,
+  specialtyColor,
+} from '../../core/documents/document-labels';
 import { DocumentsStore } from './documents.store';
+import { startPage } from './start-page';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -78,7 +82,10 @@ export class DocumentPage implements OnInit {
   protected readonly doc = signal<DocumentDetailDto | null>(null);
   protected readonly fileUrl = signal<string | null>(null);
   protected readonly fileFailed = signal(false);
-  protected readonly page = signal(1);
+  /** `?page=` opens a search hit at its page; the viewer checks the range. */
+  protected readonly page = signal(
+    startPage(inject(ActivatedRoute).snapshot.queryParamMap.get('page')),
+  );
   protected readonly saving = signal(false);
   protected readonly missingIcon = LucideFileText;
 

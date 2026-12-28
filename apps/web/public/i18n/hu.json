@@ -222,8 +222,8 @@
     "consent": {
       "title": "Mielőtt feldolgozzuk a leleteidet",
       "body1": {
-        "gemini": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: a Google Gemini nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
-        "anthropic": "A feldolgozáshoz a dokumentum tartalma külső szolgáltatókhoz kerül: az Anthropic Claude nevű AI-modelljéhez (átírás, adatkinyerés, összefoglaló), később pedig a kereséshez egy szövegelemző szolgáltatóhoz.",
+        "gemini": "A feldolgozáshoz a dokumentum tartalma a Google Gemini nevű AI-szolgáltatásához kerül (átírás, adatkinyerés, összefoglaló, keresési index). Kereséskor a beírt kérdésed is oda kerül, hogy jelentés alapján is találjunk.",
+        "anthropic": "A feldolgozáshoz a dokumentum tartalma az Anthropic Claude nevű AI-modelljéhez kerül (átírás, adatkinyerés, összefoglaló). A keresés nem küld ki semmit, ezért csak szó szerint keres.",
         "fake": "Fejlesztői mód: a dokumentum tartalma nem kerül külső szolgáltatóhoz, a kinyert adatok előre megírt mintaadatok lesznek."
       },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltatók csak a feldolgozáshoz szükséges tartalmat kapják meg.",
@@ -290,6 +290,42 @@
         "title": "Az eredeti fájl most nem érhető el",
         "text": "A kinyert adatokat így is látod. Próbáld újra pár perc múlva."
       }
+    }
+  },
+  "search": {
+    "lead": "Írj be egy szót, vagy kérdezz a saját szavaiddal. A befotózott leletek szövegében is keres.",
+    "placeholder": "pl. ferritin vagy zsibbad a kezem",
+    "examplesTitle": "Próbáld ki",
+    "examples": {
+      "word": "ferritin",
+      "question": "mikor nézték a pajzsmirigyemet?",
+      "symptom": "zsibbad a kezem"
+    },
+    "period": {
+      "label": "Időszak",
+      "any": "Bármikor",
+      "3m": "Elmúlt 3 hónap",
+      "1y": "Elmúlt 1 év",
+      "5y": "Elmúlt 5 év"
+    },
+    "count": "{{count}} dokumentum erre: „{{q}}”",
+    "page": "{{n}}. oldal",
+    "byMeaning": "Jelentés alapján",
+    "more": "+{{count}} további találat ebben a dokumentumban",
+    "wordsOnly": "Most csak szó szerint tudunk keresni, jelentés alapján nem. Próbálj a leletben szereplő szavakat.",
+    "none": {
+      "title": "Nincs találat",
+      "text": "Próbálj rövidebb kifejezést, vagy írd le másképp.",
+      "filtered": "Kapcsold ki a szűrőket, vagy próbálj rövidebb kifejezést."
+    },
+    "noDocuments": {
+      "title": "Még nincs miben keresni",
+      "text": "Tölts fel egy leletet, és a feldolgozás után a szövegében is kereshetsz, akkor is, ha lefotóztad.",
+      "action": "Első lelet feltöltése"
+    },
+    "error": {
+      "title": "Nem sikerült a keresés",
+      "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
   }
 }
