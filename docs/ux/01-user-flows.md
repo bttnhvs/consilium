@@ -12,25 +12,23 @@ All sample data is fictional (demo patient "Szabó Eszter").
 
 ```mermaid
 flowchart LR
-  A[Register: email + password] --> B[Consent: what is sent to AI providers]
-  B -->|accepts| C[Profile basics: birth date, sex, height]
-  B -->|declines| X[Read-only app: no uploads, no consult]
-  C --> D[Known conditions, allergies, medications]
-  D --> E{Add data now?}
-  E -->|Upload a document| F[Documents: upload]
-  E -->|Connect the phone| G[Install Android app, Health Connect permissions]
-  E -->|Later| H[Dashboard, empty state]
+  A[Register: email + password] --> C[Profile basics: birth date, sex, height]
+  C -->|save or skip| E{What first?}
+  E -->|Upload a document| B[Consent: what is sent to AI providers]
+  B --> F[Documents: upload]
+  E -->|Look around| H[Dashboard, empty state]
 ```
 
 | Step | User sees | System does |
 | --- | --- | --- |
 | 1 | Register form (email, password, language) | Creates account, sets locale, sends no marketing |
-| 2 | Consent screen listing the LLM and embedding providers in plain words | Stores consent with timestamp and provider, asks again when the provider changes; without it uploads and consult stay disabled |
-| 3 | Profile basics, three fields, each optional | Saves `health_profiles` row |
-| 4 | Conditions, allergies, medications as add-a-row lists | Saves rows; every agent receives them as context |
-| 5 | Three choices: upload, connect phone, later | Routes to the chosen screen |
+| 2 | Profile basics, three fields, each optional | Saves the `health_profiles` row |
+| 3 | Two choices: upload, look around | Routes to the chosen screen |
+| At first upload | Consent dialog listing the AI provider in plain words | Stores consent with timestamp and provider, asks again when the provider changes; without it uploads and consult stay disabled |
 
-**States:** validation errors inline under the field; "Skip" on every step; progress shown as "2 of 4".
+Conditions and allergies are added on the profile screen, not here (changed in Phase 3: a long list of questions before the first useful action loses people). Connecting the phone joins step 3 in Phase 6.
+
+**States:** validation errors inline under the field; "Skip" on the basics; progress shown as "Step 1 of 2".
 
 **Copy rules:** say what each field is used for ("The agents use your age to read reference ranges correctly"). Never ask for a TAJ number.
 

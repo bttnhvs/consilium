@@ -241,6 +241,7 @@ svg.i.sm { width: 16px; height: 16px; }
 .proto-bar strong { font-weight: var(--hh-weight-bold); margin-right: 4px; }
 .proto-group { display: flex; align-items: center; gap: 6px; }
 .proto-group > span { color: #b9c8c1; }
+.proto-link { color: #e8efec; }
 .seg { display: inline-flex; border: 1px solid #50625b; border-radius: var(--hh-radius-sm); overflow: hidden; }
 .seg button { border: 0; background: transparent; color: #e8efec; padding: 4px 10px; min-height: 30px; }
 .seg button + button { border-left: 1px solid #50625b; }
@@ -755,6 +756,79 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
 /* Wide layout: the top bar already holds the search field. */
 @container app (min-width: 900px) { .search-page-field { display: none; } }
 
+/* ---------- Timeline ---------- */
+.dot-sp { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.chip[aria-pressed="true"] .dot-sp { box-shadow: 0 0 0 2px var(--hh-surface); }
+.tl-year { display: flex; align-items: baseline; gap: 10px; font-size: var(--hh-text-lg); padding-bottom: 12px; }
+.tl-year span { font-size: var(--hh-text-sm); font-weight: var(--hh-weight-regular); color: var(--hh-ink-3); }
+.timeline { list-style: none; position: relative; display: grid; gap: 14px; }
+.timeline li { position: relative; display: grid; gap: 6px; padding-left: 26px; }
+.timeline li::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: -28px; width: 2px; background: var(--hh-line-strong); }
+.timeline li:last-child::before { display: none; }
+.timeline li::after { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--hh-bg); }
+.timeline time { font-size: var(--hh-text-sm); font-weight: var(--hh-weight-semibold); color: var(--hh-ink-2); }
+.tl-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; color: inherit; text-decoration: none; }
+.tl-card:hover { background: var(--hh-surface-2); }
+.tl-main { display: grid; gap: 4px; min-width: 0; }
+.tl-summary { color: var(--hh-ink-2); font-size: var(--hh-text-sm); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tl-undated { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tl-undated b { overflow-wrap: anywhere; }
+@container app (min-width: 900px) {
+  .timeline li { grid-template-columns: 84px minmax(0, 1fr); gap: 0 30px; padding-left: 0; align-items: start; }
+  .timeline time { text-align: right; padding-top: 14px; }
+  .timeline li::before { left: 98px; top: 26px; bottom: -40px; }
+  .timeline li::after { left: 93px; top: 19px; }
+}
+
+/* ---------- Profile and first steps ---------- */
+.pf-layout, .pf-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+@container app (min-width: 1000px) { .pf-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pf-facts { margin: 8px 0 0; }
+.pf-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--hh-line); }
+.pf-facts dt { color: var(--hh-ink-2); font-size: var(--hh-text-sm); }
+.pf-facts dd { margin: 0; font-weight: var(--hh-weight-semibold); text-align: right; }
+.pf-form { display: grid; gap: 18px; margin-top: 12px; }
+.drawer .pf-form { margin-top: 0; }
+.pf-field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.pf-field > label, .pf-field legend { font-size: var(--hh-text-sm); font-weight: var(--hh-weight-semibold); padding: 0; }
+.pf-field legend { margin-bottom: 6px; }
+.pf-field .ask-input { width: 100%; min-height: 44px; }
+.pf-radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-radios label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--hh-line-control); border-radius: var(--hh-radius-md); background: var(--hh-surface); cursor: pointer; }
+.pf-radios label:has(:checked) { border-color: var(--hh-accent); background: var(--hh-accent-soft); }
+.pf-radios label:has(:focus-visible) { outline: 3px solid var(--hh-focus); outline-offset: 2px; }
+.pf-radios input { accent-color: var(--hh-accent); outline: none; }
+.pf-buttons { display: flex; gap: 8px; }
+.pf-list { list-style: none; border-top: 1px solid var(--hh-line); }
+.pf-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 10px 16px; }
+.pf-list li > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.pf-actions { display: flex; flex: none; }
+.pf-empty { padding: 0 16px 16px; }
+@container app (min-width: 900px) { .pf-list li { padding-left: 24px; padding-right: 16px; } .pf-empty { padding: 0 24px 24px; } }
+.pf-suggest { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: var(--hh-radius-lg); background: var(--hh-info-soft); }
+.pf-suggest .ico { color: var(--hh-info); margin-top: 2px; }
+.pf-suggest h2 { font-size: var(--hh-text-md); margin-bottom: 4px; }
+.pf-suggest .actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-privacy { display: flex; gap: 8px; }
+.pf-privacy .i { flex: none; margin-top: 3px; }
+@container app (max-width: 899px) { .pf-suggest .btn-sm, .pf-head .btn-sm, .tl-undated .btn-sm { min-height: 44px; } }
+
+.welcome { display: grid; justify-items: center; align-content: start; gap: 20px; padding: 24px 16px 40px; }
+.wl-brand { display: flex; align-items: center; gap: 10px; font-weight: var(--hh-weight-bold); font-size: var(--hh-text-md); }
+.wl-card { width: 100%; max-width: 460px; padding: 20px; display: grid; gap: 10px; }
+.wl-card h1 { font-size: var(--hh-text-xl); }
+.wl-options { display: grid; gap: 10px; margin-top: 8px; }
+.wl-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px; min-height: 64px; border: 1px solid var(--hh-line-control); border-radius: var(--hh-radius-md); color: inherit; text-decoration: none; }
+.wl-option:hover { background: var(--hh-surface-2); }
+.wl-option > .i:first-child { color: var(--hh-accent); }
+.wl-option > span { display: grid; gap: 2px; }
+/* The first steps have no navigation: one thing at a time. */
+.stage.no-shell .sidebar, .stage.no-shell .topbar, .stage.no-shell .tabbar { display: none; }
+.stage.no-shell .app { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.stage.no-shell .main { grid-column: 1; grid-row: 1; }
+@container app (min-width: 900px) { .welcome { padding-top: 64px; } .wl-card { padding: 28px; } }
+
 </style>
 </head>
 <body>
@@ -803,6 +877,7 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
   <div class="proto-group"><span id="pv">Nézet</span><div class="seg" role="group" aria-labelledby="pv"><button data-proto="view:mobile">Mobil</button><button data-proto="view:desktop">Asztali</button></div></div>
   <div class="proto-group"><span id="pt">Téma</span><div class="seg" role="group" aria-labelledby="pt"><button data-proto="theme:light">Világos</button><button data-proto="theme:dark">Sötét</button></div></div>
   <div class="proto-group"><span id="ps">Állapot</span><div class="seg" role="group" aria-labelledby="ps"><button data-proto="state:normal">Normál</button><button data-proto="state:empty">Üres</button><button data-proto="state:loading">Betöltés</button><button data-proto="state:error">Hiba</button></div></div>
+  <a class="proto-link" href="#welcome">Regisztráció utáni lépés</a>
   <span class="proto-note">Kitalált demo-adatok</span>
 </div>
 
@@ -819,12 +894,12 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
           <a class="nav-link" href="#measurements" data-nav="measurements"><svg class="i" aria-hidden="true"><use href="#i-activity"/></svg>Mérések</a>
           <a class="nav-link" href="#labs" data-nav="labs"><svg class="i" aria-hidden="true"><use href="#i-tube"/></svg>Labortrendek</a>
         </nav>
-        <div class="nav-label" id="more-l">Később</div>
+        <div class="nav-label" id="more-l">További oldalak</div>
         <nav aria-labelledby="more-l" style="display:grid;gap:2px">
-          <button class="nav-link" data-later="1"><svg class="i" aria-hidden="true"><use href="#i-timeline"/></svg>Idővonal</button>
+          <a class="nav-link" href="#timeline" data-nav="timeline"><svg class="i" aria-hidden="true"><use href="#i-timeline"/></svg>Idővonal</a>
           <button class="nav-link" data-later="1"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Fotónapló</button>
           <button class="nav-link" data-later="1"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Eszközök</button>
-          <button class="nav-link" data-later="1"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</button>
+          <a class="nav-link" href="#profile" data-nav="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</a>
         </nav>
         <div class="sidebar-foot"><span class="avatar-user" aria-hidden="true">SE</span><span><b class="small">Szabó Eszter</b><small>Demo páciens</small></span></div>
       </aside>
@@ -994,6 +1069,14 @@ const CONSULT_RUN = {
   safety: 'Biztonsági ellenőrzés: nincs diagnózis, nincs gyógyszer-javaslat'
 };
 
+/* Health profile. `suggestions` are diagnoses read from documents; nothing enters the profile without a tap. */
+const PROFILE = {
+  birth: '1992-04-18', sex: 'nő', height: 168, blood: 'A+',
+  conditions: [{ name: 'Vashiány', status: 'active', since: '2026', doc: null }],
+  allergies: [{ name: 'Penicillin', reaction: 'kiütés', severity: 'közepes' }],
+  suggestions: [{ name: 'Kéztőalagút-szindróma, jobb oldal', code: 'G56.0', doc: 'hand-2026-06', page: 1 }]
+};
+
 /* Consilium UX prototype. Plain JS, no framework: screens are template functions, routing is on the hash. */
 (() => {
 'use strict';
@@ -1029,7 +1112,7 @@ const S = {
   uploads: [], failedFixed: false,
   doc: { page: 1, edited: {} },
   measure: { metric: 'weight', days: 30 },
-  lab: 'vitd',
+  lab: 'vitd', timelineSp: 'all', profileEdit: false, welcomeStep: 1,
   consult: { mode: 'consilium', expert: 'lab', urgent: false, played: true, question: CONSULT_RUN.question, activityOpen: true },
   dismissedInsight: false
 };
@@ -1163,6 +1246,10 @@ const STATE_COPY = {
              error: ['A szakértők most nem érhetők el', 'Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, próbáld újra pár perc múlva.'] },
   measurements: { empty: ['Még nincs mérésed', 'Kösd össze a telefonodat a Health Connecten át, vagy add meg az első mérést kézzel.', 'Mérés hozzáadása', '#measurements'],
                   error: ['Nem sikerült betölteni a méréseket', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  timeline: { empty: ['Még üres az idővonalad', 'Tölts fel egy leletet, és a dátuma szerint megjelenik itt.', 'Első lelet feltöltése', '#documents'],
+              error: ['Nem sikerült betölteni az idővonalat', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  profile: { empty: ['Még üres a profilod', 'Add meg az alapadataidat: segítenek pontosabban értelmezni a leleteidet.', 'Alapadatok megadása', '#profile'],
+             error: ['Nem sikerült betölteni a profilodat', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
   labs: { empty: ['Még nincs laboreredményed', 'Tölts fel egy laborleletet: a feldolgozás után az értékek itt jelennek meg, idővonalon és referenciatartománnyal.', 'Laborlelet feltöltése', '#documents'],
           error: ['Nem sikerült betölteni a laboreredményeket', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] }
 };
@@ -1660,6 +1747,98 @@ function renderLabs() {
   </div>`;
 }
 
+/* ---------- timeline ---------- */
+const SP_FIELD = { gp: 'Háziorvosi', lab: 'Labor', diet: 'Dietetika', hand: 'Kézsebészet', derm: 'Bőrgyógyászat', radio: 'Radiológia', cardio: 'Kardiológia', pharm: 'Gyógyszerészet', physio: 'Gyógytorna' };
+const plural = n => `${n} dokumentum`;
+/* Lab values outside the range on one document, as shown on the timeline row. */
+const outOfRange = id => Object.values(LAB_SERIES).filter(s => s.points.some(p => p.doc === id && flagOf(p.v, s.lo, s.hi) !== 'in')).length;
+function renderTimeline() {
+  const all = DOCUMENTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const specs = [...new Set(all.map(d => d.sp))];
+  const list = all.filter(d => S.timelineSp === 'all' || d.sp === S.timelineSp);
+  const years = [...new Set(list.map(d => d.date.slice(0, 4)))];
+  const chips = [['all', 'Mind', all.length], ...specs.map(id => [id, SP_FIELD[id], all.filter(d => d.sp === id).length])];
+  return `<div class="screen">
+    <div class="screen-head"><div><h1 tabindex="-1">Idővonal</h1><p>Minden leleted időrendben, a legfrissebbel kezdve.</p></div></div>
+    <div class="chip-row" role="group" aria-label="Szűrés szakterület szerint">${chips.map(([k, l, n]) => `<button class="chip" aria-pressed="${S.timelineSp === k}" data-timeline-sp="${k}">${k === 'all' ? '' : `<i class="dot-sp ${sp(k).cls}" aria-hidden="true"></i>`}${l} <span class="count">${n}</span></button>`).join('')}</div>
+    ${years.map(y => { const items = list.filter(d => d.date.startsWith(y)); return `<section aria-labelledby="ty-${y}">
+      <h2 class="tl-year" id="ty-${y}">${y} <span>${plural(items.length)}</span></h2>
+      <ol class="timeline">${items.map(d => { const out = outOfRange(d.id); return `<li class="${sp(d.sp).cls}">
+        <time datetime="${d.date}">${fmtShort(d.date)}</time>
+        <a class="tl-card panel" href="#doc-${d.id}"><span class="tl-main"><span class="hit-title">${esc(d.title)}</span>
+          <span class="hit-meta"><span class="sp-name">${SP_FIELD[d.sp]}</span><span>${esc(d.inst)}</span></span>
+          <span class="tl-summary">${esc(d.summary)}</span>
+          ${out ? `<span class="hit-foot"><span class="tag tag-warn">${icon('alert', 'sm')}${out} érték a tartományon kívül</span></span>` : ''}</span>
+          <span class="hit-side">${icon('chevron-right')}</span></a></li>`; }).join('')}</ol></section>`; }).join('')}
+    ${S.timelineSp === 'all' ? `<section aria-labelledby="ty-none"><h2 class="tl-year" id="ty-none">Dátum nélkül <span>${plural(1)}</span></h2>
+      <div class="panel panel-pad tl-undated"><span><b>beutalo_szkennelt.jpg</b><br><span class="small muted">Nem találtunk rajta dátumot. Add meg, és a helyére kerül.</span></span>
+      <button class="btn btn-secondary btn-sm" data-action="toast" data-msg="A dokumentum oldalán a Dátum mező nyílik meg javításra.">${icon('edit', 'sm')}Dátum megadása</button></div></section>` : ''}
+  </div>`;
+}
+
+/* ---------- profile ---------- */
+const SEXES = [['nő', 'Nő'], ['férfi', 'Férfi'], ['', 'Nem adom meg']];
+const BLOOD = ['0−', '0+', 'A−', 'A+', 'B−', 'B+', 'AB−', 'AB+'];
+const ageOf = b => { const d = D(b); let a = TODAY.getFullYear() - d.getFullYear(); if (TODAY < new Date(TODAY.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+function basicsFields(p, blood) {
+  return `<div class="pf-field"><label for="pf-birth">Születési dátum</label><input id="pf-birth" class="ask-input" type="date" value="${p.birth}"><span class="xs faint">Az életkorod miatt: sok referenciaérték korfüggő.</span></div>
+    <fieldset class="pf-field"><legend>Biológiai nem</legend><div class="pf-radios">${SEXES.map(([v, l]) => `<label><input type="radio" name="pf-sex" value="${v}" ${p.sex === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div><span class="xs faint">Néhány laborérték tartománya nemenként eltér.</span></fieldset>
+    <div class="pf-field"><label for="pf-height">Magasság (cm)</label><input id="pf-height" class="ask-input" inputmode="numeric" value="${p.height}"></div>
+    ${blood ? `<div class="pf-field"><label for="pf-blood">Vércsoport</label><select id="pf-blood" class="ask-input"><option value="">Nem tudom</option>${BLOOD.map(b => `<option ${p.blood === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div>` : ''}`;
+}
+function rowActions(kind, i, name) {
+  return `<span class="pf-actions"><button class="icon-btn" data-profile-edit="${kind}:${i}" aria-label="${esc(name)} szerkesztése">${icon('edit')}</button><button class="icon-btn" data-profile-del="${kind}:${i}" aria-label="${esc(name)} törlése">${icon('x')}</button></span>`;
+}
+function renderProfile() {
+  const p = PROFILE;
+  const view = `<dl class="pf-facts">${[['Születési dátum', p.birth ? `${fmtDateLong(p.birth)} (${ageOf(p.birth)} éves)` : ''], ['Biológiai nem', p.sex], ['Magasság', p.height ? `${p.height} cm` : ''], ['Vércsoport', p.blood]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v ? esc(v) : '<span class="faint">Nincs megadva</span>'}</dd></div>`).join('')}</dl>`;
+  const form = `<form data-action="save-basics" class="pf-form">${basicsFields(p, true)}<div class="pf-buttons"><button class="btn btn-primary">Mentés</button><button class="btn btn-quiet" type="button" data-action="cancel-basics">Mégse</button></div></form>`;
+  const empty = t => `<p class="muted small pf-empty">${t}</p>`;
+  return `<div class="screen">
+    <div class="screen-head"><div><h1 tabindex="-1">Profil</h1><p>Ezek segítenek pontosabban értelmezni a leleteidet. Minden mező elhagyható.</p></div></div>
+    ${p.suggestions.map((s, i) => `<section class="pf-suggest" aria-labelledby="sg-${i}"><span class="ico">${icon('file')}</span><div>
+        <h2 id="sg-${i}">Felvegyük az állapotaid közé?</h2>
+        <p><b>${esc(s.name)}</b> (BNO: ${s.code}) szerepel az egyik leletedben.</p>
+        <div style="margin-top:8px">${cite(s.doc, s.page)}</div></div>
+      <div class="actions"><button class="btn btn-secondary btn-sm" data-suggest="add:${i}">${icon('plus', 'sm')}Felveszem</button><button class="btn btn-quiet btn-sm" data-suggest="skip:${i}">Nem kell</button></div></section>`).join('')}
+    <div class="pf-layout">
+      <section class="panel panel-pad" aria-labelledby="pf-b"><div class="pf-head"><h2 class="section-title" id="pf-b">Alapadatok</h2>${S.profileEdit ? '' : `<button class="btn btn-quiet btn-sm" data-action="edit-basics">${icon('edit', 'sm')}Szerkesztés</button>`}</div>${S.profileEdit ? form : view}</section>
+      <div class="pf-col">
+        <section class="panel" aria-labelledby="pf-c"><div class="pf-head panel-pad"><h2 class="section-title" id="pf-c">Betegségek, állapotok</h2><button class="btn btn-quiet btn-sm" data-profile-add="condition">${icon('plus', 'sm')}Hozzáadás</button></div>
+          ${p.conditions.length ? `<ul class="rows pf-list">${p.conditions.map((c, i) => `<li><span><b>${esc(c.name)}</b><span class="hit-meta">${c.status === 'active' ? '<span class="tag tag-info">Fennáll</span>' : '<span class="tag tag-neutral">Rendeződött</span>'}${c.since ? `<span>${c.since} óta</span>` : ''}${c.code ? `<span>BNO: ${c.code}</span>` : ''}</span></span>${rowActions('conditions', i, c.name)}</li>`).join('')}</ul>` : empty('Nincs megadva állapot.')}</section>
+        <section class="panel" aria-labelledby="pf-a"><div class="pf-head panel-pad"><h2 class="section-title" id="pf-a">Allergiák</h2><button class="btn btn-quiet btn-sm" data-profile-add="allergy">${icon('plus', 'sm')}Hozzáadás</button></div>
+          ${p.allergies.length ? `<ul class="rows pf-list">${p.allergies.map((a, i) => `<li><span><b>${esc(a.name)}</b><span class="hit-meta">${a.reaction ? `<span>Tünet: ${esc(a.reaction)}</span>` : ''}${a.severity ? `<span>Súlyosság: ${a.severity}</span>` : ''}</span></span>${rowActions('allergies', i, a.name)}</li>`).join('')}</ul>` : empty('Nincs megadva allergia.')}</section>
+      </div>
+    </div>
+    <p class="small muted pf-privacy">${icon('shield', 'sm')}<span>A profilodat csak te látod. AI-szolgáltatóhoz akkor kerül, amikor a szakértőktől kérdezel. TAJ-számot ne írj be sehova.</span></p>
+  </div>`;
+}
+function openProfileForm(kind, i) {
+  const c = kind === 'condition'; const list = c ? PROFILE.conditions : PROFILE.allergies; const x = i == null ? {} : list[i];
+  const verb = i == null ? 'hozzáadása' : 'szerkesztése';
+  openDrawer(`${c ? 'Állapot' : 'Allergia'} ${verb}`, `<form class="panel panel-pad pf-form" data-action="save-profile-item" data-kind="${kind}" data-i="${i ?? ''}">
+    <div class="pf-field"><label for="pi-name">${c ? 'Megnevezés' : 'Mire vagy allergiás?'}</label><input id="pi-name" class="ask-input" required value="${esc(x.name || '')}" placeholder="${c ? 'pl. pajzsmirigy-alulműködés' : 'pl. penicillin'}"></div>
+    ${c ? `<fieldset class="pf-field"><legend>Állapot</legend><div class="pf-radios">${[['active', 'Fennáll'], ['resolved', 'Rendeződött']].map(([v, l]) => `<label><input type="radio" name="pi-status" value="${v}" ${(x.status || 'active') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>
+      <div class="pf-field"><label for="pi-since">Mióta? (év, elhagyható)</label><input id="pi-since" class="ask-input" inputmode="numeric" value="${x.since || ''}"></div>`
+    : `<div class="pf-field"><label for="pi-reaction">Milyen tünetet okoz? (elhagyható)</label><input id="pi-reaction" class="ask-input" value="${esc(x.reaction || '')}"></div>
+      <div class="pf-field"><label for="pi-sev">Súlyosság (elhagyható)</label><select id="pi-sev" class="ask-input">${['', 'enyhe', 'közepes', 'súlyos'].map(v => `<option value="${v}" ${x.severity === v ? 'selected' : ''}>${v || 'Nem tudom'}</option>`).join('')}</select></div>`}
+    <button class="btn btn-primary">Mentés</button></form>`);
+}
+
+/* ---------- after registration ---------- */
+function renderWelcome() {
+  const first = S.welcomeStep === 1;
+  const head = `<div class="wl-brand"><span class="brand-mark">${icon('tube', 'sm')}</span>Consilium</div>`;
+  const steps = `<p class="small muted wl-step">${S.welcomeStep}. lépés a 2-ből</p>`;
+  return `<div class="welcome">${head}<div class="panel wl-card">${steps}${first
+    ? `<h1 tabindex="-1">Néhány alapadat rólad</h1><p class="muted">Segítenek pontosabban értelmezni a leleteidet. Bármelyiket kihagyhatod, és később a Profilban megadhatod.</p>
+      <form data-action="welcome-next" class="pf-form">${basicsFields({ birth: '', sex: null, height: '' }, false)}<button class="btn btn-primary">Mentés és tovább</button><button class="btn btn-quiet" type="button" data-action="welcome-skip">Kihagyom</button></form>`
+    : `<h1 tabindex="-1">Mivel kezdjük?</h1><p class="muted">Egy lelet elég hozzá, hogy lásd, mit tud a Consilium.</p>
+      <div class="wl-options"><a class="wl-option" href="#documents">${icon('camera')}<span><b>Feltöltök egy leletet</b><span class="small muted">Fotó vagy PDF. Kiolvassuk belőle a fontos adatokat.</span></span>${icon('chevron-right')}</a>
+      <a class="wl-option" href="#dashboard">${icon('home')}<span><b>Előbb körülnézek</b><span class="small muted">Az áttekintésre viszünk.</span></span>${icon('chevron-right')}</a></div>`}</div></div>`;
+}
+
 /* ---------- router ---------- */
 const ROUTES = {
   dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
@@ -1667,7 +1846,10 @@ const ROUTES = {
   search: { title: 'Keresés', nav: 'search', render: renderSearch },
   consult: { title: 'Konzultáció', nav: 'consult', render: () => renderConsult(false) },
   measurements: { title: 'Mérések', nav: 'measurements', render: renderMeasurements },
-  labs: { title: 'Labortrendek', nav: 'labs', render: renderLabs }
+  labs: { title: 'Labortrendek', nav: 'labs', render: renderLabs },
+  timeline: { title: 'Idővonal', nav: 'timeline', render: renderTimeline },
+  profile: { title: 'Profil', nav: 'profile', render: renderProfile },
+  welcome: { title: 'Első lépések', nav: '', render: renderWelcome }
 };
 function currentRoute() {
   const h = location.hash.slice(1);
@@ -1678,7 +1860,8 @@ let lastKey = null;
 function render(opts = {}) {
   const r = currentRoute();
   S._charts = {};
-  const html = S.state !== 'normal' ? stateView(r.key, S.state) : r.render();
+  const html = S.state !== 'normal' && r.key !== 'welcome' ? stateView(r.key, S.state) : r.render();
+  $('#stage').classList.toggle('no-shell', r.key === 'welcome');
   $('#screen').innerHTML = html;
   $('#topbar-title').textContent = r.title;
   document.title = `${r.title}: Consilium prototípus`;
@@ -1773,7 +1956,14 @@ document.addEventListener('click', e => {
   if (ds.hitPage) { S.doc.page = +ds.hitPage; S.doc.hl = ''; return; }
   if (ds.searchType) { S.search.type = ds.searchType; render(); return; }
   if (ds.searchExample) { S.search.q = ds.searchExample; $('#global-q').value = S.search.q; render(); return; }
-  if (ds.openSearch) { closeDrawer(); location.hash = 'search'; return; }
+  if (ds.timelineSp) { S.timelineSp = ds.timelineSp; render(); $(`[data-timeline-sp="${S.timelineSp}"]`)?.focus(); return; }
+  if (ds.profileAdd) { openProfileForm(ds.profileAdd); return; }
+  if (ds.profileEdit) { const [k, i] = ds.profileEdit.split(':'); openProfileForm(k === 'conditions' ? 'condition' : 'allergy', +i); return; }
+  if (ds.profileDel) { const [k, i] = ds.profileDel.split(':'); const [x] = PROFILE[k].splice(+i, 1); render(); toast(`${x.name}: törölve a profilodból.`); return; }
+  if (ds.suggest) { const [k, i] = ds.suggest.split(':'); const [x] = PROFILE.suggestions.splice(+i, 1);
+    if (k === 'add') PROFILE.conditions.push({ name: x.name, code: x.code, status: 'active', since: docById(x.doc).date.slice(0, 4) });
+    render(); toast(k === 'add' ? 'Felvettük az állapotaid közé.' : 'Rendben, ezt többet nem ajánljuk fel.'); return; }
+  if (ds.go) { closeDrawer(); location.hash = ds.go; return; }
   if (ds.docfilter) { S.docFilter = ds.docfilter; render(); return; }
   if (ds.page && el.closest('.viewer')) { S.doc.page += +ds.page; S.doc.hl = ''; render(); return; }
   if (ds.mode) { S.consult.mode = ds.mode; S.consult.run = null; render(); return; }
@@ -1799,6 +1989,9 @@ document.addEventListener('click', e => {
     case 'clear-doc-filter': S.docFilter = 'all'; S.docQuery = ''; render(); break;
     case 'clear-search-filters': Object.assign(S.search, { type: 'all', sp: '', when: '' }); render(); break;
     case 'toggle-words-only': S.search.wordsOnly = !S.search.wordsOnly; render(); break;
+    case 'edit-basics': S.profileEdit = true; render(); $('#pf-birth')?.focus(); break;
+    case 'cancel-basics': S.profileEdit = false; render(); break;
+    case 'welcome-skip': S.welcomeStep = 2; render(); $('#screen h1')?.focus(); break;
     case 'edit-field': S.doc.editing = true; render(); $('#fld')?.focus(); break;
     case 'reprocess': toast('Újrafeldolgozás elindítva. A kézzel javított mezőid megmaradnak.'); break;
     case 'replay': playRun(); break;
@@ -1816,6 +2009,12 @@ document.addEventListener('submit', e => {
   if (f.dataset.action === 'ask') { const v = $('#ask-in').value.trim(); playRun(v || CONSULT_RUN.question); }
   if (f.dataset.action === 'send') { const v = $('#composer-in').value.trim(); if (!v) { $('#composer-in').focus(); return; } playRun(v); toast('A prototípus egy előre rögzített választ mutat.'); }
   if (f.dataset.action === 'save-field') { const id = currentRoute().id; S.doc.edited[id] = $('#fld').value; S.doc.editing = false; render(); toast('Mentve. Újrafeldolgozáskor sem írja felül a rendszer.'); }
+  if (f.dataset.action === 'save-basics') { Object.assign(PROFILE, { birth: $('#pf-birth').value, sex: f.querySelector('[name=pf-sex]:checked')?.value || '', height: $('#pf-height').value, blood: $('#pf-blood').value }); S.profileEdit = false; render(); toast('Alapadatok mentve.'); }
+  if (f.dataset.action === 'welcome-next') { S.welcomeStep = 2; render(); $('#screen h1')?.focus(); }
+  if (f.dataset.action === 'save-profile-item') { const c = f.dataset.kind === 'condition'; const list = c ? PROFILE.conditions : PROFILE.allergies;
+    const x = c ? { name: $('#pi-name').value, status: f.querySelector('[name=pi-status]:checked').value, since: $('#pi-since').value } : { name: $('#pi-name').value, reaction: $('#pi-reaction').value, severity: $('#pi-sev').value };
+    if (f.dataset.i === '') list.push(x); else Object.assign(list[+f.dataset.i], x);
+    closeDrawer(); render(); toast('Mentve a profilodba.'); }
   if (f.dataset.action === 'save-measure') { closeDrawer(); toast('Mérés mentve, forrás: kézi bevitel.'); }
   if (f.dataset.action === 'search') { Object.assign(S.search, { q: $('#global-q').value.trim(), type: 'all', sp: '', when: '' }); if (location.hash !== '#search') location.hash = 'search'; else render(); }
 });
@@ -1840,8 +2039,8 @@ document.addEventListener('drop', e => { const z = e.target.closest?.('[data-dro
 function setProto(k, v) { S[k] = v; $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `${k}:${v}`)); render(); }
 
 function openMenu() {
-  const items = [['search', 'Keresés'], ['timeline', 'Idővonal'], ['image', 'Fotónapló'], ['phone', 'Eszközök'], ['user', 'Profil'], ['settings', 'Beállítások']];
-  openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l]) => (i === 'search' ? `<button class="nav-link" data-open-search="1">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
+  const items = [['search', 'Keresés', 'search'], ['timeline', 'Idővonal', 'timeline'], ['image', 'Fotónapló'], ['phone', 'Eszközök'], ['user', 'Profil', 'profile'], ['settings', 'Beállítások']];
+  openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l, go]) => (go ? `<button class="nav-link" data-go="${go}">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
 }
 function openMeasureForm() {
   openDrawer('Mérés hozzáadása', `<form class="panel panel-pad" data-action="save-measure" style="display:grid;gap:14px">

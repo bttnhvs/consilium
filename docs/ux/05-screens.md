@@ -149,7 +149,7 @@ Added in Phase 0, built from the component set without a prototype screen (owner
 - Pending: the button is disabled, `aria-busy`, label "Belépés…" / "Fiók létrehozása…".
 - After login the user returns to the page they asked for (`returnUrl`, same-app paths only); after registration to the overview.
 
-The consent, profile and "add data now?" steps of Flow 1 come with the phases that need them (consent before the first upload, Phase 1).
+The profile and "add data now?" steps of Flow 1 are screen 11; the consent comes before the first upload (Phase 1).
 
 ---
 
@@ -180,6 +180,57 @@ The consent, profile and "add data now?" steps of Flow 1 come with the phases th
 
 ---
 
+## 9. Idővonal `/timeline`
+
+**Job:** see what happened when, and jump to the document.
+
+| Block | Narrow | Wide (≥ 900 px) |
+| --- | --- | --- |
+| Specialty filter | Chips with a colour dot and count, scrolls sideways | One row, wraps to scroll |
+| Year heading | Year + "6 dokumentum" | Same |
+| Entry | Dot and date above the card, line on the left | Date left of the line, card on the right |
+| "Dátum nélkül" | Last section; documents without a date, with "Dátum megadása" | Same |
+
+**Entry card:** title, specialty (coloured, always with its name), institution, the first two lines of the summary, and "1 érték a tartományon kívül" when a lab value is outside its range. The whole card is one link to the document. Newest first. Measurements and symptoms join in the phases that bring them.
+
+- The filter lives in the URL. An `<ol>` per year, `<time datetime>` for dates.
+
+**States:** empty ("Még üres az idővonalad" + "Első lelet feltöltése"), loading, error. Documents still being processed are not listed.
+
+---
+
+## 10. Profil `/profile`
+
+**Job:** record the few facts that change how results are read; every field is optional.
+
+| Block | Content |
+| --- | --- |
+| Suggestion | One diagnosis read from a document, with its citation tab; "Felveszem" / "Nem kell". Nothing enters the profile by itself, and a refused one is not offered again |
+| Alapadatok | Birth date (with age), biological sex, height, blood type; "Szerkesztés" turns the panel into a form in place |
+| Betegségek, állapotok | Name, "Fennáll" / "Rendeződött", since, ICD-10 code if known; add and edit in a drawer (bottom sheet on phones) |
+| Allergiák | Substance, reaction, severity; same pattern |
+| Privacy line | Who sees it, when it reaches the AI provider, and not to enter a TAJ number |
+
+Two columns from 1000 px. Medications come in Phase 5, the emergency card in Phase 8.
+
+- Deleting a row asks for confirmation in a dialog, like deleting a document.
+- Each field that needs it says why it is asked ("sok referenciaérték korfüggő"). The app never calculates its own reference range from these; it always uses the one printed by the lab.
+
+**States:** empty fields show "Nincs megadva", empty lists one line; loading, error; field errors as on the sign-in form.
+
+---
+
+## 11. Első lépések `/welcome`
+
+**Job:** after registration, offer the basics and the first useful action, in two short steps.
+
+1. "Néhány alapadat rólad": birth date, biological sex, height. "Mentés és tovább" or "Kihagyom".
+2. "Mivel kezdjük?": "Feltöltök egy leletet" → `/documents`, "Előbb körülnézek" → `/`.
+
+Same frame as sign-in: no navigation, one card, max 460 px. Shown once, right after registration; reachable later only through the profile. "2. lépés a 2-ből" tells where the user is. The AI consent stays at the first upload, where it is needed.
+
+---
+
 ## Not in the prototype yet
 
-Timeline, Photo diary, Devices, Profile, Settings, onboarding (flow 1) and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
+Photo diary, Devices, Settings and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.

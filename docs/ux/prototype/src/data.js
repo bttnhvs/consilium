@@ -131,3 +131,11 @@ const CONSULT_RUN = {
   ],
   safety: 'Biztonsági ellenőrzés: nincs diagnózis, nincs gyógyszer-javaslat'
 };
+
+/* Health profile. `suggestions` are diagnoses read from documents; nothing enters the profile without a tap. */
+const PROFILE = {
+  birth: '1992-04-18', sex: 'nő', height: 168, blood: 'A+',
+  conditions: [{ name: 'Vashiány', status: 'active', since: '2026', doc: null }],
+  allergies: [{ name: 'Penicillin', reaction: 'kiütés', severity: 'közepes' }],
+  suggestions: [{ name: 'Kéztőalagút-szindróma, jobb oldal', code: 'G56.0', doc: 'hand-2026-06', page: 1 }]
+};
