@@ -13,6 +13,8 @@ export default defineConfig(() => ({
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     passWithNoTests: true,
+    // Image work and password hashing take seconds on a busy machine.
+    testTimeout: 30_000,
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/apps/api',
