@@ -1,8 +1,13 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
+  Injector,
   input,
+  type OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -50,9 +55,11 @@ const ROWS: { field: EditableField; kind: FieldRow['kind'] }[] = [
   templateUrl: './extracted-fields.component.html',
   styleUrl: './extracted-fields.component.css',
 })
-export class ExtractedFieldsComponent {
+export class ExtractedFieldsComponent implements OnInit {
   readonly fields = input.required<DocumentDetailDto['fields']>();
   readonly saving = input(false);
+  /** Opens this field for editing at the start. */
+  readonly editFirst = input<EditableField | null>(null);
   readonly save = output<FieldSave>();
 
   protected readonly docTypes = docTypes;
@@ -72,6 +79,25 @@ export class ExtractedFieldsComponent {
       this.rows().filter((r) => !r.data.edited && r.data.confidence === 'low')
         .length,
   );
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  ngOnInit(): void {
+    const row = this.rows().find((r) => r.field === this.editFirst());
+    if (!row) return;
+    this.startEdit(row);
+    // After the shell has focused the page heading.
+    afterNextRender(
+      () =>
+        setTimeout(() =>
+          this.host.nativeElement
+            .querySelector<HTMLElement>(`#edit-${row.field}`)
+            ?.focus(),
+        ),
+      { injector: this.injector },
+    );
+  }
 
   protected startEdit(row: FieldRow): void {
     this.draft = row.data.value ?? '';

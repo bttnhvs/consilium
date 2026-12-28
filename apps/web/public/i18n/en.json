@@ -105,7 +105,8 @@
   },
   "states": {
     "loading": "Loading…",
-    "retry": "Try again"
+    "retry": "Try again",
+    "cancel": "Cancel"
   },
   "documents": {
     "title": "Documents",
@@ -234,7 +235,6 @@
     "delete": {
       "title": "Delete this document?",
       "text": "The file, the transcribed text and the extracted data are deleted for good. This cannot be undone.",
-      "cancel": "Cancel",
       "confirm": "Delete for good"
     },
     "range": {
@@ -329,8 +329,8 @@
     }
   },
   "labs": {
-    "summary": "{{count}} analytes from {{documents}} documents and {{labs}} laboratories.",
-    "summaryNoLab": "{{count}} analytes from {{documents}} documents.",
+    "summary": "Analytes: {{count}}, documents: {{documents}}, laboratories: {{labs}}.",
+    "summaryNoLab": "Analytes: {{count}}, documents: {{documents}}.",
     "lead": "We join the same test into one trend even when laboratories name it differently.",
     "pick": "Analyte",
     "latest": "Latest: {{date}}",
@@ -343,7 +343,7 @@
     },
     "chart": {
       "range": "Reference: {{range}}",
-      "aria": "{{name}}, {{count}} measurements: {{values}}.",
+      "aria": "{{name}}, measurements ({{count}}): {{values}}.",
       "ariaRange": "Reference {{range}}."
     },
     "single": "One measurement: a trend needs at least two.",
@@ -370,5 +370,127 @@
   },
   "sources": {
     "page": "page {{n}}"
+  },
+  "timeline": {
+    "lead": "All your documents in order, newest first.",
+    "filter": "Filter by specialty",
+    "all": "All",
+    "count": "Documents: {{count}}",
+    "outOfRange": "Out of range: {{count}}",
+    "undated": {
+      "title": "Without a date",
+      "text": "We found no date on it. Add one and it moves to its place.",
+      "action": "Add date",
+      "actionFor": "Add date: {{title}}"
+    },
+    "empty": {
+      "title": "Your timeline is empty",
+      "text": "Once your first document is processed, you will see here what happened when.",
+      "action": "Upload your first document"
+    },
+    "error": {
+      "title": "Could not load the timeline",
+      "text": "The server did not answer. Check your internet connection and try again."
+    }
+  },
+  "profile": {
+    "lead": "These help to read your results more precisely. Every field is optional.",
+    "basics": "Basics",
+    "edit": "Edit",
+    "editItem": "Edit {{name}}",
+    "deleteItem": "Delete {{name}}",
+    "add": "Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "missing": "Not given",
+    "unknown": "I don't know",
+    "birthDate": "Date of birth",
+    "birthDateHint": "For your age: many reference values depend on it.",
+    "birthDateError": "Enter today's date or an earlier one.",
+    "birthDateAge": "{{date}} (age {{age}})",
+    "sex": {
+      "label": "Biological sex",
+      "hint": "The range of some lab values differs by sex.",
+      "female": "Female",
+      "male": "Male",
+      "none": "Prefer not to say"
+    },
+    "height": "Height (cm)",
+    "heightShort": "Height",
+    "heightError": "Enter a whole number between 30 and 250 cm.",
+    "bloodType": "Blood type",
+    "conditions": {
+      "title": "Conditions",
+      "empty": "No conditions added.",
+      "addTitle": "Add condition",
+      "editTitle": "Edit condition",
+      "addLabel": "Add condition",
+      "name": "Name",
+      "nameHint": "For example: underactive thyroid",
+      "nameError": "Enter the name of the condition.",
+      "status": "Status",
+      "active": "Ongoing",
+      "resolved": "Resolved",
+      "sinceYear": "Since when? (year, optional)",
+      "sinceError": "Enter a year between 1900 and this year.",
+      "since": "Since {{year}}",
+      "started": "Started: {{year}}",
+      "icd": "ICD: {{code}}",
+      "deleteText": "The condition is removed from your profile. Your documents stay."
+    },
+    "allergies": {
+      "title": "Allergies",
+      "empty": "No allergies added.",
+      "addTitle": "Add allergy",
+      "editTitle": "Edit allergy",
+      "addLabel": "Add allergy",
+      "substance": "What are you allergic to?",
+      "substanceHint": "For example: penicillin",
+      "substanceError": "Enter what you are allergic to.",
+      "reaction": "What reaction does it cause? (optional)",
+      "reactionValue": "Reaction: {{text}}",
+      "severity": "Severity (optional)",
+      "severityValue": "Severity: {{text}}",
+      "mild": "mild",
+      "moderate": "moderate",
+      "severe": "severe",
+      "deleteText": "The allergy is removed from your profile."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "confirm": "Delete"
+    },
+    "suggestion": {
+      "title": "Add it to your conditions?",
+      "text": "appears in one of your documents.",
+      "accept": "Add it",
+      "refuse": "No, thanks",
+      "accepted": "Added to your conditions.",
+      "refused": "All right, we will not suggest it again."
+    },
+    "privacy": "Only you can see your profile. It reaches the AI provider when you ask the specialists a question. Do not enter your social security number anywhere.",
+    "error": {
+      "title": "Could not load your profile",
+      "text": "The server did not answer. Check your internet connection and try again."
+    }
+  },
+  "welcome": {
+    "title": "First steps",
+    "step": "Step {{n}} of 2",
+    "basics": {
+      "heading": "A few basics about you",
+      "lead": "They help to read your results more precisely. Skip any of them; you can add them later in your Profile.",
+      "submit": "Save and continue",
+      "skip": "Skip"
+    },
+    "next": {
+      "heading": "Where shall we start?",
+      "lead": "One document is enough to see what Consilium can do.",
+      "upload": "Upload a document",
+      "uploadText": "Photo or PDF. We read the important data from it.",
+      "look": "Look around first",
+      "lookText": "We take you to the overview."
+    }
   }
 }

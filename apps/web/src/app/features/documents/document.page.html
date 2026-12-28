@@ -117,6 +117,7 @@
               <hh-extracted-fields
                 [fields]="doc.fields"
                 [saving]="saving()"
+                [editFirst]="editDate ? 'documentDate' : null"
                 (save)="saveField($event)"
               />
             }

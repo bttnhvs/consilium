@@ -105,7 +105,8 @@
   },
   "states": {
     "loading": "Betöltés…",
-    "retry": "Újrapróbálás"
+    "retry": "Újrapróbálás",
+    "cancel": "Mégse"
   },
   "documents": {
     "title": "Dokumentumok",
@@ -234,7 +235,6 @@
     "delete": {
       "title": "Törlöd a dokumentumot?",
       "text": "A fájl, az átírt szöveg és a kinyert adatok véglegesen törlődnek. Ezt nem lehet visszavonni.",
-      "cancel": "Mégse",
       "confirm": "Végleges törlés"
     },
     "range": {
@@ -370,5 +370,127 @@
   },
   "sources": {
     "page": "{{n}}. oldal"
+  },
+  "timeline": {
+    "lead": "Minden leleted időrendben, a legfrissebbel kezdve.",
+    "filter": "Szűrés szakterület szerint",
+    "all": "Mind",
+    "count": "{{count}} dokumentum",
+    "outOfRange": "{{count}} érték a tartományon kívül",
+    "undated": {
+      "title": "Dátum nélkül",
+      "text": "Nem találtunk rajta dátumot. Add meg, és a helyére kerül.",
+      "action": "Dátum megadása",
+      "actionFor": "Dátum megadása: {{title}}"
+    },
+    "empty": {
+      "title": "Még üres az idővonalad",
+      "text": "Az első leleted feldolgozása után itt látod majd, mikor mi történt.",
+      "action": "Első lelet feltöltése"
+    },
+    "error": {
+      "title": "Nem sikerült betölteni az idővonalat",
+      "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "profile": {
+    "lead": "Ezek segítenek pontosabban értelmezni a leleteidet. Minden mező elhagyható.",
+    "basics": "Alapadatok",
+    "edit": "Szerkesztés",
+    "editItem": "{{name}} szerkesztése",
+    "deleteItem": "{{name}} törlése",
+    "add": "Hozzáadás",
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "saved": "Mentve.",
+    "missing": "Nincs megadva",
+    "unknown": "Nem tudom",
+    "birthDate": "Születési dátum",
+    "birthDateHint": "Az életkorod miatt: sok referenciaérték korfüggő.",
+    "birthDateError": "Mai vagy korábbi dátumot adj meg.",
+    "birthDateAge": "{{date}} ({{age}} éves)",
+    "sex": {
+      "label": "Biológiai nem",
+      "hint": "Néhány laborérték tartománya nemenként eltér.",
+      "female": "Nő",
+      "male": "Férfi",
+      "none": "Nem adom meg"
+    },
+    "height": "Magasság (cm)",
+    "heightShort": "Magasság",
+    "heightError": "30 és 250 cm közötti egész számot adj meg.",
+    "bloodType": "Vércsoport",
+    "conditions": {
+      "title": "Betegségek, állapotok",
+      "empty": "Nincs megadva állapot.",
+      "addTitle": "Állapot hozzáadása",
+      "editTitle": "Állapot szerkesztése",
+      "addLabel": "Állapot hozzáadása",
+      "name": "Megnevezés",
+      "nameHint": "Például: pajzsmirigy-alulműködés",
+      "nameError": "Add meg az állapot nevét.",
+      "status": "Állapot",
+      "active": "Fennáll",
+      "resolved": "Rendeződött",
+      "sinceYear": "Mióta? (év, elhagyható)",
+      "sinceError": "1900 és a mai év közötti évszámot adj meg.",
+      "since": "{{year}} óta",
+      "started": "Kezdete: {{year}}",
+      "icd": "BNO: {{code}}",
+      "deleteText": "Az állapot lekerül a profilodról. A leleteid megmaradnak."
+    },
+    "allergies": {
+      "title": "Allergiák",
+      "empty": "Nincs megadva allergia.",
+      "addTitle": "Allergia hozzáadása",
+      "editTitle": "Allergia szerkesztése",
+      "addLabel": "Allergia hozzáadása",
+      "substance": "Mire vagy allergiás?",
+      "substanceHint": "Például: penicillin",
+      "substanceError": "Add meg, mire vagy allergiás.",
+      "reaction": "Milyen tünetet okoz? (elhagyható)",
+      "reactionValue": "Tünet: {{text}}",
+      "severity": "Súlyosság (elhagyható)",
+      "severityValue": "Súlyosság: {{text}}",
+      "mild": "enyhe",
+      "moderate": "közepes",
+      "severe": "súlyos",
+      "deleteText": "Az allergia lekerül a profilodról."
+    },
+    "delete": {
+      "title": "Törlöd ezt: {{name}}?",
+      "confirm": "Törlés"
+    },
+    "suggestion": {
+      "title": "Felvegyük az állapotaid közé?",
+      "text": "szerepel az egyik leletedben.",
+      "accept": "Felveszem",
+      "refuse": "Nem kell",
+      "accepted": "Felvettük az állapotaid közé.",
+      "refused": "Rendben, ezt nem ajánljuk fel újra."
+    },
+    "privacy": "A profilodat csak te látod. AI-szolgáltatóhoz akkor kerül, amikor a szakértőktől kérdezel. TAJ-számot ne írj be sehova.",
+    "error": {
+      "title": "Nem sikerült betölteni a profilodat",
+      "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "welcome": {
+    "title": "Első lépések",
+    "step": "{{n}}. lépés a 2-ből",
+    "basics": {
+      "heading": "Néhány alapadat rólad",
+      "lead": "Segítenek pontosabban értelmezni a leleteidet. Bármelyiket kihagyhatod, és később a Profilban megadhatod.",
+      "submit": "Mentés és tovább",
+      "skip": "Kihagyom"
+    },
+    "next": {
+      "heading": "Mivel kezdjük?",
+      "lead": "Egy lelet elég hozzá, hogy lásd, mit tud a Consilium.",
+      "upload": "Feltöltök egy leletet",
+      "uploadText": "Fotó vagy PDF. Kiolvassuk belőle a fontos adatokat.",
+      "look": "Előbb körülnézek",
+      "lookText": "Az áttekintésre viszünk."
+    }
   }
 }

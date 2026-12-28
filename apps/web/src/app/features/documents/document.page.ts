@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { DocumentDetailDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -19,17 +18,17 @@ import {
   LucideRefreshCw,
   LucideTrash2,
 } from '@lucide/angular';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter } from 'rxjs';
 import { toClientError } from '../../core/api/api-error';
 import { DocumentEventsService } from '../../core/documents/document-events.service';
 import { DocumentsApi } from '../../core/documents/documents.api';
+import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { HuDatePipe, HuNumberPipe } from '../../shared/ui/format/hu-date.pipe';
 import { RangeBarComponent } from '../../shared/ui/range-bar/range-bar.component';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
 import { ToastService } from '../../shared/ui/toast/toast.service';
-import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog.component';
 import {
   ExtractedFieldsComponent,
   type FieldSave,
@@ -73,7 +72,7 @@ export class DocumentPage implements OnInit {
   private readonly api = inject(DocumentsApi);
   private readonly store = inject(DocumentsStore);
   private readonly events = inject(DocumentEventsService);
-  private readonly dialog = inject(MatDialog);
+  private readonly confirm = inject(ConfirmDialogService);
   private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -86,6 +85,9 @@ export class DocumentPage implements OnInit {
   protected readonly page = signal(
     startPage(inject(ActivatedRoute).snapshot.queryParamMap.get('page')),
   );
+  /** `?edit=date` comes from the timeline, for a document without a date. */
+  protected readonly editDate =
+    inject(ActivatedRoute).snapshot.queryParamMap.get('edit') === 'date';
   protected readonly saving = signal(false);
   protected readonly missingIcon = LucideFileText;
 
@@ -183,17 +185,11 @@ export class DocumentPage implements OnInit {
   }
 
   protected async remove(): Promise<void> {
-    const confirmed = await firstValueFrom(
-      this.dialog
-        .open<ConfirmDeleteDialogComponent, unknown, boolean>(
-          ConfirmDeleteDialogComponent,
-          {
-            ariaLabelledBy: 'delete-title',
-            restoreFocus: true,
-          },
-        )
-        .afterClosed(),
-    );
+    const confirmed = await this.confirm.ask({
+      title: 'documents.delete.title',
+      text: 'documents.delete.text',
+      confirm: 'documents.delete.confirm',
+    });
     if (!confirmed) return;
     try {
       await this.api.delete(this.id());
