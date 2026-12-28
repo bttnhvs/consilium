@@ -134,6 +134,9 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - pnpm nx serve web           (also starts the API: web on 4320, API on 3100)
 - pnpm nx serve api           (API alone)
 - pnpm nx run-many -t lint typecheck test
+- pnpm eval:search            (search quality on fictional documents; needs the
+                               database and, for real results,
+                               EMBEDDING_PROVIDER=gemini with a key)
 - pnpm e2e                    (Playwright; needs browser system libraries)
 - pnpm e2e:docker             (Playwright in Docker against running servers;
                                start them with AUTH_RATE_LIMIT=1000
