@@ -327,5 +327,48 @@
       "title": "Nem sikerült a keresés",
       "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
+  },
+  "labs": {
+    "summary": "{{count}} laborelem {{documents}} leletből, {{labs}} laborból.",
+    "summaryNoLab": "{{count}} laborelem {{documents}} leletből.",
+    "lead": "Az azonos vizsgálatokat akkor is összekapcsoljuk, ha a laborok másként nevezik őket.",
+    "pick": "Laborelem",
+    "latest": "Legutóbb {{date}}",
+    "inRange": "Tartományon belül",
+    "legend": {
+      "value": "Mért érték",
+      "range": "Referenciatartomány",
+      "rangeLatest": "Referenciatartomány a legutóbbi lelet szerint",
+      "outside": "Tartományon kívül"
+    },
+    "chart": {
+      "range": "Referencia: {{range}}",
+      "aria": "{{name}}, {{count}} mérés: {{values}}.",
+      "ariaRange": "Referencia {{range}}."
+    },
+    "single": "Egy mérés: a trendhez legalább kettő kell.",
+    "undated": "Ennek a leletnek nincs dátuma, ezért nem tudjuk grafikonra tenni. A lelet oldalán megadhatod.",
+    "names": "{{count}} néven szerepel a leleteidben: {{names}}. Ugyanaz a vizsgálat, ezért egy trendként látod.",
+    "table": {
+      "title": "Értékek és források",
+      "date": "Dátum",
+      "result": "Eredmény",
+      "reference": "Referencia",
+      "source": "Forrás",
+      "noDate": "Nincs dátum",
+      "printed": "A leleten: {{value}}"
+    },
+    "empty": {
+      "title": "Még nincs laboreredményed",
+      "text": "Tölts fel egy laborleletet, és itt látod majd, hogyan változnak az értékeid.",
+      "action": "Laborlelet feltöltése"
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a laboreredményeket",
+      "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "sources": {
+    "page": "{{n}}. oldal"
   }
 }

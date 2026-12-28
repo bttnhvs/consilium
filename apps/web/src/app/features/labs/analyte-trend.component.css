@@ -1,0 +1,147 @@
+/* docs/ux/prototype/src/app.css: Measurements & labs */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.small {
+  font-size: var(--hh-text-sm);
+  font-weight: var(--hh-weight-regular);
+}
+
+.value {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.figure {
+  font-size: var(--hh-text-2xl);
+  font-weight: var(--hh-weight-bold);
+  line-height: 1;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: var(--hh-text-sm);
+  color: var(--hh-ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  flex: none;
+}
+
+.legend .line {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hh-sp-lab);
+}
+
+.legend .band {
+  width: 14px;
+  height: 10px;
+  background: var(--hh-range-band);
+  border: 1px dashed var(--hh-accent);
+}
+
+.legend .outside {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hh-warn);
+}
+
+.norm-note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-info-soft);
+  color: var(--hh-ink);
+  font-size: var(--hh-text-sm);
+}
+
+.norm-note svg {
+  flex: none;
+  color: var(--hh-info);
+}
+
+.value-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: var(--hh-text-sm);
+}
+
+.value-table th {
+  text-align: left;
+  color: var(--hh-ink-3);
+  font-weight: var(--hh-weight-semibold);
+  font-size: var(--hh-text-xs);
+  padding: 0 10px 8px 0;
+}
+
+.value-table td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--hh-line);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.printed {
+  display: block;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-xs);
+}
+
+/* Lets the link shrink with an ellipsis instead of widening the table. */
+.source {
+  width: 40%;
+  max-width: 0;
+}
+
+@container app (min-width: 600px) {
+  .value-table td {
+    white-space: nowrap;
+  }
+}
+
+@container app (max-width: 599px) {
+  .value-table {
+    table-layout: fixed;
+  }
+  .value-table th:first-child {
+    width: 24%;
+  }
+  .value-table .tag {
+    white-space: normal;
+  }
+  .ref-col {
+    display: none;
+  }
+}

@@ -327,5 +327,48 @@
       "title": "The search did not work",
       "text": "The server did not respond. Check your internet connection, then try again."
     }
+  },
+  "labs": {
+    "summary": "{{count}} analytes from {{documents}} documents and {{labs}} laboratories.",
+    "summaryNoLab": "{{count}} analytes from {{documents}} documents.",
+    "lead": "We join the same test into one trend even when laboratories name it differently.",
+    "pick": "Analyte",
+    "latest": "Latest: {{date}}",
+    "inRange": "Within range",
+    "legend": {
+      "value": "Measured value",
+      "range": "Reference range",
+      "rangeLatest": "Reference range on the latest document",
+      "outside": "Out of range"
+    },
+    "chart": {
+      "range": "Reference: {{range}}",
+      "aria": "{{name}}, {{count}} measurements: {{values}}.",
+      "ariaRange": "Reference {{range}}."
+    },
+    "single": "One measurement: a trend needs at least two.",
+    "undated": "This document has no date, so we cannot put it on a chart. You can add one on the document's page.",
+    "names": "Your documents use {{count}} names for it: {{names}}. It is the same test, so you see one trend.",
+    "table": {
+      "title": "Values and sources",
+      "date": "Date",
+      "result": "Result",
+      "reference": "Reference",
+      "source": "Source",
+      "noDate": "No date",
+      "printed": "On the document: {{value}}"
+    },
+    "empty": {
+      "title": "No lab results yet",
+      "text": "Upload a lab report and you will see here how your values change.",
+      "action": "Upload a lab report"
+    },
+    "error": {
+      "title": "Could not load your lab results",
+      "text": "The server did not answer. Check your internet connection and try again."
+    }
+  },
+  "sources": {
+    "page": "page {{n}}"
   }
 }

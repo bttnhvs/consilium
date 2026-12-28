@@ -1,24 +1,10 @@
 /* docs/ux/prototype/src/app.css: .extract */
-.panel-pad {
-  padding: 16px;
-}
-
-@container app (min-width: 900px) {
-  .panel-pad {
-    padding: 20px 24px;
-  }
-}
-
 .section-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 4px;
-}
-
-.section-title {
-  font-size: var(--hh-text-lg);
 }
 
 .extract {
@@ -107,21 +93,4 @@
 .tag-warn {
   background: var(--hh-warn-soft);
   color: var(--hh-warn);
-}
-
-.tag-neutral {
-  background: var(--hh-surface-2);
-  color: var(--hh-ink-2);
-}
-
-.btn-sm {
-  min-height: 36px;
-  padding: 0 10px;
-  font-size: var(--hh-text-sm);
-}
-
-@container app (max-width: 899px) {
-  .btn-sm {
-    min-height: 44px;
-  }
 }

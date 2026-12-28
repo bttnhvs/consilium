@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { formatNumber } from '../format/hu-date.pipe';
+import { formatNumber, formatRange } from '../format/hu-date.pipe';
 
 export type RangeFlag = 'low' | 'high' | 'in';
 
@@ -127,19 +127,10 @@ export class RangeBarComponent {
   /** "38 nmol/l, referencia 75–250, alacsony" */
   protected readonly label = computed(() => {
     const locale = this.language.locale();
-    const n = (x: number) => formatNumber(x, locale);
-    const low = this.low();
-    const high = this.high();
-    const range =
-      low !== null && high !== null
-        ? `${n(low)}–${n(high)}`
-        : high !== null
-          ? `< ${n(high)}`
-          : low !== null
-            ? `> ${n(low)}`
-            : '';
+    const range = formatRange(this.low(), this.high(), locale);
     return this.transloco.translate('documents.range.label', {
-      value: `${n(this.value())} ${this.unit() ?? ''}`.trim(),
+      value:
+        `${formatNumber(this.value(), locale)} ${this.unit() ?? ''}`.trim(),
       range,
       flag: this.transloco.translate(`documents.range.${this.geometry().flag}`),
     });

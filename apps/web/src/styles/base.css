@@ -142,6 +142,12 @@
     background: var(--hh-accent-soft);
   }
 
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: var(--hh-text-sm);
+  }
+
   .btn[disabled] {
     opacity: 0.55;
     cursor: not-allowed;
@@ -185,6 +191,14 @@
     background: var(--hh-surface);
     border: 1px solid var(--hh-line);
     border-radius: var(--hh-radius-lg);
+  }
+
+  .panel-pad {
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: var(--hh-text-lg);
   }
 
   /* ---------- Lists: rows, filter chips, tags ---------- */
@@ -279,6 +293,11 @@
     color: var(--hh-warn);
   }
 
+  .tag-neutral {
+    background: var(--hh-surface-2);
+    color: var(--hh-ink-2);
+  }
+
   .tag-info {
     background: var(--hh-info-soft);
     color: var(--hh-info);
@@ -286,6 +305,7 @@
 
   /* 44 px touch targets on narrow containers (docs/ux/06-accessibility.md). */
   @container app (max-width: 899px) {
+    .btn-sm,
     .chip {
       min-height: 44px;
     }
@@ -371,6 +391,10 @@
   }
 
   @container app (min-width: 900px) {
+    .panel-pad {
+      padding: 20px 24px;
+    }
+
     .screen {
       padding: 28px 32px 48px;
       gap: 28px;

@@ -4,7 +4,9 @@ import { PRIMARY_NAV, SECONDARY_NAV } from './core/layout/navigation';
 
 /** Destinations whose phase has not come yet. */
 const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
-  .filter((item) => !['overview', 'documents', 'search'].includes(item.id))
+  .filter(
+    (item) => !['overview', 'documents', 'search', 'labs'].includes(item.id),
+  )
   .map((item) => ({
     path: item.path.slice(1),
     data: { titleKey: item.labelKey, navId: item.id },
@@ -65,6 +67,12 @@ export const appRoutes: Route[] = [
         data: { titleKey: 'nav.search' },
         loadComponent: () =>
           import('./features/search/search.page').then((m) => m.SearchPage),
+      },
+      {
+        path: 'labs',
+        data: { titleKey: 'nav.labs' },
+        loadComponent: () =>
+          import('./features/labs/labs.page').then((m) => m.LabsPage),
       },
       ...comingSoonRoutes,
     ],

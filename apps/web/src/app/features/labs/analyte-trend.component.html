@@ -1,0 +1,130 @@
+@if (latest(); as last) {
+  <section class="panel panel-pad main" aria-labelledby="analyte-title">
+    <div class="head">
+      <div>
+        <h2 class="section-title" id="analyte-title">{{ name() }}</h2>
+        @if (last.date) {
+          <p class="muted small">
+            {{ 'labs.latest' | transloco: { date: (last.date | huDate) } }}
+          </p>
+        }
+      </div>
+      <div class="value">
+        <p class="figure">
+          {{ last.value | huNumber }}
+          <span class="muted small">{{ trend().unit }}</span>
+        </p>
+        @switch (last.flag) {
+          @case ('normal') {
+            <span class="tag tag-neutral">{{
+              'labs.inRange' | transloco
+            }}</span>
+          }
+          @case (null) {}
+          @default {
+            <span class="tag tag-warn">{{
+              'documents.flag.' + last.flag | transloco
+            }}</span>
+          }
+        }
+      </div>
+    </div>
+
+    @if (chartPoints().length) {
+      <hh-trend-chart
+        [points]="chartPoints()"
+        [range]="range()"
+        [unit]="trend().unit ?? ''"
+        [ariaSummary]="summary()"
+      />
+      <div class="legend">
+        <span><i class="line"></i>{{ 'labs.legend.value' | transloco }}</span>
+        @if (range()) {
+          <span
+            ><i class="band"></i
+            >{{
+              (rangesDiffer() ? 'labs.legend.rangeLatest' : 'labs.legend.range')
+                | transloco
+            }}</span
+          >
+        }
+        @if (anyOutside()) {
+          <span
+            ><i class="outside"></i
+            >{{ 'labs.legend.outside' | transloco }}</span
+          >
+        }
+      </div>
+      @if (trend().points.length === 1) {
+        <p class="muted small">{{ 'labs.single' | transloco }}</p>
+      }
+    } @else {
+      <p class="muted small">{{ 'labs.undated' | transloco }}</p>
+    }
+
+    @if (names().length > 1) {
+      <p class="norm-note">
+        <svg lucideLink aria-hidden="true"></svg>
+        <span>{{
+          'labs.names'
+            | transloco: { count: names().length, names: quotedNames() }
+        }}</span>
+      </p>
+    }
+  </section>
+
+  <section class="panel panel-pad" aria-labelledby="values-title">
+    <h2 class="section-title" id="values-title">
+      {{ 'labs.table.title' | transloco }}
+    </h2>
+    <table class="value-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'labs.table.date' | transloco }}</th>
+          <th scope="col">{{ 'labs.table.result' | transloco }}</th>
+          <th scope="col" class="ref-col">
+            {{ 'labs.table.reference' | transloco }}
+          </th>
+          <th scope="col">{{ 'labs.table.source' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track $index) {
+          <tr>
+            <td>
+              {{
+                (row.point.date | huDate) || ('labs.table.noDate' | transloco)
+              }}
+            </td>
+            <td>
+              <b>{{ row.point.value | huNumber }}</b> {{ trend().unit }}
+              @if (row.printed) {
+                <span class="printed">{{
+                  'labs.table.printed' | transloco: { value: row.printed }
+                }}</span>
+              }
+              @if (row.flagKey) {
+                <span class="tag tag-warn">{{ row.flagKey | transloco }}</span>
+              }
+              @if (row.point.confidence === 'low') {
+                <span class="tag tag-warn">{{
+                  'documents.detail.lowConfidence' | transloco
+                }}</span>
+              }
+            </td>
+            <td class="ref-col">
+              {{ row.range || ('documents.detail.noRange' | transloco) }}
+            </td>
+            <td class="source">
+              <hh-source-link
+                [documentId]="row.point.documentId"
+                [title]="row.point.institution ?? row.point.documentTitle"
+                [page]="row.point.page"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

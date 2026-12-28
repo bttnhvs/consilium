@@ -47,6 +47,18 @@ export function formatNumber(
   }).format(value);
 }
 
+/** "75–250", "< 3,4", "> 60"; empty when the lab printed no range. */
+export function formatRange(
+  low: number | null,
+  high: number | null,
+  locale: string,
+): string {
+  const n = (x: number) => formatNumber(x, locale);
+  if (low !== null && high !== null) return `${n(low)}–${n(high)}`;
+  if (high !== null) return `< ${n(high)}`;
+  return low !== null ? `> ${n(low)}` : '';
+}
+
 /** Decimal comma in Hungarian ("63,1"), dot in English. */
 @Pipe({ name: 'huNumber', pure: false })
 export class HuNumberPipe implements PipeTransform {

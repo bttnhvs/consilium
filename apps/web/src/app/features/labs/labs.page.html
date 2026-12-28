@@ -1,0 +1,124 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.labs' | transloco }}</h1>
+    @if (store.analytes(); as summary) {
+      @if (summary.items.length) {
+        <p>
+          {{
+            (summary.institutionCount ? 'labs.summary' : 'labs.summaryNoLab')
+              | transloco
+                : {
+                    count: summary.items.length,
+                    documents: summary.documentCount,
+                    labs: summary.institutionCount,
+                  }
+          }}
+          {{ 'labs.lead' | transloco }}
+        </p>
+      }
+    }
+  </header>
+
+  @switch (store.status()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('error') {
+      <hh-error-state
+        [heading]="'labs.error.title' | transloco"
+        [text]="'labs.error.text' | transloco"
+        (retry)="store.load()"
+      />
+    }
+    @case ('ready') {
+      @if (items().length) {
+        <div
+          class="analyte-picker chip-row"
+          role="group"
+          [attr.aria-label]="'labs.pick' | transloco"
+        >
+          @for (item of items(); track item.key) {
+            <button
+              class="chip"
+              type="button"
+              [attr.aria-pressed]="item.key === selected()"
+              (click)="select(item)"
+            >
+              {{ item.label }}
+              @if (item.latest.flag === 'low') {
+                <svg lucideArrowDown [size]="16" aria-hidden="true"></svg>
+              } @else if (item.outside) {
+                <svg lucideArrowUp [size]="16" aria-hidden="true"></svg>
+              }
+              @if (item.outside) {
+                <span class="sr-only">{{
+                  'documents.flag.' + item.latest.flag | transloco
+                }}</span>
+              }
+            </button>
+          }
+        </div>
+        <div class="labs-layout">
+          <nav
+            class="panel rows analyte-list"
+            [attr.aria-label]="'labs.pick' | transloco"
+          >
+            @for (item of items(); track item.key) {
+              <button
+                class="analyte"
+                type="button"
+                [attr.aria-current]="item.key === selected()"
+                (click)="select(item)"
+              >
+                <span class="name">
+                  <b>{{ item.label }}</b>
+                  @if (item.outside) {
+                    <span class="tag tag-warn">{{
+                      'documents.flag.' + item.latest.flag | transloco
+                    }}</span>
+                  }
+                </span>
+                <span class="latest">
+                  <b>{{ item.latest.value | huNumber }}</b>
+                  <small>{{ item.unit }}</small>
+                </span>
+                @if (item.hasRange) {
+                  <hh-range-bar
+                    [value]="item.latest.value"
+                    [low]="item.latest.refLow"
+                    [high]="item.latest.refHigh"
+                    [unit]="item.unit"
+                  />
+                }
+              </button>
+            }
+          </nav>
+          @if (store.trend(); as trend) {
+            <hh-analyte-trend
+              [trend]="trend"
+              [attr.aria-busy]="store.trendStatus() === 'loading'"
+            />
+          } @else if (store.trendStatus() === 'error') {
+            <hh-error-state
+              [heading]="'labs.error.title' | transloco"
+              [text]="'labs.error.text' | transloco"
+              (retry)="retryTrend()"
+            />
+          } @else {
+            <hh-skeleton [blocks]="skeleton" />
+          }
+        </div>
+      } @else {
+        <hh-empty-state
+          [icon]="icon"
+          [heading]="'labs.empty.title' | transloco"
+          [text]="'labs.empty.text' | transloco"
+        >
+          <a hhStateAction class="btn btn-primary" routerLink="/documents">
+            {{ 'labs.empty.action' | transloco }}
+          </a>
+        </hh-empty-state>
+      }
+    }
+  }
+</div>

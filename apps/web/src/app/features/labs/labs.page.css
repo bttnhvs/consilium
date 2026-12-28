@@ -1,0 +1,71 @@
+/* docs/ux/prototype/src/app.css: Measurements & labs */
+.labs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.analyte-list {
+  display: none;
+  overflow: hidden;
+}
+
+.analyte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.analyte:hover {
+  background: var(--hh-surface-2);
+}
+
+.analyte:focus-visible {
+  outline-offset: -3px;
+}
+
+.analyte[aria-current='true'] {
+  background: var(--hh-accent-soft);
+  box-shadow: inset 3px 0 0 var(--hh-accent);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.latest {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.latest small {
+  margin-left: 4px;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-xs);
+}
+
+.analyte hh-range-bar {
+  grid-column: 1 / -1;
+}
+
+@container app (min-width: 1000px) {
+  .labs-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+  }
+  .analyte-list {
+    display: block;
+  }
+  .analyte-picker {
+    display: none;
+  }
+}

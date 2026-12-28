@@ -95,20 +95,6 @@
   }
 }
 
-.panel-pad {
-  padding: 16px;
-}
-
-@container app (min-width: 900px) {
-  .panel-pad {
-    padding: 20px 24px;
-  }
-}
-
-.section-title {
-  font-size: var(--hh-text-lg);
-}
-
 .summary {
   margin-top: 8px;
   max-width: 68ch;
