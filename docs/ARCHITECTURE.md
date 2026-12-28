@@ -191,9 +191,21 @@ A minta: egy koordinátor irányít, a szakértők párhuzamosan dolgoznak sajá
 3. **Szakértők párhuzamosan.** Mindegyik saját rendszerprompttal és engedélyezett eszközökkel fut, legfeljebb 6 eszközhívási körrel. Kimenetük kötött sémájú: megállapítások, javaslatok, hivatkozások, bizonyosság, figyelmeztető jelek, kérdések az orvosnak.
 4. **Összegzés.** A koordinátor egyetlen választ ír, megnevezi, melyik szakértő mit mondott, és kimondja, ha ellentmondanak egymásnak.
 5. **Biztonsági ellenőrzés.** Külön hívás vizsgálja a kész választ a lenti szabályok szerint; sértésnél átíratja vagy figyelmeztetést tesz elé.
-6. **Streamelés és naplózás.** A kliens SSE-n kapja az eseményeket (`agent_started`, `tool_called`, `agent_finished`, `token`, `citation`, `done`), minden futás `agent_runs` sort kap.
+6. **Streamelés és naplózás.** A kliens SSE-n kapja az eseményeket (`agent_started`, `tool_called`, `agent_finished`, `done`), minden futás `agent_runs` sort kap.
 
 A felület élőben mutatja, melyik szakértő dolgozik és milyen dokumentumot néz éppen. Ez a rendszer leglátványosabb része egy demón.
+
+### Forrásellenőrzés kódból
+
+A szakértő kimenetét nem egy másik modell, hanem kód ellenőrzi, mielőtt bárki látja:
+
+- Minden dokumentumról szóló megállapításhoz szó szerinti idézet kell; a kód megkeresi a hivatkozott dokumentum oldalán. A rossz oldalszámot javítja, a nem létező idézetet elutasítja.
+- A megállapításban szereplő mért értéknek (szám és mértékegység) benne kell lennie az idézetben.
+- Gyógyszer indítására, elhagyására vagy adagmódosítására felszólító mondat nem mehet ki.
+- Hiba esetén a modell egyszer javíthat; ami utána sem áll meg, kimarad, és a válasz jelzi. Ilyenkor a bevezető mondat is elmarad, mert a kihagyott állításra épülhet.
+- A sürgősségi jelet szabályok keresik a kérdésben, modell nélkül, így a figyelmeztetés a válasz előtt megjelenik.
+
+A modell a dokumentumokat csak a futásra érvényes rövid jelekkel (D1, D2) ismeri, valódi azonosítót és `user_id`-t nem kap.
 
 ### Szerepkörök
 
@@ -327,8 +339,9 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `POST /devices/:id/sync`, `DELETE /devices/:id` | Kézi szinkron, leválasztás. |
 |  | `POST /webhooks/:provider` | Gyártói értesítés fogadása, aláírás-ellenőrzéssel. |
 | Ágensek | `GET /agents` | Szakértők listája a registryből. |
-| Beszélgetés | `GET/POST /conversations`, `GET/DELETE /conversations/:id` | Beszélgetések kezelése. |
-|  | `POST /conversations/:id/messages` (SSE válasz) | Kérdés küldése, ágens-események és válasz streamelve. |
+| Beszélgetés | `GET/POST /conversations`, `GET/DELETE /conversations/:id` | Beszélgetések kezelése. A lista a mai hátralévő kérdésszámot is adja. |
+|  | `POST /conversations/:id/messages` (SSE válasz) | Kérdés küldése, ágens-események, a végén a teljes, ellenőrzött válasz. Egyszerre egy kérdés futhat (409), a napi keret után 429 `question_limit`. A futás akkor is befejeződik és mentődik, ha a kliens lecsatlakozik. |
+|  | `POST /conversations/:id/messages/:messageId/retry` (SSE válasz) | Sikertelen kérdés újrafuttatása. A sikertelen kérdés nem számít a keretbe. |
 | Idővonal | `GET /timeline` | Dokumentumok, később mérések és tünetek egy listában, `kind` mezővel. A `from`, `to`, `kinds` szűrő a mérésekkel jön; addig a kliens szűr szakterületre. |
 | Észrevételek | `GET /insights`, `PATCH /insights/:id` | Proaktív észrevételek, olvasottnak jelölés. |
 | Emlékeztetők | CRUD: `/reminders` |  |
@@ -339,7 +352,9 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 
 ### Az SSE-események formátuma
 
-Minden esemény `{ type, runId, agentId?, data }`. Típusok: `router_decision` (választott szakértők), `agent_started`, `tool_called` (eszköz neve és rövid leírás), `agent_finished`, `token` (a végső válasz szövegdarabja), `citation` (document\_id, page\_no, idézet), `safety_notice`, `done`, `error`.
+Minden esemény `{ type, runId, agentId?, data }`. Típusok: `router_decision` (választott szakértők, 5. fázis), `safety_notice` (sürgősségi jel a kérdésben, azonnal), `agent_started`, `tool_called` (eszköz neve és rövid leírás), `agent_finished`, `done` (a teljes kérdés-válasz pár a forrásokkal), `error`.
+
+A válasz szövege nem érkezik darabonként: előbb minden idézetet megkeresünk a hivatkozott oldalon, és csak az ellenőrzött válasz megy ki. Szövegfolyam közben ellenőrizetlen állítás jelenne meg.
 
 ## Frontend
 

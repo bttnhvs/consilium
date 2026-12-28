@@ -39,7 +39,10 @@ export class FakeAgent {
     const [input] = request.content;
     const text = input?.kind === 'text' ? input.text : '';
     const question = text.slice(text.lastIndexOf('<question>'));
-    if (question.toLowerCase().includes(FAKE_FAILURE)) {
+    if (
+      !request.turns?.length &&
+      question.toLowerCase().includes(FAKE_FAILURE)
+    ) {
       this.failures += 1;
       if (this.failures % 2 === 1) {
         throw new LlmUnavailableError('simulated');

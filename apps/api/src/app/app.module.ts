@@ -7,6 +7,7 @@ import { HealthModule } from '../health/health.module';
 import { LoggingModule } from '../logging/logging.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { IngestionModule } from '../ingestion/ingestion.module';
+import { ConversationsModule } from '../modules/conversations/conversations.module';
 import { DocumentsModule } from '../modules/documents/documents.module';
 import { EmbeddingModule } from '../providers/embedding/embedding.module';
 import { SearchModule } from '../modules/search/search.module';
@@ -33,6 +34,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     LabsModule,
     TimelineModule,
     ProfileModule,
+    ConversationsModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
