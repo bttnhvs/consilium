@@ -14,6 +14,8 @@ export function plainText(markdown: string): string {
         .replace(/\*\*|__|`/g, '')
         .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
         .replace(/\s*\|\s*/g, ' · ')
+        // Empty cells at the end of a row.
+        .replace(/(\s*·\s*)+$/, '')
         .trim(),
     )
     .filter((line) => line !== '')

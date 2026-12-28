@@ -14,6 +14,10 @@ describe('snippet', () => {
     );
   });
 
+  it('drops empty cells at the end of a row', () => {
+    expect(plainText('| Ferritin | 34 | |')).toBe('Ferritin · 34');
+  });
+
   it('starts at the line of the match and marks the word', () => {
     expect(snippet(table, ['ferritin'])).toEqual([
       { text: '… ', match: false },
