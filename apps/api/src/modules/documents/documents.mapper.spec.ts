@@ -46,6 +46,7 @@ function row(overrides: Partial<DocumentRow> = {}): DocumentRow {
     summary: extraction.summary,
     extraction,
     userOverrides: {},
+    labsVersion: null,
     processedAt: new Date('2026-11-29T10:00:00Z'),
     createdAt: new Date('2026-11-29T09:59:00Z'),
     updatedAt: new Date('2026-11-29T10:00:00Z'),

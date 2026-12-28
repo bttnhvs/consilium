@@ -20,7 +20,7 @@ Field rules:
 - language: ISO 639-1 code of the document text, e.g. "hu".
 - diagnoses: as written, with the ICD-10 (BNO) code only if printed.
 - medications: only medications the document prescribes or lists as current.
-- labValues: every measured analyte. valueNum is the number with a dot as decimal separator (Hungarian "4,5" becomes 4.5); valueText for non-numeric results ("negatív"). refLow/refHigh from the printed reference range. flag: "low"/"high" when the document marks it or the value is outside the printed range, "normal" when inside, "abnormal" for a marked non-numeric result, null when there is no range.
+- labValues: every measured analyte. name: as printed; when the sample is not blood (urine, stool), start the name with the sample, e.g. "Vizelet glükóz". valueNum is the number with a dot as decimal separator (Hungarian "4,5" becomes 4.5); valueText for non-numeric results ("negatív"). refLow/refHigh from the printed reference range. flag: "low"/"high" when the document marks it or the value is outside the printed range, "normal" when inside, "abnormal" for a marked non-numeric result, null when there is no range.
 - followUps: recommended controls or next steps that are written on the document.
 - summary: 3 to 5 plain-language sentences in the summary language for the patient: what the document is, what was examined, and which results are outside the reference range. Describe, never diagnose; never recommend starting, stopping or changing a medication. Use "may indicate" style wording and suggest asking the doctor where relevant.
 

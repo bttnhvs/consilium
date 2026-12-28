@@ -13,6 +13,8 @@ import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentChunksRepository } from '../modules/documents/document-chunks.repository';
 import { DocumentQueue } from '../modules/documents/documents.service';
 import { EmbeddingService } from '../providers/embedding/embedding.service';
+import { LabsBuilder } from '../modules/labs/labs-builder';
+import { LabsModule } from '../modules/labs/labs.module';
 import { DocumentIndexer, type IndexJob } from './document-indexer';
 import { DocumentProcessor, type ProcessJob } from './document-processor';
 import { UsersRepository } from '../modules/auth/users.repository';
@@ -32,6 +34,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly processor: DocumentProcessor,
     private readonly indexer: DocumentIndexer,
+    private readonly labs: LabsBuilder,
     private readonly chunks: DocumentChunksRepository,
     private readonly queue: DocumentQueue,
     private readonly embeddings: EmbeddingService,
@@ -61,6 +64,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
     );
     this.logger.log({ queue: name }, 'Document worker started');
     await this.enqueueMissing();
+    await this.labs.rebuildOutdated();
   }
 
   /**
@@ -82,7 +86,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
 }
 
 @Module({
-  imports: [DocumentsModule],
+  imports: [DocumentsModule, LabsModule],
   providers: [
     DocumentProcessor,
     DocumentIndexer,

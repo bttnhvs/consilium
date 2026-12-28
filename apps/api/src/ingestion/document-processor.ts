@@ -18,6 +18,7 @@ import { consentAt } from '../modules/auth/ai-consent';
 import { UsersRepository } from '../modules/auth/users.repository';
 import { EmbeddingUnavailableError } from '../providers/embedding/embedding.types';
 import { StorageProvider } from '../providers/storage/storage.provider';
+import { LabsBuilder } from '../modules/labs/labs-builder';
 import { DocumentIndexer } from './document-indexer';
 import {
   AiUnavailableError,
@@ -82,6 +83,7 @@ export class DocumentProcessor {
     private readonly clock: Clock,
     private readonly users: UsersRepository,
     private readonly indexer: DocumentIndexer,
+    private readonly labs: LabsBuilder,
     private readonly queue: DocumentQueue,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -134,6 +136,7 @@ export class DocumentProcessor {
         ...columnsFromExtraction(extraction, latest.userOverrides),
         processingStep: 'indexing',
       });
+      await this.labs.rebuild(userId, documentId);
       await this.index(job);
       await this.set(userId, documentId, {
         status: 'ready',

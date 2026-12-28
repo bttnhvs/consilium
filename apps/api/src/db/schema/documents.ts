@@ -64,6 +64,8 @@ export const documents = pgTable(
       .$type<DocumentOverrides>()
       .notNull()
       .default({}),
+    /** Lab dictionary version the lab_results rows were made with. */
+    labsVersion: integer('labs_version'),
     processedAt: timestamp('processed_at', { withTimezone: true }),
     ...timestamps(),
   },

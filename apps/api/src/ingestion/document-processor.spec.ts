@@ -9,6 +9,7 @@ import type { UsersRepository } from '../modules/auth/users.repository';
 import type { StorageProvider } from '../providers/storage/storage.provider';
 import type { DocumentQueue } from '../modules/documents/documents.service';
 import { EmbeddingUnavailableError } from '../providers/embedding/embedding.types';
+import type { LabsBuilder } from '../modules/labs/labs-builder';
 import type { DocumentIndexer } from './document-indexer';
 import { DocumentProcessor } from './document-processor';
 import {
@@ -63,6 +64,7 @@ function baseRow(): DocumentRow {
     userOverrides: {
       doctor: { value: 'Dr. Minta Béla', editedAt: '2026-11-01T00:00:00Z' },
     },
+    labsVersion: null,
     processedAt: null,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -133,6 +135,7 @@ function setup(
     rebuild: vi.fn().mockResolvedValue(undefined),
     complete: options.embed ?? (async () => undefined),
   };
+  const labs = { rebuild: vi.fn().mockResolvedValue(undefined) };
   const enqueueIndex = vi.fn().mockResolvedValue(undefined);
   const clock = { now: () => new Date('2026-11-29T12:00:00Z') };
 
@@ -152,6 +155,7 @@ function setup(
       }),
     } as unknown as UsersRepository,
     indexer as unknown as DocumentIndexer,
+    labs as unknown as LabsBuilder,
     { enqueueIndex } as unknown as DocumentQueue,
     { LLM_PROVIDER: 'fake' } as AppConfig,
   );
@@ -161,6 +165,7 @@ function setup(
     published,
     storedPages,
     indexer,
+    labs,
     enqueueIndex,
   };
 }
@@ -169,8 +174,9 @@ const job = { userId: USER, documentId: DOC };
 
 describe('DocumentProcessor', () => {
   it('transcribes, extracts, reports progress and ends ready', async () => {
-    const { processor, getRow, published, storedPages } = setup();
+    const { processor, getRow, published, storedPages, labs } = setup();
     await processor.process(job, { final: false });
+    expect(labs.rebuild).toHaveBeenCalledWith(USER, DOC);
 
     expect(
       published.map((e) => [e.status, e.processingStep, e.processedPages]),
