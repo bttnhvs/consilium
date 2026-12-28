@@ -47,6 +47,9 @@ export abstract class DocumentQueue {
     documentId: string,
     reprocess?: boolean,
   ): Promise<void>;
+
+  /** Adds what is missing from the search index; no transcription. */
+  abstract enqueueIndex(userId: string, documentId: string): Promise<void>;
 }
 
 @Injectable()

@@ -52,6 +52,7 @@ export const processingSteps = [
   'queued',
   'transcribing',
   'extracting',
+  'indexing',
 ] as const;
 export const processingStepSchema = z.enum(processingSteps);
 export type ProcessingStep = z.infer<typeof processingStepSchema>;

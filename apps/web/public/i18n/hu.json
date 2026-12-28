@@ -164,7 +164,8 @@
     "step": {
       "queued": "Sorban áll…",
       "transcribing": "Átírás: {{done}}/{{total}} oldal",
-      "extracting": "Adatok kinyerése"
+      "extracting": "Adatok kinyerése",
+      "indexing": "Indexelés a kereséshez"
     },
     "progressLabel": "Feldolgozás",
     "uploading": "Feltöltés: {{name}}",

@@ -20,7 +20,11 @@ export function queryPrompt(query: string): string {
 
 /** Gemini embeddings (EMBEDDING_PROVIDER=gemini). Has a free tier. */
 export class GeminiEmbeddingProvider extends EmbeddingProvider {
-  readonly minSimilarity = 0.7;
+  /**
+   * Measured with `pnpm eval:search` on gemini-embedding-2: unrelated
+   * passages reach 0.67, right ones start at 0.71.
+   */
+  readonly minSimilarity = 0.69;
   private client: GoogleGenAI | null = null;
 
   constructor(private readonly apiKey: string | undefined) {

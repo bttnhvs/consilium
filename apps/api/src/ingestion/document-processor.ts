@@ -13,9 +13,12 @@ import type { DocumentRow, NewDocumentRow } from '../db/schema';
 import { DocumentEvents } from '../modules/documents/document-events.service';
 import { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
 import { DocumentsRepository } from '../modules/documents/documents.repository';
+import { DocumentQueue } from '../modules/documents/documents.service';
 import { consentAt } from '../modules/auth/ai-consent';
 import { UsersRepository } from '../modules/auth/users.repository';
+import { EmbeddingUnavailableError } from '../providers/embedding/embedding.types';
 import { StorageProvider } from '../providers/storage/storage.provider';
+import { DocumentIndexer } from './document-indexer';
 import {
   AiUnavailableError,
   ExtractionStep,
@@ -60,7 +63,7 @@ export function columnsFromExtraction(
 }
 
 /**
- * Runs one document through transcription and extraction
+ * Runs one document through transcription, extraction and indexing
  * (docs/ARCHITECTURE.md, Dokumentum-feldolgozás). Idempotent: pages are
  * replaced, columns overwritten, user corrections never touched, and a
  * document that is already ready is skipped unless reprocessing.
@@ -78,6 +81,8 @@ export class DocumentProcessor {
     private readonly extraction: ExtractionStep,
     private readonly clock: Clock,
     private readonly users: UsersRepository,
+    private readonly indexer: DocumentIndexer,
+    private readonly queue: DocumentQueue,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -127,6 +132,10 @@ export class DocumentProcessor {
       }
       await this.set(userId, documentId, {
         ...columnsFromExtraction(extraction, latest.userOverrides),
+        processingStep: 'indexing',
+      });
+      await this.index(job);
+      await this.set(userId, documentId, {
         status: 'ready',
         processingStep: null,
         processedAt: this.clock.now(),
@@ -141,6 +150,24 @@ export class DocumentProcessor {
       );
     } catch (error) {
       await this.handleFailure(userId, documentId, error, attempt);
+    }
+  }
+
+  /**
+   * Word search is part of "ready". Vectors are best effort: if the
+   * embedding service is down, a separate job adds them later and the
+   * document does not have to be transcribed again.
+   */
+  private async index({ userId, documentId }: ProcessJob): Promise<void> {
+    await this.indexer.rebuild({ userId, documentId });
+    try {
+      await this.indexer.complete({ userId, documentId });
+    } catch (error) {
+      if (!(error instanceof EmbeddingUnavailableError)) {
+        throw error;
+      }
+      this.logger.warn({ documentId }, 'Embedding postponed');
+      await this.queue.enqueueIndex(userId, documentId);
     }
   }
 

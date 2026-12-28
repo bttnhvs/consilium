@@ -20,6 +20,13 @@ export const QUEUES = {
     retryDelay: 15,
     retryBackoff: true,
   },
+  /** Fills in missing vectors; patient, because it waits for a free quota. */
+  documentIndex: {
+    name: 'document.index',
+    retryLimit: 6,
+    retryDelay: 60,
+    retryBackoff: true,
+  },
 } as const;
 
 @Injectable()
@@ -58,8 +65,9 @@ class QueueLifecycle implements OnApplicationShutdown {
           ),
         );
         await boss.start();
-        const { name, ...policy } = QUEUES.documentProcess;
-        await boss.createQueue(name, policy);
+        for (const { name, ...policy } of Object.values(QUEUES)) {
+          await boss.createQueue(name, policy);
+        }
         return boss;
       },
     },

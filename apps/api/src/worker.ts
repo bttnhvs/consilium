@@ -6,6 +6,7 @@ import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './db/database.module';
 import { IngestionModule } from './ingestion/ingestion.module';
 import { LoggingModule } from './logging/logging.module';
+import { EmbeddingModule } from './providers/embedding/embedding.module';
 import { LlmModule } from './providers/llm/llm.module';
 import { QueueModule } from './providers/queue/queue.module';
 import { StorageModule } from './providers/storage/storage.module';
@@ -23,6 +24,7 @@ import { StorageModule } from './providers/storage/storage.module';
     StorageModule,
     QueueModule,
     LlmModule,
+    EmbeddingModule,
     IngestionModule,
   ],
 })

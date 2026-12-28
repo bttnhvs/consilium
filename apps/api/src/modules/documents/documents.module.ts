@@ -2,6 +2,7 @@ import { Inject, Injectable, Module } from '@nestjs/common';
 import type { PgBoss } from 'pg-boss';
 import { Clock } from '../../common/clock';
 import { JOB_QUEUE, QUEUES } from '../../providers/queue/queue.module';
+import { DocumentChunksRepository } from './document-chunks.repository';
 import { DocumentEvents } from './document-events.service';
 import { DocumentPagesRepository } from './document-pages.repository';
 import { DocumentsController } from './documents.controller';
@@ -26,6 +27,14 @@ class PgBossDocumentQueue extends DocumentQueue {
       { singletonKey: documentId },
     );
   }
+
+  async enqueueIndex(userId: string, documentId: string): Promise<void> {
+    await this.boss.send(
+      QUEUES.documentIndex.name,
+      { userId, documentId },
+      { singletonKey: documentId },
+    );
+  }
 }
 
 @Module({
@@ -34,10 +43,17 @@ class PgBossDocumentQueue extends DocumentQueue {
     DocumentsService,
     DocumentsRepository,
     DocumentPagesRepository,
+    DocumentChunksRepository,
     DocumentEvents,
     Clock,
     { provide: DocumentQueue, useClass: PgBossDocumentQueue },
   ],
-  exports: [DocumentsRepository, DocumentPagesRepository, DocumentEvents],
+  exports: [
+    DocumentsRepository,
+    DocumentPagesRepository,
+    DocumentChunksRepository,
+    DocumentEvents,
+    DocumentQueue,
+  ],
 })
 export class DocumentsModule {}

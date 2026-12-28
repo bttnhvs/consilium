@@ -10,13 +10,17 @@ import { Clock } from '../common/clock';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
 import { DocumentsModule } from '../modules/documents/documents.module';
 import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
+import { DocumentChunksRepository } from '../modules/documents/document-chunks.repository';
+import { DocumentQueue } from '../modules/documents/documents.service';
+import { EmbeddingService } from '../providers/embedding/embedding.service';
+import { DocumentIndexer, type IndexJob } from './document-indexer';
 import { DocumentProcessor, type ProcessJob } from './document-processor';
 import { UsersRepository } from '../modules/auth/users.repository';
 import { ModelExtraction, ModelTranscription } from './model-steps';
 import { ExtractionStep, TranscriptionStep } from './steps';
 
 /**
- * Consumes document.process jobs. Runs inside the API process locally
+ * Consumes document.process and document.index jobs. Runs inside the API process locally
  * (WORKER_MODE=inline) or in the separate worker entry point.
  */
 @Injectable()
@@ -27,6 +31,10 @@ export class DocumentWorker implements OnApplicationBootstrap {
     @Inject(JOB_QUEUE) private readonly boss: PgBoss,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly processor: DocumentProcessor,
+    private readonly indexer: DocumentIndexer,
+    private readonly chunks: DocumentChunksRepository,
+    private readonly queue: DocumentQueue,
+    private readonly embeddings: EmbeddingService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -44,7 +52,32 @@ export class DocumentWorker implements OnApplicationBootstrap {
         });
       },
     );
+    await this.boss.work<IndexJob>(
+      QUEUES.documentIndex.name,
+      { batchSize: 1 },
+      async ([job]) => {
+        if (job) await this.indexer.complete(job.data);
+      },
+    );
     this.logger.log({ queue: name }, 'Document worker started');
+    await this.enqueueMissing();
+  }
+
+  /**
+   * Catches up at start: documents from before search existed, a changed
+   * embedding model, or vectors that never got made.
+   */
+  private async enqueueMissing(): Promise<void> {
+    const missing = await this.chunks.documentsToIndex(
+      this.embeddings.model,
+      this.embeddings.providerId,
+    );
+    for (const { userId, documentId } of missing) {
+      await this.queue.enqueueIndex(userId, documentId);
+    }
+    if (missing.length > 0) {
+      this.logger.log({ documents: missing.length }, 'Indexing queued');
+    }
   }
 }
 
@@ -52,6 +85,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
   imports: [DocumentsModule],
   providers: [
     DocumentProcessor,
+    DocumentIndexer,
     DocumentWorker,
     Clock,
     UsersRepository,

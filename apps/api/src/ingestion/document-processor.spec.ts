@@ -7,6 +7,9 @@ import type { DocumentPagesRepository } from '../modules/documents/document-page
 import type { DocumentsRepository } from '../modules/documents/documents.repository';
 import type { UsersRepository } from '../modules/auth/users.repository';
 import type { StorageProvider } from '../providers/storage/storage.provider';
+import type { DocumentQueue } from '../modules/documents/documents.service';
+import { EmbeddingUnavailableError } from '../providers/embedding/embedding.types';
+import type { DocumentIndexer } from './document-indexer';
 import { DocumentProcessor } from './document-processor';
 import {
   AiUnavailableError,
@@ -72,6 +75,7 @@ function setup(
     extract?: () => Promise<Extraction>;
     row?: Partial<DocumentRow>;
     consentFor?: AiProvider;
+    embed?: () => Promise<void>;
   } = {},
 ) {
   let row: DocumentRow | undefined = { ...baseRow(), ...options.row };
@@ -125,6 +129,11 @@ function setup(
   const extractionStep = {
     extract: options.extract ?? (async () => extraction),
   };
+  const indexer = {
+    rebuild: vi.fn().mockResolvedValue(undefined),
+    complete: options.embed ?? (async () => undefined),
+  };
+  const enqueueIndex = vi.fn().mockResolvedValue(undefined);
   const clock = { now: () => new Date('2026-11-29T12:00:00Z') };
 
   const processor = new DocumentProcessor(
@@ -142,9 +151,18 @@ function setup(
         aiConsentProvider: options.consentFor ?? 'fake',
       }),
     } as unknown as UsersRepository,
+    indexer as unknown as DocumentIndexer,
+    { enqueueIndex } as unknown as DocumentQueue,
     { LLM_PROVIDER: 'fake' } as AppConfig,
   );
-  return { processor, getRow: () => row, published, storedPages };
+  return {
+    processor,
+    getRow: () => row,
+    published,
+    storedPages,
+    indexer,
+    enqueueIndex,
+  };
 }
 
 const job = { userId: USER, documentId: DOC };
@@ -161,6 +179,7 @@ describe('DocumentProcessor', () => {
       ['processing', 'transcribing', 1],
       ['processing', 'transcribing', 2],
       ['processing', 'extracting', 2],
+      ['processing', 'indexing', 2],
       ['ready', null, 2],
     ]);
     expect(storedPages[0]).toHaveLength(2);
@@ -226,6 +245,18 @@ describe('DocumentProcessor', () => {
     await processor.process(job, { final: true });
     expect(getRow()?.status).toBe('failed');
     expect(getRow()?.failureCode).toBe('ai_unavailable');
+  });
+
+  it('is ready without vectors when embedding is down, and queues them', async () => {
+    const { processor, getRow, indexer, enqueueIndex } = setup({
+      embed: async () => {
+        throw new EmbeddingUnavailableError('api 429');
+      },
+    });
+    await processor.process(job, { final: false });
+    expect(indexer.rebuild).toHaveBeenCalledTimes(1);
+    expect(getRow()?.status).toBe('ready');
+    expect(enqueueIndex).toHaveBeenCalledWith(USER, DOC);
   });
 
   it('skips a ready document unless reprocessing', async () => {

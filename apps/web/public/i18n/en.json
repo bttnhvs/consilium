@@ -164,7 +164,8 @@
     "step": {
       "queued": "Queued…",
       "transcribing": "Transcribing: page {{done}} of {{total}}",
-      "extracting": "Extracting data"
+      "extracting": "Extracting data",
+      "indexing": "Indexing for search"
     },
     "progressLabel": "Processing",
     "uploading": "Uploading: {{name}}",

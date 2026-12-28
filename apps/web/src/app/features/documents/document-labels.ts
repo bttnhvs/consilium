@@ -78,7 +78,9 @@ export function rowProgress(doc: DocumentListItemDto): RowProgress {
         percent: 10 + Math.round((doc.processedPages / total) * 70),
       };
     case 'extracting':
-      return { key: 'documents.step.extracting', params: {}, percent: 88 };
+      return { key: 'documents.step.extracting', params: {}, percent: 85 };
+    case 'indexing':
+      return { key: 'documents.step.indexing', params: {}, percent: 95 };
     default:
       return { key: 'documents.step.queued', params: {}, percent: 5 };
   }
