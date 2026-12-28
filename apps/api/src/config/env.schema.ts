@@ -1,5 +1,6 @@
 import { aiProviders } from '@consilium/shared';
 import { z } from 'zod';
+import { embeddingProviders } from '../providers/embedding/embedding.types';
 
 /** Optional variable: an empty value in .env counts as unset. */
 const optionalText = z.preprocess(
@@ -55,6 +56,16 @@ export const envSchema = z
     LLM_MODEL_STANDARD: optionalText,
     LLM_MODEL_DEEP: optionalText,
 
+    /**
+     * Embedding vendor for search. Unset: follows LLM_PROVIDER (Claude has
+     * no embeddings, so anthropic pairs with gemini).
+     */
+    EMBEDDING_PROVIDER: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.enum(embeddingProviders).optional(),
+    ),
+    EMBEDDING_MODEL: optionalText,
+
     // Object storage (S3-compatible)
     S3_ENDPOINT: z.url(),
     S3_REGION: z.string().min(1).default('us-east-1'),
@@ -79,6 +90,13 @@ export const envSchema = z
         message: 'dev-only value',
       });
     }
+    if (env.EMBEDDING_PROVIDER === 'fake') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMBEDDING_PROVIDER'],
+        message: 'dev-only value',
+      });
+    }
     for (const [name, devValue] of Object.entries(DEV_ONLY_SECRETS)) {
       if (env[name as keyof typeof DEV_ONLY_SECRETS] === devValue) {
         ctx.addIssue({
@@ -88,7 +106,13 @@ export const envSchema = z
         });
       }
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    EMBEDDING_PROVIDER:
+      env.EMBEDDING_PROVIDER ??
+      (env.LLM_PROVIDER === 'fake' ? ('fake' as const) : ('gemini' as const)),
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 

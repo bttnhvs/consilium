@@ -57,6 +57,18 @@ describe('parseEnv', () => {
     ).toThrow(/LLM_PROVIDER/);
   });
 
+  it('pairs the embedding provider with the model provider', () => {
+    const provider = (vars: Record<string, string>) =>
+      parseEnv({ ...required, ...vars }).EMBEDDING_PROVIDER;
+    expect(provider({ LLM_PROVIDER: 'fake' })).toBe('fake');
+    expect(provider({ LLM_PROVIDER: 'gemini' })).toBe('gemini');
+    expect(provider({ LLM_PROVIDER: 'anthropic' })).toBe('gemini');
+    expect(provider({ EMBEDDING_PROVIDER: 'fake' })).toBe('fake');
+    expect(() =>
+      provider({ NODE_ENV: 'production', EMBEDDING_PROVIDER: 'fake' }),
+    ).toThrow(/EMBEDDING_PROVIDER/);
+  });
+
   it('names the invalid variables without echoing their values', () => {
     try {
       parseEnv({
