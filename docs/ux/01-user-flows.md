@@ -76,7 +76,7 @@ flowchart TD
 flowchart LR
   A[Search field in top bar or Documents] --> B[Type: 'ferritin' or 'when was my thyroid checked']
   B --> C[Results: title, date, highlighted snippet]
-  C --> D[Filter: type, specialty, year]
+  C --> D[Filter: type, specialty, period]
   C --> E[Open result]
   E --> F[Document viewer opens on the matching page, line highlighted]
 ```
@@ -86,7 +86,7 @@ flowchart LR
 | 1 | Search field (desktop top bar; mobile search icon) | Debounced query, 250 ms |
 | 2 | Result count and snippets with the matching words highlighted | Hybrid search: full-text + vector, merged with RRF |
 | 3 | Filter chips with counts | Filters applied server-side |
-| 4 | Viewer opens at the page of the hit, matched line highlighted | `GET /documents/:id` + page |
+| 4 | Viewer opens at the page of the hit (the matched line is highlighted from Phase 4) | `GET /documents/:id` + page |
 
 **States:** no results ("Try a shorter phrase or clear the filters" + button), slow search (skeleton rows after 400 ms), error with retry.
 

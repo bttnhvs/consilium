@@ -525,3 +525,24 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
 .search-field input { align-self: stretch; }
 .lab-table button.link { min-height: 44px; text-align: left; }
 .skip { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---------- Search ---------- */
+.search-page-field { display: flex; }
+.search-filters { display: grid; gap: 12px; }
+.search-selects { display: flex; flex-wrap: wrap; gap: 12px; }
+.search-selects label { display: grid; gap: 4px; flex: 1 1 140px; max-width: 220px; font-size: var(--hh-text-sm); color: var(--hh-ink-2); }
+.search-selects select { min-height: 44px; padding: 0 10px; border: 1px solid var(--hh-line-control); border-radius: var(--hh-radius-md); background: var(--hh-surface); color: var(--hh-ink); font: inherit; font-size: var(--hh-text-md); }
+.search-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-notice { display: flex; gap: 8px; align-items: start; padding: 10px 14px; border-radius: var(--hh-radius-md); background: var(--hh-info-soft); color: var(--hh-ink); font-size: var(--hh-text-sm); }
+.search-notice .i { color: var(--hh-info); flex: none; margin-top: 2px; }
+.hit-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 14px; color: inherit; text-decoration: none; }
+.hit-row:hover { background: var(--hh-surface-2); }
+.hit-main { display: grid; gap: 4px; min-width: 0; }
+.hit-title { font-weight: var(--hh-weight-semibold); }
+.hit-meta, .hit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--hh-ink-3); font-size: var(--hh-text-sm); }
+.hit-snippet { color: var(--hh-ink-2); overflow-wrap: anywhere; }
+.hit-snippet mark { background: var(--hh-accent-soft); color: var(--hh-ink); font-weight: var(--hh-weight-semibold); border-radius: 2px; padding: 0 1px; }
+.hit-page { display: inline-flex; align-items: center; gap: 4px; color: var(--hh-ink-2); font-weight: var(--hh-weight-semibold); }
+.hit-side { align-self: center; color: var(--hh-ink-3); }
+/* Wide layout: the top bar already holds the search field. */
+@container app (min-width: 900px) { .search-page-field { display: none; } }

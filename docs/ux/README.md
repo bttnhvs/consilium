@@ -34,7 +34,8 @@ Things to try:
 4. Dokumentumok → choose any file: the processing steps run, then the row asks you to check the data.
 5. Dokumentumok → the failed `beutalo_szkennelt.jpg` row → "Újra".
 6. Open the October lab document → "Javítás" on the doctor's name → save: the field shows "Kézzel javítva".
-7. Mérések → switch metric and period; Labortrendek → pick an analyte.
+7. Search "ferritin", then "zsibbad a kezem": exact words are marked, hits by meaning carry a tag.
+8. Mérések → switch metric and period; Labortrendek → pick an analyte.
 
 All data is fictional. The demo patient, institutions, doctors and values are invented.
 
@@ -55,4 +56,4 @@ Approved on: ____________ by: ____________
 
 - Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
 - Xiaomi scale via Zepp Life may not reach Health Connect; the Devices screen design depends on that answer (see ARCHITECTURE.md).
-- Screens not designed yet: search results, timeline, photo diary, devices, profile, settings, onboarding (consent and profile steps), Android-only capture and permission screens. Sign-in and registration were added in Phase 0, see `05-screens.md`.
+- Screens not designed yet: timeline, photo diary, devices, profile, settings, onboarding (consent and profile steps), Android-only capture and permission screens. Sign-in and registration were added in Phase 0 and search results in Phase 2, see `05-screens.md`.

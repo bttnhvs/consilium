@@ -29,6 +29,7 @@ const sp = id => SPECIALISTS[id];
 const S = {
   view: 'desktop', theme: 'light', state: 'normal',
   docFilter: 'all', docQuery: '',
+  search: { q: '', type: 'all', sp: '', when: '', wordsOnly: false },
   uploads: [], failedFixed: false,
   doc: { page: 1, edited: {} },
   measure: { metric: 'weight', days: 30 },
@@ -158,6 +159,8 @@ const STATE_COPY = {
                error: ['Nem sikerült betölteni az áttekintést', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
   documents: { empty: ['Még nincs feltöltött dokumentumod', 'Fotózd le vagy töltsd fel az első leleted. A feldolgozás pár percig tart, utána kereshetsz benne és kérdezhetsz róla.', 'Első lelet feltöltése', '#documents'],
                error: ['Nem sikerült betölteni a dokumentumokat', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
+  search: { empty: ['Még nincs miben keresni', 'Tölts fel egy leletet, és a feldolgozás után a szövegében is kereshetsz, akkor is, ha lefotóztad.', 'Első lelet feltöltése', '#documents'],
+            error: ['Nem sikerült a keresés', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] },
   doc: { empty: ['Ez a dokumentum már nem létezik', 'Lehet, hogy törölted. A többi dokumentumod a listában van.', 'Vissza a dokumentumokhoz', '#documents'],
          error: ['Nem sikerült megnyitni a dokumentumot', 'Az eredeti fájl most nem érhető el. Próbáld újra pár perc múlva.'] },
   consult: { empty: ['Kérdezz az egészségügyi adataidról', 'A szakértők a feltöltött leleteidből és a méréseidből válaszolnak, és minden állítás mellé odateszik a forrást.', null, null],
@@ -337,6 +340,71 @@ function labRowsFor(docId, page) {
   (LAB_EXTRA[docId]?.[`p${page}`] || []).forEach(r => rows.push({ key: '', name: r[0], v: r[1], unit: r[2], ref: r[3], flag: '' }));
   return rows;
 }
+/* ---------- search ---------- */
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const SEARCH_EXAMPLES = ['ferritin', 'mikor nézték a pajzsmirigyemet?', 'zsibbad a kezem'];
+/* Highlights words that start with a query word, ignoring accents. */
+function markWords(text, words) {
+  return text.split(/(\s+)/).map(w => (words.some(q => fold(w).replace(/^[^\p{L}\p{N}]+/u, '').startsWith(q)) ? `<mark>${esc(w)}</mark>` : esc(w))).join('');
+}
+function searchHits() {
+  const words = fold(S.search.q).split(/[^\p{L}\p{N}-]+/u).filter(w => w.length > 2);
+  const byDoc = new Map();
+  PASSAGES.forEach(p => {
+    const d = docById(p.doc);
+    const text = fold(p.text + ' ' + d.title);
+    const word = words.some(w => text.split(/[^\p{L}\p{N}-]+/u).some(t => t.startsWith(w)));
+    const meaning = !S.search.wordsOnly && p.means.some(m => words.some(w => w.startsWith(fold(m))));
+    if (!word && !meaning) return;
+    const hit = { ...p, d, words, meaning: !word };
+    const seen = byDoc.get(p.doc);
+    if (seen) seen.more += 1; else byDoc.set(p.doc, { ...hit, more: 0 });
+  });
+  return [...byDoc.values()].sort((a, b) => a.meaning - b.meaning);
+}
+function hitRow(h) {
+  const s = sp(h.d.sp);
+  return `<a class="hit-row" href="#doc-${h.doc}" data-hit-page="${h.page}"><span class="doc-thumb ${s.cls}" aria-hidden="true"><span class="stripe"></span></span>
+    <span class="hit-main"><span class="hit-title">${esc(h.d.title)}</span>
+    <span class="hit-meta"><span>${DOC_TYPES[h.d.type]}</span><span>${fmtDate(h.d.date)}</span><span>${esc(h.d.inst)}</span></span>
+    <span class="hit-snippet">${markWords(h.text, h.words)}</span>
+    <span class="hit-foot"><span class="hit-page">${icon('file', 'sm')}${h.page}. oldal</span>${h.meaning ? '<span class="tag tag-info">Jelentés alapján</span>' : ''}${h.more ? `<span>+${h.more} további találat ebben a dokumentumban</span>` : ''}</span></span>
+    <span class="hit-side">${icon('chevron-right')}</span></a>`;
+}
+function renderSearch() {
+  const f = S.search;
+  const q = f.q.trim();
+  const groups = { all: 'Mind', lab: 'Labor', discharge: 'Zárójelentés', imaging: 'Képalkotó', outpatient: 'Ambuláns', other: 'Egyéb' };
+  const typeKey = d => (['lab', 'discharge', 'imaging', 'outpatient'].includes(d.type) ? d.type : 'other');
+  const from = { '3m': 3, '1y': 12, '5y': 60 }[f.when];
+  const since = from ? new Date(TODAY.getFullYear(), TODAY.getMonth() - from, TODAY.getDate()) : null;
+  const base = q ? searchHits().filter(h => (!f.sp || h.d.sp === f.sp) && (!since || D(h.d.date) >= since)) : [];
+  const list = base.filter(h => f.type === 'all' || typeKey(h.d) === f.type);
+  const filtered = f.type !== 'all' || f.sp || f.when;
+  const specs = [...new Set(DOCUMENTS.map(d => d.sp))];
+  const field = `<form class="search-field search-page-field" role="search" data-action="search-page">${icon('search')}<label class="sr-only" for="page-q">Keresés a leleteidben</label>
+      <input id="page-q" type="search" placeholder="pl. ferritin vagy zsibbad a kezem" value="${esc(f.q)}" data-searchq autocomplete="off"></form>`;
+  const head = `<div class="screen-head"><div><h1 tabindex="-1">Keresés</h1>${q ? '' : '<p>Írj be egy szót, vagy kérdezz a saját szavaiddal. A befotózott leletek szövegében is keres.</p>'}</div></div>${field}`;
+  if (!q) {
+    return `<div class="screen">${head}<section aria-labelledby="ex-h"><h2 class="year-label" id="ex-h">Próbáld ki</h2>
+      <div class="search-examples">${SEARCH_EXAMPLES.map(x => `<button class="btn btn-secondary" data-search-example="${esc(x)}">${icon('search', 'sm')}${esc(x)}</button>`).join('')}</div></section></div>`;
+  }
+  const filters = `<div class="search-filters">
+      <div class="chip-row" role="group" aria-label="Szűrés típus szerint">${Object.entries(groups).map(([k, v]) => {
+        const n = k === 'all' ? base.length : base.filter(h => typeKey(h.d) === k).length;
+        return n || k === 'all' || k === f.type ? `<button class="chip" aria-pressed="${f.type === k}" data-search-type="${k}">${v} <span class="count">${n}</span></button>` : ''; }).join('')}</div>
+      <div class="search-selects">
+        <label>Szakterület<select data-search-set="sp"><option value="">Mind</option>${specs.map(id => `<option value="${id}" ${f.sp === id ? 'selected' : ''}>${esc(sp(id).name)}</option>`).join('')}</select></label>
+        <label>Időszak<select data-search-set="when">${[['', 'Bármikor'], ['3m', 'Elmúlt 3 hónap'], ['1y', 'Elmúlt 1 év'], ['5y', 'Elmúlt 5 év']].map(([v, l]) => `<option value="${v}" ${f.when === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div></div>`;
+  const notice = f.wordsOnly ? `<p class="search-notice" role="status">${icon('info', 'sm')}<span>Most csak szó szerint tudunk keresni, jelentés alapján nem. Próbálj a leletben szereplő szavakat.</span></p>` : '';
+  const result = list.length
+    ? `<section aria-labelledby="hits-h"><h2 class="year-label" id="hits-h" role="status">${list.length} dokumentum erre: „${esc(q)}”</h2><div class="panel rows">${list.map(hitRow).join('')}</div></section>`
+    : `<div class="panel state" role="status"><div class="ico-wrap">${icon('search')}</div><h2>Nincs találat</h2><p>${filtered ? 'Kapcsold ki a szűrőket, vagy próbálj rövidebb kifejezést.' : 'Próbálj rövidebb kifejezést, vagy írd le másképp.'}</p>${filtered ? '<button class="btn btn-secondary" data-action="clear-search-filters">Szűrők törlése</button>' : ''}</div>`;
+  return `<div class="screen">${head}${filters}${notice}${result}
+    <p class="small faint"><button class="link" data-action="toggle-words-only">Prototípus: ${f.wordsOnly ? 'teljes keresés' : 'csak szó szerinti keresés'} bemutatása</button></p></div>`;
+}
+
 function paper(docId, page, hl = '') {
   const d = docById(docId);
   const head = `<div class="p-head"><span><b>${esc(d.inst)}</b><br>Fiktív intézmény, demo adat</span><span style="text-align:right">${page}/${d.pages}. oldal</span></div>`;
@@ -600,6 +668,7 @@ function renderLabs() {
 const ROUTES = {
   dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
   documents: { title: 'Dokumentumok', nav: 'documents', render: renderDocuments },
+  search: { title: 'Keresés', nav: 'search', render: renderSearch },
   consult: { title: 'Konzultáció', nav: 'consult', render: () => renderConsult(false) },
   measurements: { title: 'Mérések', nav: 'measurements', render: renderMeasurements },
   labs: { title: 'Labortrendek', nav: 'labs', render: renderLabs }
@@ -705,6 +774,10 @@ document.addEventListener('click', e => {
   if (ds.metric) { S.measure.metric = ds.metric; return; }
   if (ds.metricTab) { S.measure.metric = ds.metricTab; render(); return; }
   if (ds.days) { S.measure.days = +ds.days; render(); return; }
+  if (ds.hitPage) { S.doc.page = +ds.hitPage; S.doc.hl = ''; return; }
+  if (ds.searchType) { S.search.type = ds.searchType; render(); return; }
+  if (ds.searchExample) { S.search.q = ds.searchExample; $('#global-q').value = S.search.q; render(); return; }
+  if (ds.openSearch) { closeDrawer(); location.hash = 'search'; return; }
   if (ds.docfilter) { S.docFilter = ds.docfilter; render(); return; }
   if (ds.page && el.closest('.viewer')) { S.doc.page += +ds.page; S.doc.hl = ''; render(); return; }
   if (ds.mode) { S.consult.mode = ds.mode; S.consult.run = null; render(); return; }
@@ -728,6 +801,8 @@ document.addEventListener('click', e => {
     case 'retry-doc': { const fake = { status: 'processing' }; S.failedFixed = true; S.uploads.unshift(Object.assign(fake, { id: 'retry', title: 'beutalo_szkennelt.jpg', sp: 'gp', progress: 40, stepLabel: 'Újrafeldolgozás' }));
       S.failedFixed = false; render(); setTimeout(() => { S.uploads = S.uploads.filter(u => u !== fake); S.failedFixed = true; render(); toast('Sikerült kiolvasni. Ellenőrizd a kinyert adatokat.'); }, reduceMotion() ? 0 : 2200); break; }
     case 'clear-doc-filter': S.docFilter = 'all'; S.docQuery = ''; render(); break;
+    case 'clear-search-filters': Object.assign(S.search, { type: 'all', sp: '', when: '' }); render(); break;
+    case 'toggle-words-only': S.search.wordsOnly = !S.search.wordsOnly; render(); break;
     case 'edit-field': S.doc.editing = true; render(); $('#fld')?.focus(); break;
     case 'reprocess': toast('Újrafeldolgozás elindítva. A kézzel javított mezőid megmaradnak.'); break;
     case 'replay': playRun(); break;
@@ -746,12 +821,18 @@ document.addEventListener('submit', e => {
   if (f.dataset.action === 'send') { const v = $('#composer-in').value.trim(); if (!v) { $('#composer-in').focus(); return; } playRun(v); toast('A prototípus egy előre rögzített választ mutat.'); }
   if (f.dataset.action === 'save-field') { const id = currentRoute().id; S.doc.edited[id] = $('#fld').value; S.doc.editing = false; render(); toast('Mentve. Újrafeldolgozáskor sem írja felül a rendszer.'); }
   if (f.dataset.action === 'save-measure') { closeDrawer(); toast('Mérés mentve, forrás: kézi bevitel.'); }
-  if (f.dataset.action === 'search') { const v = $('#global-q').value.trim(); S.docQuery = v; S.docFilter = 'all'; if (location.hash !== '#documents') location.hash = 'documents'; else render(); }
+  if (f.dataset.action === 'search') { Object.assign(S.search, { q: $('#global-q').value.trim(), type: 'all', sp: '', when: '' }); if (location.hash !== '#search') location.hash = 'search'; else render(); }
 });
 document.addEventListener('input', e => {
   if (e.target.matches('[data-docq]')) { S.docQuery = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#doc-q'); i.focus(); i.setSelectionRange(pos, pos); }
 });
+document.addEventListener('input', e => {
+  if (!e.target.matches('[data-searchq]')) return;
+  S.search.q = e.target.value; $('#global-q').value = S.search.q;
+  const pos = e.target.selectionStart; render(); const i = $('#page-q'); i.focus(); i.setSelectionRange(pos, pos);
+});
 document.addEventListener('change', e => {
+  if (e.target.matches('[data-search-set]')) { const k = e.target.dataset.searchSet; S.search[k] = e.target.value; render(); $(`[data-search-set="${k}"]`)?.focus(); return; }
   if (e.target.matches('[data-upload]')) { Array.from(e.target.files).forEach(f => simulateUpload(f.name)); e.target.value = ''; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
@@ -764,7 +845,7 @@ function setProto(k, v) { S[k] = v; $$(`[data-proto^="${k}:"]`).forEach(b => b.s
 
 function openMenu() {
   const items = [['search', 'Keresés'], ['timeline', 'Idővonal'], ['image', 'Fotónapló'], ['phone', 'Eszközök'], ['user', 'Profil'], ['settings', 'Beállítások']];
-  openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l]) => `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`).join('')}</nav>`);
+  openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l]) => (i === 'search' ? `<button class="nav-link" data-open-search="1">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
 }
 function openMeasureForm() {
   openDrawer('Mérés hozzáadása', `<form class="panel panel-pad" data-action="save-measure" style="display:grid;gap:14px">

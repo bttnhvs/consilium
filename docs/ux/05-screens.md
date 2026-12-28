@@ -153,6 +153,33 @@ The consent, profile and "add data now?" steps of Flow 1 come with the phases th
 
 ---
 
+## 8. Keresés `/search`
+
+**Job:** find the right page by an exact word or by describing it.
+
+| Block | Narrow | Wide (≥ 900 px) |
+| --- | --- | --- |
+| Search field | On the page, under the title | The top bar field; the page does not repeat it |
+| Before a query | One line on what can be typed, three example searches as buttons | Same |
+| Type filter | Chips with counts, only types that have a hit; scrolls sideways | One row |
+| "Szakterület" and "Időszak" | Two labelled selects side by side | Same, max 220 px each |
+| Results | One row per document, best passage first | Same |
+
+**Result row** (`hh-search-hit`): type stripe, title, type + date + institution, the passage with the matching words marked, page number, "+2 további találat ebben a dokumentumban". The whole row is one link; it opens the document at that page. A hit found by meaning only has no marked words, so it carries the tag "Jelentés alapján" to explain why it is there.
+
+- Typing searches after a 250 ms pause; Enter searches at once. The query and filters live in the URL, so Back and reload keep them.
+- Marked words use `--hh-accent-soft` plus semibold, so colour is not the only cue.
+- Marking the line on the original page comes with citations in Phase 4; until then the viewer opens at the right page.
+
+**States**
+- Searching: skeleton rows after 400 ms; previous results stay until then.
+- No result: "Nincs találat. Próbálj rövidebb kifejezést, vagy írd le másképp." With filters on: "Kapcsold ki a szűrőket, vagy próbálj rövidebb kifejezést." + "Szűrők törlése".
+- Words only (no AI consent, or the embedding service is unavailable): a notice above the results, "Most csak szó szerint tudunk keresni, jelentés alapján nem. Próbálj a leletben szereplő szavakat."
+- No documents yet: "Még nincs miben keresni" + "Első lelet feltöltése".
+- Error: "Nem sikerült a keresés" + "Újrapróbálás".
+
+---
+
 ## Not in the prototype yet
 
-Search results page, Timeline, Photo diary, Devices, Profile, Settings, onboarding (flow 1) and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
+Timeline, Photo diary, Devices, Profile, Settings, onboarding (flow 1) and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.

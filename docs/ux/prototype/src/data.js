@@ -39,6 +39,20 @@ const DOCUMENTS = [
     summary: 'Beutaló kézsebészeti vizsgálatra jobb kéz zsibbadása miatt.' }
 ];
 
+/* Search passages: one text chunk each. `means` simulates the meaning-based (vector) half of the search. */
+const PASSAGES = [
+  { doc: 'lab-2026-10', page: 1, text: 'Ferritin 15 µg/l, referencia 15–150. Vas (szérum) 9,8 µmol/l, referencia 9–30. Hemoglobin 121 g/l.', means: ['vashiány', 'fáradt', 'vérszegény'] },
+  { doc: 'lab-2026-10', page: 2, text: 'TSH 2,4 mIU/l, referencia 0,4–4,0. B12-vitamin 318 pmol/l. Koleszterin (összes) 4,6 mmol/l.', means: ['pajzsmirigy', 'vérzsír'] },
+  { doc: 'lab-2026-03', page: 1, text: 'Ferritin 22 µg/l, referencia 15–150. 25-OH-D-vitamin 41 nmol/l, referencia 75–250.', means: ['vashiány', 'vérszegény'] },
+  { doc: 'lab-2026-03', page: 2, text: 'TSH 2,2 mIU/l, referencia 0,4–4,0. B12-vitamin 342 pmol/l.', means: ['pajzsmirigy'] },
+  { doc: 'lab-2025-09', page: 1, text: 'Ferritin 34 µg/l. D3-vitamin (25-OH) 58 nmol/l. TSH 1,9 mIU/l. Koleszterin (összes) 4,4 mmol/l.', means: ['pajzsmirigy', 'vérzsír'] },
+  { doc: 'hand-2026-06', page: 1, text: 'Jobb oldali kéztőalagút-felszabadítás helyi érzéstelenítésben. Kézsebészeti kontroll 6 hónap múlva.', means: ['zsibbad', 'csukló', 'műtöttek'] },
+  { doc: 'mri-2026-04', page: 1, text: 'Csukló MR, jobb oldal. A nervus medianus a kéztőalagútban megvastagodott. Csonteltérés nem látható.', means: ['zsibbad'] },
+  { doc: 'rehab-2026-06', page: 1, text: 'Gyógytorna a jobb csukló műtétje után: ín- és idegcsúsztató gyakorlatok hat héten át.', means: ['zsibbad', 'műtöttek'] },
+  { doc: 'derm-2026-08', page: 1, text: 'Dermatoszkópos anyajegyszűrés. Kontroll 12 hónap múlva javasolt.', means: ['bőr'] },
+  { doc: 'ref-2025-08', page: 1, text: 'Beutaló kézsebészeti vizsgálatra a jobb kéz zsibbadása miatt.', means: ['csukló'] }
+];
+
 /* Lab history. Two institutions name the same analyte differently: normalisation joins them. */
 const LAB_SERIES = {
   vitd: { name: 'D-vitamin (25-OH)', unit: 'nmol/l', lo: 75, hi: 250, decimals: 0, points: [
