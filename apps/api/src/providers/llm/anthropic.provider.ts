@@ -5,9 +5,11 @@ import {
   LlmRefusalError,
   type LlmRequest,
   type LlmResponse,
+  type LlmTurn,
   LlmUnavailableError,
   parseJson,
 } from './llm.types';
+import { toJSONSchema } from 'zod/v4/core';
 import { structuredOutput } from './output-format';
 
 /** Server-side fallback on a refusal (server-defined per model). */
@@ -24,6 +26,27 @@ function toBlock(part: LlmContent): Anthropic.Beta.BetaContentBlockParam {
           data: part.data.toString('base64'),
         },
       };
+}
+
+function toMessage(turn: LlmTurn): Anthropic.Beta.BetaMessageParam {
+  switch (turn.kind) {
+    case 'model':
+      return {
+        role: 'assistant',
+        content: turn.raw as Anthropic.Beta.BetaContentBlockParam[],
+      };
+    case 'tool_results':
+      return {
+        role: 'user',
+        content: turn.results.map(({ id, result }) => ({
+          type: 'tool_result',
+          tool_use_id: id,
+          content: JSON.stringify(result),
+        })),
+      };
+    case 'user':
+      return { role: 'user', content: turn.text };
+  }
 }
 
 /** Claude API (LLM_PROVIDER=anthropic). Paid; off by default. */
@@ -53,10 +76,19 @@ export class AnthropicProvider extends LlmProvider {
       const failure = new LlmUnavailableError('output truncated');
       return { ...base, output: null, failure };
     }
-    const text = response.content
+    const raw = response.content;
+    const toolCalls = raw.flatMap((block) =>
+      block.type === 'tool_use'
+        ? [{ id: block.id, name: block.name, args: block.input }]
+        : [],
+    );
+    if (toolCalls.length > 0) {
+      return { ...base, output: null, failure: null, toolCalls, raw };
+    }
+    const text = raw
       .map((block) => (block.type === 'text' ? block.text : ''))
       .join('');
-    return { ...base, ...parseJson(text) };
+    return { ...base, ...parseJson(text), raw };
   }
 
   private async call(request: LlmRequest) {
@@ -75,7 +107,25 @@ export class AnthropicProvider extends LlmProvider {
             cache_control: { type: 'ephemeral' },
           },
         ],
-        messages: [{ role: 'user', content: request.content.map(toBlock) }],
+        messages: [
+          { role: 'user', content: request.content.map(toBlock) },
+          ...(request.turns ?? []).map(toMessage),
+        ],
+        ...(request.tools?.length && {
+          tools: request.tools.map((tool) => ({
+            name: tool.name,
+            description: tool.description,
+            input_schema: toJSONSchema(
+              tool.parameters,
+            ) as Anthropic.Beta.BetaTool.InputSchema,
+          })),
+          tool_choice: {
+            type:
+              request.allowTools === false
+                ? ('none' as const)
+                : ('auto' as const),
+          },
+        }),
         output_config: {
           effort: request.effort,
           format: structuredOutput(request.schema),

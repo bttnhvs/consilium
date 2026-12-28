@@ -1,6 +1,8 @@
 import {
   ApiError,
+  type Content,
   FinishReason,
+  FunctionCallingConfigMode,
   type GenerateContentParameters,
   type GenerateContentResponse,
   GoogleGenAI,
@@ -13,6 +15,7 @@ import {
   LlmRefusalError,
   type LlmRequest,
   type LlmResponse,
+  type LlmTurn,
   LlmUnavailableError,
   parseJson,
 } from './llm.types';
@@ -31,6 +34,23 @@ const REFUSALS = new Set<string>([
   FinishReason.SPII,
 ]);
 
+function toContent(turn: LlmTurn): Content {
+  switch (turn.kind) {
+    case 'model':
+      // Unchanged: it carries the thought signatures the API asks back.
+      return turn.raw as Content;
+    case 'tool_results':
+      return {
+        role: 'user',
+        parts: turn.results.map(({ id, name, result }) => ({
+          functionResponse: { id, name, response: result },
+        })),
+      };
+    case 'user':
+      return { role: 'user', parts: [{ text: turn.text }] };
+  }
+}
+
 export function geminiRequest(request: LlmRequest): GenerateContentParameters {
   return {
     model: request.model,
@@ -48,6 +68,7 @@ export function geminiRequest(request: LlmRequest): GenerateContentParameters {
               },
         ),
       },
+      ...(request.turns ?? []).map(toContent),
     ],
     config: {
       systemInstruction: request.system,
@@ -55,6 +76,25 @@ export function geminiRequest(request: LlmRequest): GenerateContentParameters {
       responseJsonSchema: geminiSchema(request.schema),
       maxOutputTokens: request.maxTokens,
       thinkingConfig: { thinkingLevel: THINKING[request.effort] },
+      ...(request.tools?.length && {
+        tools: [
+          {
+            functionDeclarations: request.tools.map((tool) => ({
+              name: tool.name,
+              description: tool.description,
+              parametersJsonSchema: geminiSchema(tool.parameters),
+            })),
+          },
+        ],
+        toolConfig: {
+          functionCallingConfig: {
+            mode:
+              request.allowTools === false
+                ? FunctionCallingConfigMode.NONE
+                : FunctionCallingConfigMode.AUTO,
+          },
+        },
+      }),
     },
   };
 }
@@ -87,10 +127,25 @@ export function geminiResponse(
     const failure = new LlmUnavailableError(`finish ${reason ?? 'missing'}`);
     return { ...base, output: null, failure };
   }
+  const calls = (candidate?.content?.parts ?? []).flatMap((part, index) =>
+    part.functionCall?.name
+      ? [
+          {
+            id: part.functionCall.id ?? `call-${index}`,
+            name: part.functionCall.name,
+            args: part.functionCall.args ?? {},
+          },
+        ]
+      : [],
+  );
+  const raw = candidate?.content;
+  if (calls.length > 0) {
+    return { ...base, output: null, failure: null, toolCalls: calls, raw };
+  }
   const text = (candidate?.content?.parts ?? [])
     .map((part) => (part.thought ? '' : (part.text ?? '')))
     .join('');
-  return { ...base, ...parseJson(text) };
+  return { ...base, ...parseJson(text), raw };
 }
 
 /** Gemini API (LLM_PROVIDER=gemini, the default). Has a free tier. */

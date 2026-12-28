@@ -23,6 +23,33 @@ export class LlmRefusalError extends Error {
 export type LlmContent =
   { kind: 'text'; text: string } | { kind: 'pdf'; data: Buffer };
 
+/** A read-only function the model may call. */
+export interface LlmTool {
+  name: string;
+  description: string;
+  /** Arguments; the caller validates them again before running anything. */
+  parameters: $ZodType;
+}
+
+export interface LlmToolCall {
+  id: string;
+  name: string;
+  args: unknown;
+}
+
+export interface LlmToolResult {
+  id: string;
+  name: string;
+  result: Record<string, unknown>;
+}
+
+/** What followed the first user message. */
+export type LlmTurn =
+  /** The model's own message in the vendor's format, sent back unchanged. */
+  | { kind: 'model'; raw: unknown }
+  | { kind: 'tool_results'; results: LlmToolResult[] }
+  | { kind: 'user'; text: string };
+
 export interface LlmRequest {
   agentId: string;
   model: string;
@@ -31,6 +58,10 @@ export interface LlmRequest {
   content: LlmContent[];
   schema: $ZodType;
   maxTokens: number;
+  tools?: LlmTool[];
+  turns?: LlmTurn[];
+  /** False: the tools stay declared, but the model has to answer now. */
+  allowTools?: boolean;
 }
 
 export interface LlmUsage {
@@ -56,6 +87,10 @@ export interface LlmResponse {
   usage: LlmUsage;
   /** Parsed JSON, not yet validated; LlmService checks it with Zod. */
   output: unknown;
+  /** Not empty: the model wants tool results before it answers. */
+  toolCalls?: LlmToolCall[];
+  /** The model's message, for LlmTurn `model`. */
+  raw?: unknown;
   failure: LlmUnavailableError | LlmRefusalError | null;
 }
 

@@ -1,4 +1,5 @@
 import { FinishReason, type GenerateContentResponse } from '@google/genai';
+import * as z from 'zod/mini';
 import { extractionOutputSchema } from '../../ingestion/prompts/extract.prompt';
 import { geminiSchema } from './gemini-schema';
 import {
@@ -44,6 +45,56 @@ describe('geminiSchema', () => {
     expect(json).toContain('"summary":{"type":"string"}');
     expect(json).toContain('"required":["isMedicalDocument","extraction"]');
     expect(json).toContain('{"type":"null"}');
+  });
+});
+
+describe('Gemini tool use', () => {
+  const tool = {
+    name: 'look',
+    description: 'Looks.',
+    parameters: z.object({ q: z.string() }),
+  };
+
+  it('declares tools and sends earlier turns back unchanged', () => {
+    const raw = { role: 'model', parts: [{ thoughtSignature: 'sig' }] };
+    const { contents, config } = geminiRequest({
+      ...request,
+      tools: [tool],
+      allowTools: false,
+      turns: [
+        { kind: 'model', raw },
+        {
+          kind: 'tool_results',
+          results: [{ id: '1', name: 'look', result: { n: 1 } }],
+        },
+      ],
+    });
+    expect((contents as unknown[]).slice(1)).toEqual([
+      raw,
+      {
+        role: 'user',
+        parts: [
+          { functionResponse: { id: '1', name: 'look', response: { n: 1 } } },
+        ],
+      },
+    ]);
+    expect(config?.toolConfig?.functionCallingConfig?.mode).toBe('NONE');
+    expect(JSON.stringify(config?.tools)).toContain('"name":"look"');
+  });
+
+  it('returns the calls the model asks for', () => {
+    const content = {
+      parts: [{ functionCall: { id: '7', name: 'look', args: { q: 'x' } } }],
+    };
+    const result = geminiResponse(
+      'some-model',
+      response({ candidates: [{ finishReason: FinishReason.STOP, content }] }),
+    );
+    expect(result).toMatchObject({
+      toolCalls: [{ id: '7', name: 'look', args: { q: 'x' } }],
+      raw: content,
+      failure: null,
+    });
   });
 });
 
@@ -93,7 +144,7 @@ describe('geminiResponse', () => {
         },
       }),
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       model: 'm',
       output: { a: 1 },
       failure: null,

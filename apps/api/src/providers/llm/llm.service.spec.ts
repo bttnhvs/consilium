@@ -4,10 +4,11 @@ import { extractionOutputSchema } from '../../ingestion/prompts/extract.prompt';
 import { transcriptionOutputSchema } from '../../ingestion/prompts/transcribe.prompt';
 import type { AgentRunsRepository } from './agent-runs.repository';
 import { FakeProvider } from './fake.provider';
-import { LlmService, type StructuredCall } from './llm.service';
+import { type AgentCall, LlmService, type StructuredCall } from './llm.service';
 import {
   LlmProvider,
   LlmRefusalError,
+  type LlmRequest,
   type LlmResponse,
   LlmUnavailableError,
 } from './llm.types';
@@ -101,6 +102,86 @@ describe('LlmService', () => {
     await expect(service.structured(call)).rejects.toThrow(
       /LLM_MODEL_STANDARD/,
     );
+  });
+});
+
+describe('LlmService.agent', () => {
+  const answer = { legibility: 'readable', markdown: 'a' };
+  const toolCall = { id: '1', name: 'look', args: { q: 'x' } };
+
+  /** Answers with the given responses in order, the last one repeated. */
+  function scripted(responses: Partial<LlmResponse>[]) {
+    const requests: LlmRequest[] = [];
+    const provider: LlmProvider = {
+      generate: async (request) => {
+        requests.push(request);
+        return {
+          model: request.model,
+          usage,
+          output: null,
+          failure: null,
+          raw: `raw-${requests.length}`,
+          ...responses[Math.min(requests.length, responses.length) - 1],
+        };
+      },
+    };
+    return { ...setup(provider), requests };
+  }
+
+  const agentCall = (
+    changes: Partial<AgentCall<typeof transcriptionOutputSchema>> = {},
+  ): AgentCall<typeof transcriptionOutputSchema> => ({
+    ...call,
+    tools: [],
+    maxToolRounds: 2,
+    maxDurationMs: 1000,
+    runTool: vi.fn().mockResolvedValue({ found: 1 }),
+    check: async () => null,
+    ...changes,
+  });
+
+  it('feeds tool results back and records every round by tool name', async () => {
+    const { service, requests, insert } = scripted([
+      { toolCalls: [toolCall] },
+      { output: answer },
+    ]);
+    const agent = agentCall();
+    await expect(service.agent(agent)).resolves.toEqual(answer);
+    expect(agent.runTool).toHaveBeenCalledWith('look', { q: 'x' });
+    expect(requests[1]?.turns).toEqual([
+      { kind: 'model', raw: 'raw-1' },
+      {
+        kind: 'tool_results',
+        results: [{ id: '1', name: 'look', result: { found: 1 } }],
+      },
+    ]);
+    expect(insert).toHaveBeenCalledTimes(2);
+    expect(insert).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ toolCalls: ['look'] }),
+    );
+  });
+
+  it('turns tools off after the last round', async () => {
+    const { service, requests } = scripted([{ toolCalls: [toolCall] }]);
+    await expect(service.agent(agentCall())).rejects.toThrow(/last round/);
+    expect(requests.map((request) => request.allowTools)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('asks for one correction, then takes what it gets', async () => {
+    const { service, requests } = scripted([{ output: answer }]);
+    const check = vi.fn().mockResolvedValue('fix it');
+    await service.agent(agentCall({ check }));
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.turns?.at(-1)).toEqual({
+      kind: 'user',
+      text: 'fix it',
+    });
   });
 });
 
