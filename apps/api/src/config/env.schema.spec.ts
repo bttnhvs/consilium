@@ -14,7 +14,7 @@ describe('parseEnv', () => {
     const env = parseEnv(required);
     expect(env.NODE_ENV).toBe('development');
     expect(env.API_PORT).toBe(3100);
-    expect(env.WEB_ORIGIN).toBe('http://localhost:4300');
+    expect(env.WEB_ORIGIN).toBe('http://localhost:4320');
   });
 
   it('coerces the port from a string', () => {

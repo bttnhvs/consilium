@@ -66,12 +66,12 @@ pnpm install
 cp .env.example .env
 docker compose up -d      # Postgres (localhost:5433) and RustFS
 pnpm db:migrate
-pnpm nx serve web         # web on http://localhost:4300, API on :3100
+pnpm nx serve web         # web on http://localhost:4320, API on :3100
 ```
 
 `.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`.
 
-Open http://localhost:4300, create an account, and you land on the overview.
+Open http://localhost:4320, create an account, and you land on the overview.
 
 Checks:
 

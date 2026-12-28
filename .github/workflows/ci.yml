@@ -59,7 +59,7 @@ jobs:
     env:
       # Test-only values; this database exists only inside the job.
       DATABASE_URL: postgres://consilium:consilium@localhost:5432/consilium
-      WEB_ORIGIN: http://localhost:4300
+      WEB_ORIGIN: http://localhost:4320
       AUTH_RATE_LIMIT: '1000'
       LLM_PROVIDER: fake
       S3_ENDPOINT: http://localhost:9000
