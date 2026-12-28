@@ -13,8 +13,8 @@ import { type SearchFilters, SearchRepository } from './search.repository';
 import { snippet } from './snippet';
 
 /**
- * Hybrid search (docs/ARCHITECTURE.md, Keresés). The agents will call the
- * same method through their search_documents tool.
+ * Hybrid search (docs/ARCHITECTURE.md, Keresés), for the search page and
+ * for the agents' search_documents tool.
  */
 @Injectable()
 export class SearchService {
@@ -27,27 +27,7 @@ export class SearchService {
   ) {}
 
   async search(userId: string, query: SearchQuery): Promise<SearchResultDto> {
-    const terms = toTerms(await this.repository.parseWords(query.q));
-    const [byWords, byMeaning] = await Promise.all([
-      terms.length > 0
-        ? this.repository.byWords(
-            userId,
-            terms.map((term) => term.tsquery),
-            query,
-          )
-        : [],
-      this.byMeaning(userId, query.q, query),
-    ]);
-
-    const fused = fuse(byWords, byMeaning ?? []);
-    const passages = new Map(
-      (
-        await this.repository.passages(
-          userId,
-          fused.map((hit) => hit.chunkId),
-        )
-      ).map((passage) => [passage.chunkId, passage]),
-    );
+    const { terms, fused, passages, hybrid } = await this.find(userId, query);
     const prefixes = terms.flatMap((term) => term.prefixes);
     const countsByType: SearchResultDto['countsByType'] = {};
     const items: SearchHitDto[] = [];
@@ -76,12 +56,59 @@ export class SearchService {
         moreMatches: hit.moreMatches,
       });
     }
+    return { mode: hybrid ? 'hybrid' : 'words', items, countsByType };
+  }
+
+  /** The best passage of each document with its whole text, for agents. */
+  async passages(
+    userId: string,
+    query: SearchQuery,
+    limit: number,
+  ): Promise<{ documentId: string; page: number; text: string }[]> {
+    const { fused, passages } = await this.find(userId, query);
+    return fused
+      .flatMap((hit) => {
+        const passage = passages.get(hit.chunkId);
+        return passage && (!query.type || query.type === passage.docType)
+          ? [
+              {
+                documentId: hit.documentId,
+                page: passage.pageNo,
+                text: passage.content,
+              },
+            ]
+          : [];
+      })
+      .slice(0, limit);
+  }
+
+  private async find(userId: string, query: SearchQuery) {
+    const terms = toTerms(await this.repository.parseWords(query.q));
+    const [byWords, byMeaning] = await Promise.all([
+      terms.length > 0
+        ? this.repository.byWords(
+            userId,
+            terms.map((term) => term.tsquery),
+            query,
+          )
+        : [],
+      this.byMeaning(userId, query.q, query),
+    ]);
+    const fused = fuse(byWords, byMeaning ?? []);
+    const passages = new Map(
+      (
+        await this.repository.passages(
+          userId,
+          fused.map((hit) => hit.chunkId),
+        )
+      ).map((passage) => [passage.chunkId, passage]),
+    );
     // Counts only: the query is health data and is never logged.
     this.logger.log(
       { byWords: byWords.length, byMeaning: byMeaning?.length ?? null },
       'Search',
     );
-    return { mode: byMeaning ? 'hybrid' : 'words', items, countsByType };
+    return { terms, fused, passages, hybrid: byMeaning !== null };
   }
 
   /** Null when this search cannot use meaning; the word search still runs. */

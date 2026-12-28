@@ -1,3 +1,4 @@
+import { FakeAgent } from './fake-agent';
 import { FAKE_OUTPUTS } from './fake-outputs';
 import {
   LlmProvider,
@@ -9,11 +10,17 @@ import {
 
 /**
  * Canned fictional answers (LLM_PROVIDER=fake): free, offline and the same
- * every time, for development, CI and end-to-end tests. It never looks at
+ * every time, for development, CI and end-to-end tests. They are not about
  * the document, so the env schema forbids it in production.
  */
 export class FakeProvider extends LlmProvider {
+  private readonly agent = new FakeAgent();
+
   async generate(request: LlmRequest): Promise<LlmResponse> {
+    if (request.tools) {
+      const answer = this.agent.respond(request);
+      return { model: 'fake', usage: NO_USAGE, failure: null, ...answer };
+    }
     const output = FAKE_OUTPUTS[request.agentId];
     if (output === undefined) {
       throw new LlmUnavailableError(`no fake output for ${request.agentId}`);

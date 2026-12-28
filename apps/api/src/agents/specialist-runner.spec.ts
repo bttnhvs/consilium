@@ -1,0 +1,130 @@
+import type { AnswerStep, LabPointDto } from '@consilium/shared';
+import type { Clock } from '../common/clock';
+import type { AppConfig } from '../config/config.module';
+import type { DocumentRow } from '../db/schema';
+import type { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
+import type { DocumentsRepository } from '../modules/documents/documents.repository';
+import type { LabsService } from '../modules/labs/labs.service';
+import type { ProfileService } from '../modules/profile/profile.service';
+import type { SearchService } from '../modules/search/search.service';
+import type { AgentRunsRepository } from '../providers/llm/agent-runs.repository';
+import { FakeProvider } from '../providers/llm/fake.provider';
+import { LlmService } from '../providers/llm/llm.service';
+import { SpecialistRunner } from './specialist-runner';
+import { gp } from './specialists/gp';
+import { AgentTools, lineOf } from './tools/agent-tools';
+
+const LINE = '| Ferritin | 11 L | µg/l | 15–150 |';
+const row = { id: 'doc-1', title: 'Labor', status: 'ready' } as DocumentRow;
+
+function setup(rows: DocumentRow[] = [row]) {
+  const passages = vi
+    .fn()
+    .mockResolvedValue(
+      rows.map(({ id }) => ({ documentId: id, page: 1, text: LINE })),
+    );
+  const pages = {
+    list: vi.fn().mockResolvedValue([{ pageNo: 1, text: LINE }]),
+  } as unknown as DocumentPagesRepository;
+  const labs = {
+    analytes: async () => ({ items: [] }),
+  } as unknown as LabsService;
+  const clock = { now: () => new Date('2026-12-28T10:00:00Z') } as Clock;
+  const tools = new AgentTools(
+    { passages } as unknown as SearchService,
+    labs,
+    pages,
+  );
+  const runner = new SpecialistRunner(
+    new LlmService(
+      { LLM_PROVIDER: 'fake' } as AppConfig,
+      new FakeProvider(),
+      { insert: async () => undefined } as unknown as AgentRunsRepository,
+      clock,
+    ),
+    tools,
+    { list: async () => rows } as unknown as DocumentsRepository,
+    pages,
+    labs,
+    {
+      get: async () => ({ birthDate: null, conditions: [], allergies: [] }),
+    } as unknown as ProfileService,
+    clock,
+  );
+  return { runner, tools, passages, pages };
+}
+
+const run = {
+  userId: 'user-1',
+  locale: 'hu' as const,
+  conversationId: 'c',
+  messageId: 'm',
+  question: 'Milyen a ferritinem?',
+  history: [],
+};
+
+describe('SpecialistRunner', () => {
+  it('answers from a tool result with a checked source', async () => {
+    const { runner, passages } = setup();
+    const seen: AnswerStep[] = [];
+    const result = await runner.run(gp, {
+      ...run,
+      onStep: (s) => seen.push(s),
+    });
+    expect(result.citations).toEqual([
+      {
+        ref: 1,
+        documentId: 'doc-1',
+        pageNo: 1,
+        quote: 'Ferritin · 11 L · µg/l · 15–150',
+      },
+    ]);
+    expect(result.body.findings[0]?.refs).toEqual([1]);
+    expect(result.steps).toEqual([
+      { tool: 'context', detail: null },
+      { tool: 'search_documents', detail: 'ferritin' },
+    ]);
+    expect(seen).toEqual(result.steps);
+    // The user id comes from the server, never from the model.
+    expect(passages.mock.calls[0]?.[0]).toBe('user-1');
+  });
+
+  it('says what is missing when there is no document', async () => {
+    const { runner } = setup([]);
+    const result = await runner.run(gp, { ...run, onStep: () => undefined });
+    expect(result.citations).toEqual([]);
+    expect(result.body.missing).toHaveLength(1);
+  });
+});
+
+describe('AgentTools', () => {
+  const context = {
+    userId: 'user-1',
+    locale: 'hu' as const,
+    documents: new Map([['D1', row]]),
+    onStep: () => undefined,
+  };
+
+  it('refuses unknown tools, bad arguments and unlisted documents', async () => {
+    const { tools, pages } = setup();
+    const call = (name: string, args: unknown) =>
+      tools.run(gp.tools, context, name, args);
+    await expect(call('delete_document', {})).resolves.toHaveProperty('error');
+    await expect(call('get_document', { doc: 5 })).resolves.toEqual({
+      error: 'invalid arguments',
+    });
+    await expect(
+      call('get_document_pages', { doc: 'doc-2', pages: [1] }),
+    ).resolves.toEqual({ error: 'not found' });
+    expect(pages.list).not.toHaveBeenCalled();
+  });
+
+  it('quotes the line a lab value was read from', () => {
+    const point = {
+      printed: { name: 'Ferritin', value: 3.6, unit: null },
+    } as LabPointDto;
+    const lines = ['Ferritin · 13,6', 'Ferritin · 3,6 · µg/l', 'CRP · 3,6'];
+    expect(lineOf(lines, point)).toBe('Ferritin · 3,6 · µg/l');
+    expect(lineOf(['CRP · 3,6'], point)).toBeNull();
+  });
+});
