@@ -72,6 +72,7 @@
     "email_taken": "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy adj meg másik címet.",
     "payload_too_large": "A fájl túl nagy.",
     "rate_limited": "Túl sok próbálkozás. Várj egy percet, majd próbáld újra.",
+    "question_limit": "Elérted a mai kérdések számát. Holnap újra kérdezhetsz.",
     "internal_error": "Váratlan hiba történt a szerveren. Próbáld újra pár perc múlva.",
     "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
     "unsupported_file": "Ezt a fájlt nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
@@ -221,14 +222,14 @@
       "cancel": "Mégse"
     },
     "consent": {
-      "title": "Mielőtt feldolgozzuk a leleteidet",
+      "title": "Mielőtt az AI a leleteiddel dolgozik",
       "body1": {
-        "gemini": "A feldolgozáshoz a dokumentum tartalma a Google Gemini nevű AI-szolgáltatásához kerül (átírás, adatkinyerés, összefoglaló, keresési index). Kereséskor a beírt kérdésed is oda kerül, hogy jelentés alapján is találjunk.",
-        "anthropic": "A feldolgozáshoz a dokumentum tartalma az Anthropic Claude nevű AI-modelljéhez kerül (átírás, adatkinyerés, összefoglaló). A keresés nem küld ki semmit, ezért csak szó szerint keres.",
-        "fake": "Fejlesztői mód: a dokumentum tartalma nem kerül külső szolgáltatóhoz, a kinyert adatok előre megírt mintaadatok lesznek."
+        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod és a válaszhoz szükséges leletrészletek.",
+        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod és a válaszhoz szükséges leletrészletek. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
+        "fake": "Fejlesztői mód: semmi nem kerül külső szolgáltatóhoz, a kinyert adatok és a válaszok előre megírt mintaadatok lesznek."
       },
-      "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltatók csak a feldolgozáshoz szükséges tartalmat kapják meg.",
-      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni. Ha a szolgáltató megváltozik, újra megkérdezünk.",
+      "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltató csak az adott feladathoz szükséges tartalmat kapja meg.",
+      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. Ha a szolgáltató vagy a küldött adatok köre változik, újra megkérdezünk.",
       "accept": "Elfogadom",
       "decline": "Most nem"
     },

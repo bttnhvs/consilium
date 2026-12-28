@@ -38,6 +38,7 @@ const messageByCode: Record<ApiErrorCode, string> = {
   too_many_pages: 'Too many pages',
   consent_required: 'AI consent required',
   rate_limited: 'Too many requests',
+  question_limit: 'Daily question limit reached',
   internal_error: 'Internal server error',
 };
 

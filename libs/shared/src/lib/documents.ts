@@ -230,7 +230,16 @@ export interface DocumentDetailDto extends DocumentListItemDto {
   medications: Extraction['medications'];
   labValues: Extraction['labValues'];
   followUps: Extraction['followUps'];
+  /** Null until the user asks for one. */
+  explanation: DocumentExplanation | null;
   processedAt: string | null;
+}
+
+/** The document in plain language, made on request and then stored. */
+export interface DocumentExplanation {
+  paragraphs: string[];
+  /** Technical terms that are in the document, with their meaning. */
+  terms: { term: string; meaning: string }[];
 }
 
 export interface DocumentListDto {

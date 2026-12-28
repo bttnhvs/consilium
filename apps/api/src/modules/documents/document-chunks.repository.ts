@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AiProvider } from '@consilium/shared';
+import { AI_CONSENT_VERSION, type AiProvider } from '@consilium/shared';
 import { and, asc, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import { documentChunks } from '../../db/schema';
@@ -95,6 +95,7 @@ export class DocumentChunksRepository {
             ${model}::text is not null
             and u.ai_consent_at is not null
             and u.ai_consent_provider = ${provider}
+            and u.ai_consent_version = ${AI_CONSENT_VERSION}
             and exists (
               select 1 from document_chunks c
               where c.document_id = d.id

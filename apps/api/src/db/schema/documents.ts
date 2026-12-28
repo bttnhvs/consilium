@@ -1,5 +1,6 @@
 import type {
   DocType,
+  DocumentExplanation,
   DocumentOverrides,
   DocumentStatus,
   Extraction,
@@ -64,6 +65,8 @@ export const documents = pgTable(
       .$type<DocumentOverrides>()
       .notNull()
       .default({}),
+    /** Plain-language explanation; cleared when the document is read again. */
+    explanation: jsonb('explanation').$type<DocumentExplanation>(),
     /** Lab dictionary version the lab_results rows were made with. */
     labsVersion: integer('labs_version'),
     processedAt: timestamp('processed_at', { withTimezone: true }),

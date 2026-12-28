@@ -1,10 +1,11 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type {
-  AiConsentDto,
-  AiProvider,
-  LoginDto,
-  RegisterDto,
-  UserDto,
+import {
+  AI_CONSENT_VERSION,
+  type AiConsentDto,
+  type AiProvider,
+  type LoginDto,
+  type RegisterDto,
+  type UserDto,
 } from '@consilium/shared';
 import { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
@@ -94,12 +95,15 @@ export class AuthService {
   /** Gives or withdraws consent to send document content to AI providers. */
   async setAiConsent(userId: string, dto: AiConsentDto): Promise<UserDto> {
     const provider = this.config.LLM_PROVIDER;
-    if (dto.granted && dto.provider !== provider) {
-      // The provider changed after the user read the text: ask again.
+    if (
+      dto.granted &&
+      (dto.provider !== provider || dto.version !== AI_CONSENT_VERSION)
+    ) {
+      // The provider or the text changed after the user read it: ask again.
       throw new ApiException(
         HttpStatus.CONFLICT,
         'conflict',
-        'AI provider changed',
+        'AI consent changed',
       );
     }
     const row = await this.users.setAiConsent(

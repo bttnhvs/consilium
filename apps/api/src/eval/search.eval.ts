@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { AI_CONSENT_VERSION } from '@consilium/shared';
 import { eq, sql } from 'drizzle-orm';
 import { ConfigModule } from '../config/config.module';
 import { DatabaseModule, DB, type Database } from '../db/database.module';
@@ -60,6 +61,7 @@ async function main(): Promise<boolean> {
       passwordHash: '!',
       aiConsentAt: new Date(),
       aiConsentProvider: embeddings.providerId,
+      aiConsentVersion: AI_CONSENT_VERSION,
     });
     for (const { key, pages, ...document } of DOCUMENTS) {
       const documentId = randomUUID();

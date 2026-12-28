@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AiProvider } from '@consilium/shared';
+import { AI_CONSENT_VERSION, type AiProvider } from '@consilium/shared';
 import { eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import { type NewUserRow, type UserRow, users } from '../../db/schema';
@@ -51,6 +51,7 @@ export class UsersRepository {
       .set({
         aiConsentAt: consent?.at ?? null,
         aiConsentProvider: consent?.provider ?? null,
+        aiConsentVersion: consent ? AI_CONSENT_VERSION : null,
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId))

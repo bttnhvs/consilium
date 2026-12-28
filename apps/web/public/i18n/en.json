@@ -72,6 +72,7 @@
     "email_taken": "An account with this email address already exists. Sign in, or use another address.",
     "payload_too_large": "The file is too large.",
     "rate_limited": "Too many attempts. Wait a minute, then try again.",
+    "question_limit": "You have used today’s questions. You can ask again tomorrow.",
     "internal_error": "Something went wrong on the server. Try again in a few minutes.",
     "network_error": "We could not reach the server. Check your internet connection, then try again.",
     "unsupported_file": "We cannot process this file. Use PDF, JPG, PNG or HEIC.",
@@ -221,14 +222,14 @@
       "cancel": "Cancel"
     },
     "consent": {
-      "title": "Before we process your documents",
+      "title": "Before AI works with your documents",
       "body1": {
-        "gemini": "To process a document, its content is sent to Google’s Gemini AI service (transcription, data extraction, summary, search index). When you search, your question is sent there too, so we can also find results by meaning.",
-        "anthropic": "To process a document, its content is sent to Anthropic’s Claude AI model (transcription, data extraction, summary). Searching sends nothing out, so it only finds exact words.",
-        "fake": "Development mode: document content is not sent to any outside provider, and the extracted data will be pre-written sample data."
+        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile and the parts of your documents needed for the answer.",
+        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile and the parts of your documents needed for the answer. Searching sends nothing out, so it only finds exact words.",
+        "fake": "Development mode: nothing is sent to any outside provider, and the extracted data and answers will be pre-written sample data."
       },
-      "body2": "Your files are stored encrypted and only you can see them. Providers receive only what processing needs.",
-      "body3": "Without your consent we cannot accept uploads. If the provider changes, we will ask again.",
+      "body2": "Your files are stored encrypted and only you can see them. The provider receives only what each task needs.",
+      "body3": "Without your consent we cannot accept uploads or answer questions. If the provider or what we send changes, we will ask again.",
       "accept": "I agree",
       "decline": "Not now"
     },

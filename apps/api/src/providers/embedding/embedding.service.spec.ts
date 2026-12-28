@@ -1,3 +1,4 @@
+import { AI_CONSENT_VERSION } from '@consilium/shared';
 import type { Clock } from '../../common/clock';
 import type { AppConfig } from '../../config/config.module';
 import type { AgentRunsRepository } from '../llm/agent-runs.repository';
@@ -55,10 +56,18 @@ describe('EmbeddingService', () => {
     const { service } = setup({ EMBEDDING_PROVIDER: 'gemini' });
     const at = new Date();
     expect(
-      service.allowedFor({ aiConsentAt: at, aiConsentProvider: 'gemini' }),
+      service.allowedFor({
+        aiConsentAt: at,
+        aiConsentProvider: 'gemini',
+        aiConsentVersion: AI_CONSENT_VERSION,
+      }),
     ).toBe(true);
     expect(
-      service.allowedFor({ aiConsentAt: at, aiConsentProvider: 'anthropic' }),
+      service.allowedFor({
+        aiConsentAt: at,
+        aiConsentProvider: 'anthropic',
+        aiConsentVersion: AI_CONSENT_VERSION,
+      }),
     ).toBe(false);
   });
 });

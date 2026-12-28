@@ -134,6 +134,7 @@ export class DocumentProcessor {
       }
       await this.set(userId, documentId, {
         ...columnsFromExtraction(extraction, latest.userOverrides),
+        explanation: null, // it was about the previous reading
         processingStep: 'indexing',
       });
       await this.labs.rebuild(userId, documentId);

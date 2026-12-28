@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -33,6 +34,8 @@ export const users = pgTable(
      * provider is configured; null (older rows) means ask again.
      */
     aiConsentProvider: text('ai_consent_provider').$type<AiProvider>(),
+    /** Which consent text was accepted (AI_CONSENT_VERSION). */
+    aiConsentVersion: integer('ai_consent_version'),
     ...timestamps(),
   },
   (t) => [

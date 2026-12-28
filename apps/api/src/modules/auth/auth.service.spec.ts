@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AiProvider } from '@consilium/shared';
+import { AI_CONSENT_VERSION, type AiProvider } from '@consilium/shared';
 import type { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
 import type { AppConfig } from '../../config/config.module';
@@ -26,6 +26,7 @@ class FakeUsers {
     if (!row) throw new Error('User not found');
     row.aiConsentAt = consent?.at ?? null;
     row.aiConsentProvider = consent?.provider ?? null;
+    row.aiConsentVersion = consent ? AI_CONSENT_VERSION : null;
     return row;
   }
   async create(values: NewUserRow): Promise<UserRow> {
@@ -40,6 +41,7 @@ class FakeUsers {
       isDemo: values.isDemo ?? false,
       aiConsentAt: null,
       aiConsentProvider: null,
+      aiConsentVersion: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -220,6 +222,7 @@ describe('AuthService', () => {
     const granted = await service.setAiConsent(user.id, {
       granted: true,
       provider: 'fake',
+      version: AI_CONSENT_VERSION,
     });
     expect(granted.aiConsentAt).toBe(clock.now().toISOString());
 
@@ -230,7 +233,11 @@ describe('AuthService', () => {
   it('consent counts only for the provider it was given for', async () => {
     const { service, users, config } = setup();
     const { user, session } = await service.register(registration);
-    await service.setAiConsent(user.id, { granted: true, provider: 'fake' });
+    await service.setAiConsent(user.id, {
+      granted: true,
+      provider: 'fake',
+      version: AI_CONSENT_VERSION,
+    });
 
     config.LLM_PROVIDER = 'gemini';
     const resolved = await service.resolve(session.token);
@@ -238,10 +245,38 @@ describe('AuthService', () => {
 
     // The dialog showed another provider than the one now configured.
     await expectApiError(
-      service.setAiConsent(user.id, { granted: true, provider: 'fake' }),
+      service.setAiConsent(user.id, {
+        granted: true,
+        provider: 'fake',
+        version: AI_CONSENT_VERSION,
+      }),
       'conflict',
     );
     expect(users.rows[0]?.aiConsentProvider).toBe('fake');
+  });
+
+  it('asks again when the consent text covers more than before', async () => {
+    const { service, users } = setup();
+    const { user, session } = await service.register(registration);
+    const consent = { granted: true, provider: 'fake' } as const;
+    await service.setAiConsent(user.id, {
+      ...consent,
+      version: AI_CONSENT_VERSION,
+    });
+    const row = users.rows[0];
+    if (!row) throw new Error('expected a user');
+    row.aiConsentVersion = AI_CONSENT_VERSION - 1;
+    const resolved = await service.resolve(session.token);
+    expect(resolved?.auth.user.aiConsentAt).toBeNull();
+
+    // A page opened earlier still shows the old text.
+    await expectApiError(
+      service.setAiConsent(user.id, {
+        ...consent,
+        version: AI_CONSENT_VERSION - 1,
+      }),
+      'conflict',
+    );
   });
 
   it('asks again when an older consent names no provider', async () => {

@@ -9,6 +9,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { conversations, messages } from './conversations';
 import { documents } from './documents';
 import { id } from './columns';
 import { users } from './users';
@@ -16,7 +17,7 @@ import { users } from './users';
 /**
  * One row per model call (CLAUDE.md): which agent, which model, tokens,
  * duration, status. Never prompts, document text or model output.
- * conversation_id / message_id get their foreign keys in Phase 4.
+ * Deleting a conversation keeps the row, without its ids.
  */
 export const agentRuns = pgTable(
   'agent_runs',
@@ -25,8 +26,12 @@ export const agentRuns = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    conversationId: uuid('conversation_id'),
-    messageId: uuid('message_id'),
+    conversationId: uuid('conversation_id').references(() => conversations.id, {
+      onDelete: 'set null',
+    }),
+    messageId: uuid('message_id').references(() => messages.id, {
+      onDelete: 'set null',
+    }),
     documentId: uuid('document_id').references(() => documents.id, {
       onDelete: 'set null',
     }),
@@ -39,7 +44,8 @@ export const agentRuns = pgTable(
     cacheReadTokens: integer('cache_read_tokens').notNull().default(0),
     cacheWriteTokens: integer('cache_write_tokens').notNull().default(0),
     durationMs: integer('duration_ms').notNull(),
-    toolCalls: jsonb('tool_calls'),
+    /** Tool names only, never their arguments. */
+    toolCalls: jsonb('tool_calls').$type<string[]>(),
     /** Error class or API error type only, never content. */
     error: text('error'),
     createdAt: timestamp('created_at', { withTimezone: true })

@@ -85,6 +85,7 @@ export function toDetail(row: DocumentRow): DocumentDetailDto {
     medications: row.extraction?.medications ?? [],
     labValues: row.extraction?.labValues ?? [],
     followUps: row.extraction?.followUps ?? [],
+    explanation: row.explanation,
     processedAt: row.processedAt?.toISOString() ?? null,
   };
 }

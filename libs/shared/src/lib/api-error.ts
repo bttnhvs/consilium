@@ -20,6 +20,7 @@ export const apiErrorCodes = [
   'too_many_pages',
   'consent_required',
   'rate_limited',
+  'question_limit',
   'internal_error',
 ] as const;
 

@@ -1,4 +1,8 @@
-import type { AiProvider, Extraction } from '@consilium/shared';
+import {
+  AI_CONSENT_VERSION,
+  type AiProvider,
+  type Extraction,
+} from '@consilium/shared';
 import type { Clock } from '../common/clock';
 import type { AppConfig } from '../config/config.module';
 import type { DocumentRow, NewDocumentRow } from '../db/schema';
@@ -64,6 +68,7 @@ function baseRow(): DocumentRow {
     userOverrides: {
       doctor: { value: 'Dr. Minta Béla', editedAt: '2026-11-01T00:00:00Z' },
     },
+    explanation: null,
     labsVersion: null,
     processedAt: null,
     createdAt: new Date(),
@@ -152,6 +157,7 @@ function setup(
         locale: 'hu',
         aiConsentAt: new Date(),
         aiConsentProvider: options.consentFor ?? 'fake',
+        aiConsentVersion: AI_CONSENT_VERSION,
       }),
     } as unknown as UsersRepository,
     indexer as unknown as DocumentIndexer,

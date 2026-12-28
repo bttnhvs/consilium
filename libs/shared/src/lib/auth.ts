@@ -38,6 +38,13 @@ export type LoginDto = z.infer<typeof loginSchema>;
 export const aiProviders = ['gemini', 'anthropic', 'fake'] as const;
 export type AiProvider = (typeof aiProviders)[number];
 
+/**
+ * Raised when the consent text covers more than before; older consents then
+ * no longer count and the user is asked again. 2: questions, conversations
+ * and the health profile also go to the AI provider.
+ */
+export const AI_CONSENT_VERSION = 2;
+
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.string(),
@@ -45,15 +52,19 @@ export const userSchema = z.object({
   isDemo: z.boolean(),
   /**
    * ISO time of the consent for the currently configured AI provider; null
-   * when not given or given for another provider (processing disabled).
+   * when not given, or given for another provider or an older text.
    */
   aiConsentAt: z.nullable(z.string()),
 });
 export type UserDto = z.infer<typeof userSchema>;
 
-/** Granting names the provider the user was shown; withdrawing needs none. */
+/** Granting names the provider and text the user was shown. */
 export const aiConsentSchema = z.discriminatedUnion('granted', [
-  z.object({ granted: z.literal(true), provider: z.enum(aiProviders) }),
+  z.object({
+    granted: z.literal(true),
+    provider: z.enum(aiProviders),
+    version: z.int(),
+  }),
   z.object({ granted: z.literal(false) }),
 ]);
 export type AiConsentDto = z.infer<typeof aiConsentSchema>;

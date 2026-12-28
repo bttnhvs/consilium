@@ -1,8 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../../common/clock';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
-import type { UserRow } from '../../db/schema';
-import { consentAt } from '../../modules/auth/ai-consent';
+import { type ConsentColumns, consentAt } from '../../modules/auth/ai-consent';
 import { AgentRunsRepository } from '../llm/agent-runs.repository';
 import {
   EmbeddingProvider,
@@ -47,7 +46,7 @@ export class EmbeddingService {
   }
 
   /** Text may go to this vendor only if the user agreed to this vendor. */
-  allowedFor(user: Pick<UserRow, 'aiConsentAt' | 'aiConsentProvider'>) {
+  allowedFor(user: ConsentColumns) {
     return consentAt(user, this.providerId) !== null;
   }
 

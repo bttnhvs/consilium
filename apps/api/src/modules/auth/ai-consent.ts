@@ -1,10 +1,18 @@
-import type { AiProvider } from '@consilium/shared';
+import { AI_CONSENT_VERSION, type AiProvider } from '@consilium/shared';
 import type { UserRow } from '../../db/schema';
 
-/** When the user agreed to the given provider, or null if they did not. */
+export type ConsentColumns = Pick<
+  UserRow,
+  'aiConsentAt' | 'aiConsentProvider' | 'aiConsentVersion'
+>;
+
+/** When the user agreed to the given provider and the current text, or null. */
 export function consentAt(
-  row: Pick<UserRow, 'aiConsentAt' | 'aiConsentProvider'>,
+  row: ConsentColumns,
   provider: AiProvider,
 ): Date | null {
-  return row.aiConsentProvider === provider ? row.aiConsentAt : null;
+  return row.aiConsentProvider === provider &&
+    row.aiConsentVersion === AI_CONSENT_VERSION
+    ? row.aiConsentAt
+    : null;
 }

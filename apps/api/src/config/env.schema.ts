@@ -35,6 +35,8 @@ export const envSchema = z
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
     /** Login/register attempts per minute per IP. Raised only for e2e runs. */
     AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+    /** Questions to the agents per user and day; failed ones do not count. */
+    DAILY_QUESTION_LIMIT: z.coerce.number().int().min(0).default(20),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),

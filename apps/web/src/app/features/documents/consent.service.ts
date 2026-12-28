@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import type { AiProviderDto } from '@consilium/shared';
+import { AI_CONSENT_VERSION, type AiProviderDto } from '@consilium/shared';
 import { firstValueFrom } from 'rxjs';
 import { toClientError } from '../../core/api/api-error';
 import { AuthStore } from '../../core/auth/auth.store';
@@ -29,7 +29,11 @@ export class ConsentService {
       if (!(await this.ask(data))) {
         return false;
       }
-      await this.auth.setAiConsent({ granted: true, provider: data.provider });
+      await this.auth.setAiConsent({
+        granted: true,
+        provider: data.provider,
+        version: AI_CONSENT_VERSION,
+      });
       return true;
     } catch (error) {
       this.toasts.show(`errors.${toClientError(error).code}`);
