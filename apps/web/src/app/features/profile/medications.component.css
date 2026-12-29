@@ -1,0 +1,48 @@
+.dose {
+  font-size: var(--hh-text-sm);
+}
+
+.past {
+  border-top: 1px solid var(--hh-line);
+}
+
+.past summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.past summary::-webkit-details-marker {
+  display: none;
+}
+
+.past[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.foot {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--hh-line);
+  font-size: var(--hh-text-sm);
+}
+
+.foot .btn {
+  min-height: 48px;
+}
+
+@container app (min-width: 900px) {
+  .past summary,
+  .foot {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}

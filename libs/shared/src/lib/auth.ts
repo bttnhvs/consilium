@@ -43,7 +43,7 @@ export type AiProvider = (typeof aiProviders)[number];
  * no longer count and the user is asked again. 2: questions, conversations
  * and the health profile also go to the AI provider.
  */
-export const AI_CONSENT_VERSION = 2;
+export const AI_CONSENT_VERSION = 3;
 
 export const userSchema = z.object({
   id: z.uuid(),

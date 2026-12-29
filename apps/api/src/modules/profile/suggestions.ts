@@ -1,10 +1,15 @@
-import type { ConditionSuggestionDto, Extraction } from '@consilium/shared';
+import type {
+  ConditionSuggestionDto,
+  Extraction,
+  MedicationSuggestionDto,
+} from '@consilium/shared';
 
-export interface DiagnosisSource {
+export interface SuggestionSource {
   documentId: string;
   documentTitle: string;
   documentDate: string | null;
   diagnoses: Extraction['diagnoses'];
+  medications: Extraction['medications'];
 }
 
 const nameKey = (name: string) =>
@@ -28,7 +33,7 @@ export function diagnosisKey(name: string, icd10: string | null): string {
  * not offered. Only ever a question: nothing is added without the user.
  */
 export function suggestConditions(
-  sources: DiagnosisSource[],
+  sources: SuggestionSource[],
   known: { name: string; icd10Code: string | null }[],
   dismissed: string[],
 ): ConditionSuggestionDto[] {
@@ -38,15 +43,64 @@ export function suggestConditions(
     if (icd10Code) seen.add(codeKey(icd10Code));
   }
   const suggestions: ConditionSuggestionDto[] = [];
-  for (const { diagnoses, ...document } of sources) {
-    for (const { name, icd10, page, confidence } of diagnoses) {
+  for (const source of sources) {
+    const { documentId, documentTitle, documentDate } = source;
+    for (const { name, icd10, page, confidence } of source.diagnoses) {
       const key = diagnosisKey(name, icd10);
       if (confidence === 'low' || seen.has(key) || seen.has(nameKey(name))) {
         continue;
       }
       seen.add(key).add(nameKey(name));
-      suggestions.push({ key, name, icd10Code: icd10, page, ...document });
+      suggestions.push({
+        kind: 'condition',
+        key,
+        name,
+        icd10Code: icd10,
+        page,
+        documentId,
+        documentTitle,
+        documentDate,
+      });
     }
   }
   return suggestions;
+}
+
+/** Ends short enough for the request that refuses it. */
+export const medicationKey = (name: string) =>
+  `med:${nameKey(name)}`.slice(0, 200);
+
+/** The same for medications; past ones in the profile are known, too. */
+export function suggestMedications(
+  sources: SuggestionSource[],
+  known: { name: string }[],
+  dismissed: string[],
+): MedicationSuggestionDto[] {
+  const seen = new Set([
+    ...dismissed,
+    ...known.map(({ name }) => medicationKey(name)),
+  ]);
+  return sources.flatMap((source) => {
+    const { documentId, documentTitle, documentDate } = source;
+    return (source.medications ?? []).flatMap(
+      ({ name, dose, schedule, page, confidence }) => {
+        const key = medicationKey(name);
+        if (confidence === 'low' || seen.has(key)) {
+          return [];
+        }
+        seen.add(key);
+        return {
+          kind: 'medication' as const,
+          key,
+          name,
+          dose,
+          schedule,
+          page,
+          documentId,
+          documentTitle,
+          documentDate,
+        };
+      },
+    );
+  });
 }

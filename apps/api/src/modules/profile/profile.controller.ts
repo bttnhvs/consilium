@@ -19,6 +19,9 @@ import {
   conditionInputSchema,
   type DismissSuggestion,
   dismissSuggestionSchema,
+  type MedicationDto,
+  type MedicationInput,
+  medicationInputSchema,
   type ProfileBasics,
   profileBasicsSchema,
   type ProfileDto,
@@ -105,5 +108,31 @@ export class ProfileController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
     return this.profile.deleteAllergy(auth.user.id, id);
+  }
+
+  @Post('medications')
+  addMedication(
+    @CurrentAuth() auth: RequestAuth,
+    @Body(new ZodValidationPipe(medicationInputSchema)) body: MedicationInput,
+  ): Promise<MedicationDto> {
+    return this.profile.addMedication(auth.user.id, body);
+  }
+
+  @Put('medications/:id')
+  updateMedication(
+    @CurrentAuth() auth: RequestAuth,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(medicationInputSchema)) body: MedicationInput,
+  ): Promise<MedicationDto> {
+    return this.profile.updateMedication(auth.user.id, id, body);
+  }
+
+  @Delete('medications/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteMedication(
+    @CurrentAuth() auth: RequestAuth,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.profile.deleteMedication(auth.user.id, id);
   }
 }

@@ -4,14 +4,16 @@ import type {
   AllergyInput,
   ConditionDto,
   ConditionInput,
+  MedicationDto,
+  MedicationInput,
   ProfileBasics,
   ProfileDto,
 } from '@consilium/shared';
 import { ApiException } from '../../common/errors/api.exception';
-import type { AllergyRow, ConditionRow } from '../../db/schema';
+import type { AllergyRow, ConditionRow, MedicationRow } from '../../db/schema';
 import { DocumentsRepository } from '../documents/documents.repository';
 import { ProfileRepository } from './profile.repository';
-import { suggestConditions } from './suggestions';
+import { suggestConditions, suggestMedications } from './suggestions';
 
 @Injectable()
 export class ProfileService {
@@ -21,12 +23,15 @@ export class ProfileService {
   ) {}
 
   async get(userId: string): Promise<ProfileDto> {
-    const [profile, conditions, allergies, diagnoses] = await Promise.all([
-      this.repository.find(userId),
-      this.repository.listConditions(userId),
-      this.repository.listAllergies(userId),
-      this.repository.diagnoses(userId),
-    ]);
+    const [profile, conditions, allergies, medications, sources] =
+      await Promise.all([
+        this.repository.find(userId),
+        this.repository.listConditions(userId),
+        this.repository.listAllergies(userId),
+        this.repository.listMedications(userId),
+        this.repository.readFromDocuments(userId),
+      ]);
+    const dismissed = profile?.dismissedSuggestions ?? [];
     return {
       birthDate: profile?.birthDate ?? null,
       sex: profile?.sex ?? null,
@@ -34,11 +39,11 @@ export class ProfileService {
       bloodType: profile?.bloodType ?? null,
       conditions: conditions.map(toCondition),
       allergies: allergies.map(toAllergy),
-      suggestions: suggestConditions(
-        diagnoses,
-        conditions,
-        profile?.dismissedSuggestions ?? [],
-      ),
+      medications: medications.map(toMedication),
+      suggestions: [
+        ...suggestConditions(sources, conditions, dismissed),
+        ...suggestMedications(sources, medications, dismissed),
+      ],
     };
   }
 
@@ -94,6 +99,29 @@ export class ProfileService {
     found((await this.repository.deleteAllergy(userId, id)) || undefined);
   }
 
+  async addMedication(
+    userId: string,
+    input: MedicationInput,
+  ): Promise<MedicationDto> {
+    return toMedication(
+      found(await this.repository.addMedication(userId, input)),
+    );
+  }
+
+  async updateMedication(
+    userId: string,
+    id: string,
+    input: MedicationInput,
+  ): Promise<MedicationDto> {
+    return toMedication(
+      found(await this.repository.updateMedication(userId, id, input)),
+    );
+  }
+
+  async deleteMedication(userId: string, id: string): Promise<void> {
+    found((await this.repository.deleteMedication(userId, id)) || undefined);
+  }
+
   /** A source must be the user's own document. */
   private async requireOwnSource(
     userId: string,
@@ -115,6 +143,21 @@ function found<T>(value: T | undefined): T {
 function toCondition(row: ConditionRow): ConditionDto {
   const { id, name, status, sinceYear, icd10Code, sourceDocumentId } = row;
   return { id, name, status, sinceYear, icd10Code, sourceDocumentId };
+}
+
+function toMedication(row: MedicationRow): MedicationDto {
+  const { id, name, kind, activeIngredient, dose, schedule } = row;
+  const { startDate, endDate } = row;
+  return {
+    id,
+    name,
+    kind,
+    activeIngredient,
+    dose,
+    schedule,
+    startDate,
+    endDate,
+  };
 }
 
 function toAllergy(row: AllergyRow): AllergyDto {

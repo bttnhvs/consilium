@@ -63,6 +63,36 @@ test('two lab reports give one trend; a corrected date moves the value', async (
     page.getByRole('heading', { name: 'Betegségek, állapotok' }),
   ).toBeVisible();
   await expect(offer).toBeHidden();
+
+  // The medication is offered next; the user checks it before it is saved.
+  const taken = page.getByRole('region', { name: 'Szeded ezt?' });
+  await expect(taken).toContainText('Mintavas kapszula (1 kapszula)');
+  await taken.getByRole('button', { name: 'Igen, felveszem' }).click();
+  const drawer = page.getByRole('dialog', {
+    name: 'Gyógyszer, vitamin hozzáadása',
+  });
+  await expect(drawer.getByLabel('Megnevezés')).toHaveValue(
+    'Mintavas kapszula',
+  );
+  await drawer.getByLabel('Mióta?').fill('2026-05-01');
+  await drawer.getByLabel('Meddig szedted?').fill('2026-04-01');
+  await drawer.getByRole('button', { name: 'Mentés' }).click();
+  await expect(drawer.getByText('Ez korábbi, mint a kezdete.')).toBeVisible();
+  await drawer.getByLabel('Meddig szedted?').fill('');
+  await drawer.getByRole('button', { name: 'Mentés' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(taken).toBeHidden();
+  const list = page.getByRole('region', { name: 'Gyógyszerek, vitaminok' });
+  await expect(list).toContainText('1 kapszula, naponta');
+
+  // With an end date it moves to the ones taken earlier.
+  await list
+    .getByRole('button', { name: 'Mintavas kapszula szerkesztése' })
+    .click();
+  await page.getByLabel('Meddig szedted?').fill('2026-06-01');
+  await page.getByRole('button', { name: 'Mentés' }).click();
+  await expect(list).toContainText('Nincs felvéve gyógyszer vagy vitamin.');
+  await expect(list).toContainText('Korábban szedett (1)');
 });
 
 test('a document without a date leads to its date field', async ({ page }) => {

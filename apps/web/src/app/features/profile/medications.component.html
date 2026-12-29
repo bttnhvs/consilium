@@ -1,0 +1,105 @@
+<section class="panel" aria-labelledby="medications-title">
+  <div class="head panel-pad">
+    <h2 class="section-title" id="medications-title">
+      {{ 'profile.medications.title' | transloco }}
+    </h2>
+    <button
+      class="btn btn-quiet btn-sm"
+      type="button"
+      [attr.aria-label]="'profile.medications.addTitle' | transloco"
+      (click)="add.emit()"
+    >
+      <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+      {{ 'profile.add' | transloco }}
+    </button>
+  </div>
+  @if (current().length) {
+    <ng-container
+      [ngTemplateOutlet]="list"
+      [ngTemplateOutletContext]="{ $implicit: current() }"
+    />
+  } @else {
+    <p class="empty muted">{{ 'profile.medications.empty' | transloco }}</p>
+  }
+  @if (past().length) {
+    <details class="past">
+      <summary>
+        {{ 'profile.medications.past' | transloco: { count: past().length } }}
+        <svg lucideChevronDown aria-hidden="true"></svg>
+      </summary>
+      <ng-container
+        [ngTemplateOutlet]="list"
+        [ngTemplateOutletContext]="{ $implicit: past() }"
+      />
+    </details>
+  }
+  <div class="foot">
+    <p class="muted">{{ 'profile.medications.note' | transloco }}</p>
+    @if (items().length) {
+      <button
+        class="btn btn-secondary btn-sm"
+        type="button"
+        (click)="askPharmacist.emit()"
+      >
+        <hh-specialist-cap agentId="pharmacist" />
+        {{ 'profile.medications.ask' | transloco }}
+      </button>
+    }
+  </div>
+</section>
+
+<ng-template #list let-items>
+  <ul class="rows list">
+    @for (item of items; track item.id) {
+      <li>
+        <span class="item">
+          <b>{{ item.name }}</b>
+          @if (item.dose || item.schedule) {
+            <span class="dose"
+              >{{ item.dose }}{{ item.dose && item.schedule ? ', ' : ''
+              }}{{ item.schedule }}</span
+            >
+          }
+          <span class="meta">
+            <span class="tag tag-neutral">{{
+              'profile.medications.' + item.kind | transloco
+            }}</span>
+            @if (item.endDate) {
+              <span>{{
+                'profile.medications.until'
+                  | transloco: { date: (item.endDate | huDate) }
+              }}</span>
+            } @else if (item.startDate) {
+              <span>{{
+                'profile.medications.since'
+                  | transloco: { date: (item.startDate | huDate) }
+              }}</span>
+            }
+          </span>
+        </span>
+        <span class="item-actions">
+          <button
+            class="icon-btn"
+            type="button"
+            [attr.aria-label]="
+              'profile.editItem' | transloco: { name: item.name }
+            "
+            (click)="edit.emit(item)"
+          >
+            <svg lucidePencil aria-hidden="true"></svg>
+          </button>
+          <button
+            class="icon-btn"
+            type="button"
+            [attr.aria-label]="
+              'profile.deleteItem' | transloco: { name: item.name }
+            "
+            (click)="remove.emit(item)"
+          >
+            <svg lucideX aria-hidden="true"></svg>
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>

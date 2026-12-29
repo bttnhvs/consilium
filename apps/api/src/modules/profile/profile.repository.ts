@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   AllergyInput,
   ConditionInput,
+  MedicationInput,
   ProfileBasics,
 } from '@consilium/shared';
 import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
@@ -14,8 +15,10 @@ import {
   documents,
   type HealthProfileRow,
   healthProfiles,
+  type MedicationRow,
+  medications,
 } from '../../db/schema';
-import type { DiagnosisSource } from './suggestions';
+import type { SuggestionSource } from './suggestions';
 
 @Injectable()
 export class ProfileRepository {
@@ -52,16 +55,19 @@ export class ProfileRepository {
       });
   }
 
-  /** Diagnoses read from documents, newest document first. */
-  async diagnoses(userId: string): Promise<DiagnosisSource[]> {
+  /** Diagnoses and medications read from documents, newest first. */
+  async readFromDocuments(userId: string): Promise<SuggestionSource[]> {
     return this.db
       .select({
         documentId: documents.id,
         documentTitle: sql<string>`coalesce(${documents.title}, ${documents.originalName})`,
         documentDate: documents.documentDate,
         diagnoses: sql<
-          DiagnosisSource['diagnoses']
+          SuggestionSource['diagnoses']
         >`${documents.extraction}->'diagnoses'`,
+        medications: sql<
+          SuggestionSource['medications']
+        >`${documents.extraction}->'medications'`,
       })
       .from(documents)
       .where(
@@ -151,6 +157,49 @@ export class ProfileRepository {
       .delete(allergies)
       .where(and(eq(allergies.userId, userId), eq(allergies.id, id)))
       .returning({ id: allergies.id });
+    return rows.length > 0;
+  }
+
+  async listMedications(userId: string): Promise<MedicationRow[]> {
+    return this.db
+      .select()
+      .from(medications)
+      .where(eq(medications.userId, userId))
+      .orderBy(
+        sql`${medications.endDate} desc nulls first`,
+        asc(medications.createdAt),
+      );
+  }
+
+  async addMedication(
+    userId: string,
+    input: MedicationInput,
+  ): Promise<MedicationRow | undefined> {
+    const [row] = await this.db
+      .insert(medications)
+      .values({ ...input, userId })
+      .returning();
+    return row;
+  }
+
+  async updateMedication(
+    userId: string,
+    id: string,
+    input: MedicationInput,
+  ): Promise<MedicationRow | undefined> {
+    const [row] = await this.db
+      .update(medications)
+      .set({ ...input, updatedAt: new Date() })
+      .where(and(eq(medications.userId, userId), eq(medications.id, id)))
+      .returning();
+    return row;
+  }
+
+  async deleteMedication(userId: string, id: string): Promise<boolean> {
+    const rows = await this.db
+      .delete(medications)
+      .where(and(eq(medications.userId, userId), eq(medications.id, id)))
+      .returning({ id: medications.id });
     return rows.length > 0;
   }
 }

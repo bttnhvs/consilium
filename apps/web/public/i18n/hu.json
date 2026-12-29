@@ -225,8 +225,8 @@
     "consent": {
       "title": "Mielőtt az AI a leleteiddel dolgozik",
       "body1": {
-        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod és a válaszhoz szükséges leletrészletek.",
-        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod és a válaszhoz szükséges leletrészletek. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
+        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek.",
+        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
         "fake": "Fejlesztői mód: semmi nem kerül külső szolgáltatóhoz, a kinyert adatok és a válaszok előre megírt mintaadatok lesznek."
       },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltató csak az adott feladathoz szükséges tartalmat kapja meg.",
@@ -475,17 +475,54 @@
       "confirm": "Törlés"
     },
     "suggestion": {
-      "title": "Felvegyük az állapotaid közé?",
       "text": "szerepel az egyik leletedben.",
-      "accept": "Felveszem",
-      "refuse": "Nem kell",
-      "accepted": "Felvettük az állapotaid közé.",
-      "refused": "Rendben, ezt nem ajánljuk fel újra."
+      "more": "Utána még {{count}} javaslat van.",
+      "refused": "Rendben, ezt nem ajánljuk fel újra.",
+      "condition": {
+        "title": "Felvegyük az állapotaid közé?",
+        "accept": "Felveszem",
+        "refuse": "Nem kell",
+        "accepted": "Felvettük az állapotaid közé."
+      },
+      "medication": {
+        "title": "Szeded ezt?",
+        "accept": "Igen, felveszem",
+        "refuse": "Nem szedem"
+      }
     },
-    "privacy": "A profilodat csak te látod. AI-szolgáltatóhoz akkor kerül, amikor a szakértőktől kérdezel. TAJ-számot ne írj be sehova.",
+    "privacy": "A profilodat a gyógyszerlistával együtt csak te látod. AI-szolgáltatóhoz akkor kerül, amikor a szakértőktől kérdezel. TAJ-számot ne írj be sehova.",
     "error": {
       "title": "Nem sikerült betölteni a profilodat",
       "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "medications": {
+      "title": "Gyógyszerek, vitaminok",
+      "empty": "Nincs felvéve gyógyszer vagy vitamin.",
+      "addTitle": "Gyógyszer, vitamin hozzáadása",
+      "editTitle": "Gyógyszer, vitamin szerkesztése",
+      "name": "Megnevezés",
+      "nameHint": "Ahogy a dobozon áll.",
+      "nameError": "Add meg a gyógyszer vagy vitamin nevét.",
+      "kind": "Fajta",
+      "drug": "Gyógyszer",
+      "supplement": "Vitamin, étrend-kiegészítő",
+      "activeIngredient": "Hatóanyag (elhagyható)",
+      "dose": "Adag (elhagyható)",
+      "doseHint": "Ahogy a recepten vagy a dobozon áll.",
+      "schedule": "Mikor szeded? (elhagyható)",
+      "scheduleHint": "Például: reggel, étkezés után",
+      "startDate": "Mióta? (elhagyható)",
+      "endDate": "Meddig szedted?",
+      "endDateHint": "Hagyd üresen, ha most is szeded.",
+      "datesError": "Ez korábbi, mint a kezdete.",
+      "since": "{{date}} óta",
+      "until": "Eddig szedted: {{date}}",
+      "past": "Korábban szedett ({{count}})",
+      "note": "Csak feljegyzés arról, amit szedsz. Az adagolásról az orvosod dönt.",
+      "check": "A leletből olvastuk ki. Nézd át, és javítsd, ha másképp szeded.",
+      "ask": "Kérdezd a gyógyszerészt",
+      "draft": "Van a gyógyszereim között olyan, amit érdemes átbeszélnem egy gyógyszerésszel?",
+      "deleteText": "Lekerül a profilodról. Ha már nem szeded, a végét is megadhatod helyette."
     }
   },
   "welcome": {

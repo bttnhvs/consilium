@@ -225,8 +225,8 @@
     "consent": {
       "title": "Before AI works with your documents",
       "body1": {
-        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile and the parts of your documents needed for the answer.",
-        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile and the parts of your documents needed for the answer. Searching sends nothing out, so it only finds exact words.",
+        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents needed for the answer.",
+        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents needed for the answer. Searching sends nothing out, so it only finds exact words.",
         "fake": "Development mode: nothing is sent to any outside provider, and the extracted data and answers will be pre-written sample data."
       },
       "body2": "Your files are stored encrypted and only you can see them. The provider receives only what each task needs.",
@@ -475,17 +475,54 @@
       "confirm": "Delete"
     },
     "suggestion": {
-      "title": "Add it to your conditions?",
       "text": "appears in one of your documents.",
-      "accept": "Add it",
-      "refuse": "No, thanks",
-      "accepted": "Added to your conditions.",
-      "refused": "All right, we will not suggest it again."
+      "more": "{{count}} more to check after this.",
+      "refused": "All right, we will not suggest it again.",
+      "condition": {
+        "title": "Add it to your conditions?",
+        "accept": "Add it",
+        "refuse": "No, thanks",
+        "accepted": "Added to your conditions."
+      },
+      "medication": {
+        "title": "Do you take this?",
+        "accept": "Yes, add it",
+        "refuse": "I don’t take it"
+      }
     },
-    "privacy": "Only you can see your profile. It reaches the AI provider when you ask the specialists a question. Do not enter your social security number anywhere.",
+    "privacy": "Only you can see your profile and your list of medicines. They reach the AI provider when you ask the specialists a question. Do not enter your social security number anywhere.",
     "error": {
       "title": "Could not load your profile",
       "text": "The server did not answer. Check your internet connection and try again."
+    },
+    "medications": {
+      "title": "Medicines and vitamins",
+      "empty": "No medicines or vitamins added.",
+      "addTitle": "Add medicine or vitamin",
+      "editTitle": "Edit medicine or vitamin",
+      "name": "Name",
+      "nameHint": "As it is on the box.",
+      "nameError": "Enter the name of the medicine or vitamin.",
+      "kind": "Type",
+      "drug": "Medicine",
+      "supplement": "Vitamin or supplement",
+      "activeIngredient": "Active ingredient (optional)",
+      "dose": "Dose (optional)",
+      "doseHint": "As it is on the prescription or the box.",
+      "schedule": "When do you take it? (optional)",
+      "scheduleHint": "For example: in the morning, after a meal",
+      "startDate": "Since when? (optional)",
+      "endDate": "Until when did you take it?",
+      "endDateHint": "Leave it empty if you still take it.",
+      "datesError": "This is earlier than the start.",
+      "since": "Since {{date}}",
+      "until": "Taken until {{date}}",
+      "past": "Taken earlier ({{count}})",
+      "note": "Only a note of what you take. Your doctor decides about doses.",
+      "check": "We read this from the document. Check it and correct it if you take it differently.",
+      "ask": "Ask the pharmacist",
+      "draft": "Is there anything among my medicines worth discussing with a pharmacist?",
+      "deleteText": "It is removed from your profile. If you no longer take it, you can give an end date instead."
     }
   },
   "welcome": {

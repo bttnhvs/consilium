@@ -33,7 +33,15 @@ const extraction: Extraction = {
   diagnoses: [
     { name: 'Vashiány', icd10: 'E61.1', page: 1, confidence: 'high' },
   ],
-  medications: [],
+  medications: [
+    {
+      name: 'Mintavas kapszula',
+      dose: '1 kapszula',
+      schedule: 'naponta',
+      page: 1,
+      confidence: 'high',
+    },
+  ],
   labValues: [
     lab('Hemoglobin', 138, 'g/l', 120, 160, 'normal'),
     lab('Ferritin', 11, 'µg/l', 15, 150, 'low'),

@@ -9,14 +9,17 @@ import {
   signal,
   ViewContainerRef,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { MatDialog, type MatDialogConfig } from '@angular/material/dialog';
 import type {
   AllergyDto,
   ConditionDto,
-  ConditionSuggestionDto,
+  MedicationDto,
+  MedicationSuggestionDto,
   ProfileBasics,
+  ProfileSuggestionDto,
 } from '@consilium/shared';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideFileText,
   LucidePencil,
@@ -32,6 +35,12 @@ import { ErrorStateComponent } from '../../shared/ui/states/error-state.componen
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
 import { BasicsFormComponent } from './basics-form.component';
 import {
+  MedicationDrawerComponent,
+  type MedicationDrawerData,
+} from './medication-drawer.component';
+import { MedicationsComponent } from './medications.component';
+import type { ProfileList } from './profile.api';
+import {
   ProfileItemDrawerComponent,
   type ProfileItemData,
 } from './profile-item-drawer.component';
@@ -45,6 +54,7 @@ import { ageOn, localToday } from './profile-rules';
     TranslocoPipe,
     HuDatePipe,
     BasicsFormComponent,
+    MedicationsComponent,
     SourceLinkComponent,
     ErrorStateComponent,
     SkeletonComponent,
@@ -66,6 +76,8 @@ export class ProfilePage implements OnInit {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly container = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly editing = signal(false);
   protected readonly skeleton = [{ height: 240 }, { height: 140 }];
@@ -84,7 +96,11 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  protected accept(suggestion: ConditionSuggestionDto): void {
+  protected accept(suggestion: ProfileSuggestionDto): void {
+    if (suggestion.kind === 'medication') {
+      this.openMedication(null, suggestion);
+      return;
+    }
     void this.store.change(
       (api) =>
         api.saveCondition(null, {
@@ -94,15 +110,33 @@ export class ProfilePage implements OnInit {
           icd10Code: suggestion.icd10Code,
           sourceDocumentId: suggestion.documentId,
         }),
-      'profile.suggestion.accepted',
+      'profile.suggestion.condition.accepted',
     );
   }
 
-  protected refuse({ key }: ConditionSuggestionDto): void {
+  protected refuse({ key }: ProfileSuggestionDto): void {
     void this.store.change(
       (api) => api.dismissSuggestion(key),
       'profile.suggestion.refused',
     );
+  }
+
+  protected openMedication(
+    item: MedicationDto | null,
+    suggestion: MedicationSuggestionDto | null = null,
+  ): void {
+    this.dialog.open<MedicationDrawerComponent, MedicationDrawerData>(
+      MedicationDrawerComponent,
+      this.drawer({ item, suggestion }),
+    );
+  }
+
+  /** Fills the question in; the user sends it. */
+  protected askPharmacist(): void {
+    const draft: string = this.transloco.translate('profile.medications.draft');
+    void this.router.navigate(['/consult'], {
+      state: { draft, specialist: 'pharmacist' },
+    });
   }
 
   protected openCondition(item: ConditionDto | null): void {
@@ -114,7 +148,7 @@ export class ProfilePage implements OnInit {
   }
 
   protected async remove(
-    list: 'conditions' | 'allergies',
+    list: ProfileList,
     id: string,
     name: string,
   ): Promise<void> {
@@ -132,19 +166,23 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  /** A drawer on the right on desktop, a bottom sheet on phones. */
   private open(data: ProfileItemData): void {
     this.dialog.open<ProfileItemDrawerComponent, ProfileItemData>(
       ProfileItemDrawerComponent,
-      {
-        data,
-        ariaLabelledBy: 'drawer-title',
-        restoreFocus: true,
-        // The drawer uses this page's store.
-        viewContainerRef: this.container,
-        injector: this.injector,
-        ...drawerLayout(this.window),
-      },
+      this.drawer(data),
     );
+  }
+
+  /** A drawer on the right on desktop, a bottom sheet on phones. */
+  private drawer<T>(data: T): MatDialogConfig<T> {
+    return {
+      data,
+      ariaLabelledBy: 'drawer-title',
+      restoreFocus: true,
+      // The drawer uses this page's store.
+      viewContainerRef: this.container,
+      injector: this.injector,
+      ...drawerLayout(this.window),
+    };
   }
 }

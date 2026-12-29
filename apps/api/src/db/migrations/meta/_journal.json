@@ -57,6 +57,13 @@
       "when": 1798487010031,
       "tag": "0007_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798535383930,
+      "tag": "0008_medications",
+      "breakpoints": true
     }
   ]
 }

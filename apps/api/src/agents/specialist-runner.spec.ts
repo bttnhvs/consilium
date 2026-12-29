@@ -47,7 +47,12 @@ function setup(rows: DocumentRow[] = [row]) {
     pages,
     labs,
     {
-      get: async () => ({ birthDate: null, conditions: [], allergies: [] }),
+      get: async () => ({
+        birthDate: null,
+        conditions: [],
+        allergies: [],
+        medications: [],
+      }),
     } as unknown as ProfileService,
     clock,
   );

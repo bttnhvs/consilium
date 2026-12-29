@@ -3,11 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import type {
   AllergyInput,
   ConditionInput,
+  MedicationInput,
   ProfileBasics,
   ProfileDto,
 } from '@consilium/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../../core/api/api-error';
+
+export type ProfileList = 'conditions' | 'allergies' | 'medications';
 
 /** HTTP calls for the profile and its lists. */
 @Injectable({ providedIn: 'root' })
@@ -39,7 +42,11 @@ export class ProfileApi {
     return this.saveItem('allergies', id, input);
   }
 
-  deleteItem(list: 'conditions' | 'allergies', id: string): Promise<unknown> {
+  saveMedication(id: string | null, input: MedicationInput): Promise<unknown> {
+    return this.saveItem('medications', id, input);
+  }
+
+  deleteItem(list: ProfileList, id: string): Promise<unknown> {
     return firstValueFrom(this.http.delete(`${API_BASE}/${list}/${id}`));
   }
 

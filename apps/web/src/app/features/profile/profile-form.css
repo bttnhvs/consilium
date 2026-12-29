@@ -70,3 +70,10 @@ select.input {
 .item-form {
   padding: 16px;
 }
+
+.from-document {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  font-size: var(--hh-text-sm);
+}

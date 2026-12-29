@@ -2,6 +2,7 @@ import type {
   allergySeverities,
   bloodTypes,
   conditionStatuses,
+  medicationKinds,
   sexes,
 } from '@consilium/shared';
 import { sql } from 'drizzle-orm';
@@ -63,6 +64,26 @@ export const allergies = pgTable(
   (t) => [index('allergies_user_idx').on(t.userId)],
 );
 
+/** Medicines and supplements, past ones too. */
+export const medications = pgTable(
+  'medications',
+  {
+    id: id(),
+    userId: userId(),
+    name: text('name').notNull(),
+    kind: text('kind').$type<(typeof medicationKinds)[number]>().notNull(),
+    activeIngredient: text('active_ingredient'),
+    /** As the user or the document wrote it; never calculated with. */
+    dose: text('dose'),
+    schedule: text('schedule'),
+    startDate: date('start_date', { mode: 'string' }),
+    endDate: date('end_date', { mode: 'string' }),
+    ...timestamps(),
+  },
+  (t) => [index('medications_user_idx').on(t.userId)],
+);
+
 export type HealthProfileRow = typeof healthProfiles.$inferSelect;
 export type ConditionRow = typeof conditions.$inferSelect;
+export type MedicationRow = typeof medications.$inferSelect;
 export type AllergyRow = typeof allergies.$inferSelect;

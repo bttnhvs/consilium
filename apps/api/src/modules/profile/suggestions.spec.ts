@@ -1,7 +1,8 @@
 import {
-  type DiagnosisSource,
+  type SuggestionSource,
   diagnosisKey,
   suggestConditions,
+  suggestMedications,
 } from './suggestions';
 
 const source = (
@@ -9,11 +10,12 @@ const source = (
   name: string,
   icd10: string | null,
   confidence: 'high' | 'low' = 'high',
-): DiagnosisSource => ({
+): SuggestionSource => ({
   documentId,
   documentTitle: 'Zárójelentés',
   documentDate: '2026-06-03',
   diagnoses: [{ name, icd10, page: 1, confidence }],
+  medications: [],
 });
 
 describe('suggestConditions', () => {
@@ -48,4 +50,28 @@ describe('suggestConditions', () => {
       suggestConditions([source('d', 'Valami', null, 'low')], [], []),
     ).toEqual([]);
   });
+});
+
+it('offers a medication once, unless it is known, refused or uncertain', () => {
+  const medication = (
+    name: string,
+    confidence: 'high' | 'low' = 'high',
+  ): SuggestionSource => ({
+    ...source('d', 'x', null),
+    medications: [{ name, dose: null, schedule: null, page: 1, confidence }],
+  });
+  const names = (known: string[], dismissed: string[]) =>
+    suggestMedications(
+      [
+        medication('Minta tabletta'),
+        medication('minta  tabletta'),
+        medication('D-vitamin'),
+        medication('Olvashatatlan', 'low'),
+      ],
+      known.map((name) => ({ name })),
+      dismissed,
+    ).map(({ name }) => name);
+  expect(names([], [])).toEqual(['Minta tabletta', 'D-vitamin']);
+  expect(names(['MINTA TABLETTA'], [])).toEqual(['D-vitamin']);
+  expect(names([], ['med:name:d-vitamin'])).toEqual(['Minta tabletta']);
 });

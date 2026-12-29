@@ -74,6 +74,16 @@ export function questionContext(context: QuestionContext): string {
         reaction,
         severity,
       })),
+      // What the user wrote down; "until" means no longer taken.
+      medications: profile.medications.map((medication) => ({
+        name: medication.name,
+        kind: medication.kind,
+        activeIngredient: medication.activeIngredient,
+        dose: medication.dose,
+        schedule: medication.schedule,
+        since: medication.startDate,
+        until: medication.endDate,
+      })),
     })}</profile>`,
     `<documents unprocessed="${context.unread}">${data(documents)}</documents>`,
     `<lab_analytes>${data(analytes)}</lab_analytes>`,

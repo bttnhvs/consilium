@@ -1,0 +1,167 @@
+<header>
+  <h2 id="drawer-title">
+    {{
+      'profile.medications.' + (data.item ? 'editTitle' : 'addTitle')
+        | transloco
+    }}
+  </h2>
+  <button
+    class="icon-btn"
+    type="button"
+    [attr.aria-label]="'shell.close' | transloco"
+    (click)="ref.close()"
+  >
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+</header>
+<div class="body">
+  <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+    @if (data.suggestion; as suggestion) {
+      <div class="from-document">
+        <p class="muted">{{ 'profile.medications.check' | transloco }}</p>
+        <hh-source-link
+          [documentId]="suggestion.documentId"
+          [title]="suggestion.documentTitle"
+          [page]="suggestion.page"
+          (click)="ref.close()"
+        />
+      </div>
+    }
+    <div class="field">
+      <label for="medication-name">{{
+        'profile.medications.name' | transloco
+      }}</label>
+      <input
+        id="medication-name"
+        class="input"
+        name="name"
+        maxlength="200"
+        autocomplete="off"
+        cdkFocusInitial
+        [(ngModel)]="name"
+        [attr.aria-invalid]="nameError()"
+        [attr.aria-describedby]="
+          nameError() ? 'medication-name-error' : 'medication-name-hint'
+        "
+      />
+      @if (nameError()) {
+        <p class="error" id="medication-name-error">
+          <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg
+          >{{ 'profile.medications.nameError' | transloco }}
+        </p>
+      } @else {
+        <p class="hint" id="medication-name-hint">
+          {{ 'profile.medications.nameHint' | transloco }}
+        </p>
+      }
+    </div>
+    <fieldset class="field">
+      <legend>{{ 'profile.medications.kind' | transloco }}</legend>
+      <div class="radios">
+        @for (option of kinds; track option) {
+          <label
+            ><input
+              type="radio"
+              name="kind"
+              [value]="option"
+              [(ngModel)]="kind"
+            />{{ 'profile.medications.' + option | transloco }}</label
+          >
+        }
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="medication-ingredient">{{
+        'profile.medications.activeIngredient' | transloco
+      }}</label>
+      <input
+        id="medication-ingredient"
+        class="input"
+        name="activeIngredient"
+        maxlength="200"
+        autocomplete="off"
+        [(ngModel)]="activeIngredient"
+      />
+    </div>
+    <div class="field">
+      <label for="medication-dose">{{
+        'profile.medications.dose' | transloco
+      }}</label>
+      <input
+        id="medication-dose"
+        class="input"
+        name="dose"
+        maxlength="100"
+        autocomplete="off"
+        [(ngModel)]="dose"
+        aria-describedby="medication-dose-hint"
+      />
+      <p class="hint" id="medication-dose-hint">
+        {{ 'profile.medications.doseHint' | transloco }}
+      </p>
+    </div>
+    <div class="field">
+      <label for="medication-schedule">{{
+        'profile.medications.schedule' | transloco
+      }}</label>
+      <input
+        id="medication-schedule"
+        class="input"
+        name="schedule"
+        maxlength="200"
+        autocomplete="off"
+        [(ngModel)]="schedule"
+        aria-describedby="medication-schedule-hint"
+      />
+      <p class="hint" id="medication-schedule-hint">
+        {{ 'profile.medications.scheduleHint' | transloco }}
+      </p>
+    </div>
+    <div class="field">
+      <label for="medication-start">{{
+        'profile.medications.startDate' | transloco
+      }}</label>
+      <input
+        id="medication-start"
+        class="input"
+        name="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+    <div class="field">
+      <label for="medication-end">{{
+        'profile.medications.endDate' | transloco
+      }}</label>
+      <input
+        id="medication-end"
+        class="input"
+        name="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+        [attr.aria-invalid]="datesError()"
+        [attr.aria-describedby]="
+          datesError() ? 'medication-end-error' : 'medication-end-hint'
+        "
+      />
+      @if (datesError()) {
+        <p class="error" id="medication-end-error">
+          <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg
+          >{{ 'profile.medications.datesError' | transloco }}
+        </p>
+      } @else {
+        <p class="hint" id="medication-end-hint">
+          {{ 'profile.medications.endDateHint' | transloco }}
+        </p>
+      }
+    </div>
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="store.saving()"
+      [attr.aria-busy]="store.saving()"
+    >
+      {{ 'profile.save' | transloco }}
+    </button>
+  </form>
+</div>
