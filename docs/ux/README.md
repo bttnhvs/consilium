@@ -29,13 +29,14 @@ Open `prototype/index.html` in a browser. The dark bar at the top is not part of
 Things to try:
 
 1. Overview → tap the citation tab in the ferritin insight: the source page opens with the row highlighted.
-2. Konzultáció → "Futás újrajátszása": the router, the specialists and the safety check run, then the answer streams in.
-3. Konzultáció → "Egy szakértő" → pick the dietitian → send a question.
+2. Konzultáció → "Új beszélgetés" → a suggested question: the router, the specialists and the safety check run, then the answer appears.
+3. Konzultáció → "Új beszélgetés" → "Egy szakértő" → pick a specialist → send a question. "Példa" in the top bar shows the special cases.
 4. Dokumentumok → choose any file: the processing steps run, then the row asks you to check the data.
 5. Dokumentumok → the failed `beutalo_szkennelt.jpg` row → "Újra".
 6. Open the October lab document → "Javítás" on the doctor's name → save: the field shows "Kézzel javítva".
 7. Search "ferritin", then "zsibbad a kezem": exact words are marked, hits by meaning carry a tag.
-8. Mérések → switch metric and period; Labortrendek → pick an analyte.
+8. Profil → "Szeded ezt?" → "Igen, felveszem" → save; then "Kérdezd a gyógyszerészt".
+9. Mérések → switch metric and period; Labortrendek → pick an analyte.
 
 All data is fictional. The demo patient, institutions, doctors and values are invented.
 
@@ -56,4 +57,4 @@ Approved on: ____________ by: ____________
 
 - Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
 - Xiaomi scale via Zepp Life may not reach Health Connect; the Devices screen design depends on that answer (see ARCHITECTURE.md).
-- Screens not designed yet: photo diary, devices, settings, Android-only capture and permission screens. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, see `05-screens.md`.
+- Screens not designed yet: photo diary, devices, settings, Android-only capture and permission screens. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, see `05-screens.md`.

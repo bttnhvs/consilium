@@ -68,7 +68,7 @@ flowchart TD
 ## Cross-links that carry context
 
 - "Ask about this" on a document pre-fills the consult question with the document date.
-- "Ask the lab analyst" on Lab trends switches to single-specialist mode with the lab analyst selected.
+- "Ask the lab analyst" on Lab trends and "Ask the pharmacist" on the profile start a new conversation with that specialist; the question is filled in, not sent.
 - A citation tab opens the drawer at the cited page with the row highlighted; "Open full document" keeps the page and highlight.
 - A metric tile on Overview opens Measurements with that metric selected.
 

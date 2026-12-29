@@ -4,15 +4,15 @@ const TODAY = new Date('2026-11-17T20:40:00');
 const PATIENT = { name: 'Szabó Eszter', first: 'Eszter', initials: 'SE', born: 1992, sex: 'nő' };
 
 const SPECIALISTS = {
-  gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ' },
-  lab:     { id: 'lab',     name: 'Laborértelmező',  short: 'LÉ', cls: 'sp-lab',     role: 'Laborértékek, referenciák, trendek' },
-  diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, testsúly, vitaminok' },
-  hand:    { id: 'hand',    name: 'Kézsebész',       short: 'KS', cls: 'sp-hand',    role: 'Kéz és csukló, műtét, rehabilitáció' },
-  derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrleletek, fotónapló' },
-  radio:   { id: 'radio',   name: 'Radiológus',      short: 'RA', cls: 'sp-radio',   role: 'Képalkotó leletek' },
-  cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Vérnyomás, pulzus' },
-  pharm:   { id: 'pharm',   name: 'Gyógyszerész',    short: 'GY', cls: 'sp-pharm',   role: 'Gyógyszerek, kölcsönhatások' },
-  physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség' }
+  gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ', ask: 'Mit kérdezzek a következő viziten?', acc: 'háziorvost' },
+  lab:     { id: 'lab',     name: 'Laborértelmező',  short: 'LÉ', cls: 'sp-lab',     role: 'Laborértékek, referenciák, trendek', ask: 'Mi változott a legutóbbi laborom óta?', acc: 'laborértelmezőt' },
+  diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, vitaminok', ask: 'Mit jelent az étrendemre nézve a laborom?', acc: 'dietetikust', limit: 'A testsúlyodat még nem látja, csak a leleteidet.' },
+  hand:    { id: 'hand',    name: 'Kézsebész',       short: 'KS', cls: 'sp-hand',    role: 'Kéz és csukló, műtét, rehabilitáció', ask: 'Mikor kell kontrollra mennem a kezemmel?', acc: 'kézsebészt' },
+  derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrgyógyászati leletek', ask: 'Mit írtak az anyajegyszűrésen?', acc: 'bőrgyógyászt', limit: 'Fotót még nem lát, csak az írott leletet.' },
+  radio:   { id: 'radio',   name: 'Radiológus',      short: 'RA', cls: 'sp-radio',   role: 'Képalkotó leletek', ask: 'Mit jelent a csukló MR leletem?', acc: 'radiológust', limit: 'A felvételt nem látja, csak az írott leletet.' },
+  cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Szív- és érrendszeri leletek', ask: 'Volt eltérés a kardiológiai leleteimben?', acc: 'kardiológust', limit: 'A vérnyomásméréseidet még nem látja, csak a leleteidet.' },
+  pharm:   { id: 'pharm',   name: 'Gyógyszerész',    short: 'GY', cls: 'sp-pharm',   role: 'Gyógyszerek, vitaminok', ask: 'Mire figyeljek a gyógyszereimnél?', acc: 'gyógyszerészt', limit: 'A gyógyszerlistádat is látja. Kölcsönhatásról csak általános ismeret alapján beszél, gyógyszer-adatbázisa nincs.' },
+  physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség', ask: 'Mit javasol a gyógytorna tervem?', acc: 'gyógytornászt' }
 };
 
 const DOC_TYPES = {
@@ -123,13 +123,10 @@ const REMINDERS = [
 /* The recorded consilium run shown on the consult screen */
 const CONSULT_RUN = {
   question: 'Mostanában sokat fáradok. Mit mutatnak a legutóbbi leleteim?',
-  router: ['lab', 'diet', 'gp'],
   agents: [
-    { sp: 'lab', seconds: 6.2, tools: ['Labortrend: D-vitamin (25-OH)', 'Labortrend: Ferritin', 'Labortrend: Hemoglobin', 'Labortrend: TSH'] },
-    { sp: 'diet', seconds: 4.8, tools: ['Mérések: testsúly, 30 nap', 'Keresés a dokumentumokban: étrend, vitamin'] },
-    { sp: 'gp', seconds: 3.1, tools: ['Összegzés a szakértői válaszokból'] }
-  ],
-  safety: 'Biztonsági ellenőrzés: nincs diagnózis, nincs gyógyszer-javaslat'
+    { sp: 'lab', task: 'Mely laborértékek térnek el, és hogyan változtak?', tools: ['Labortrend: D-vitamin (25-OH)', 'Labortrend: Ferritin', 'Labortrend: Hemoglobin', 'Labortrend: TSH'] },
+    { sp: 'diet', task: 'Van-e étrendi vonatkozása az eltéréseknek?', tools: ['Labortrend: Ferritin', 'Keresés a leletekben: étrend, vitamin'] }
+  ]
 };
 
 /* Health profile. `suggestions` are diagnoses read from documents; nothing enters the profile without a tap. */
@@ -137,7 +134,10 @@ const PROFILE = {
   birth: '1992-04-18', sex: 'nő', height: 168, blood: 'A+',
   conditions: [{ name: 'Vashiány', status: 'active', since: '2026', doc: null }],
   allergies: [{ name: 'Penicillin', reaction: 'kiütés', severity: 'közepes' }],
-  suggestions: [{ name: 'Kéztőalagút-szindróma, jobb oldal', code: 'G56.0', doc: 'hand-2026-06', page: 1 }]
+  meds: [
+    { name: 'Vaspótló kapszula', kind: 'supplement', substance: 'vas(II)-szulfát', dose: '1 kapszula', schedule: 'reggel, étkezés előtt', start: '2026-10-20', end: '' },
+    { name: 'Fájdalomcsillapító tabletta', kind: 'drug', substance: 'ibuprofén', dose: '400 mg', schedule: 'szükség szerint', start: '2026-06-03', end: '2026-06-17' }],
+  suggestions: [{ kind: 'med', name: 'D3-vitamin csepp', dose: 'naponta egyszer', doc: 'lab-2026-10', page: 2 }, { name: 'Kéztőalagút-szindróma, jobb oldal', code: 'G56.0', doc: 'hand-2026-06', page: 1 }]
 };
 
 /* Phase 4: conversations with the GP agent only. `seen` marks turns that are already finished. */
@@ -147,8 +147,8 @@ const GP_TURNS = [
 ];
 const CONVERSATIONS = [
   { id: 'c1', title: 'Mostanában sokat fáradok', date: '2026-11-17' },
-  { id: 'c2', title: 'Mit jelent a zárójelentésem?', date: '2026-07-15' },
-  { id: 'c3', title: 'Anyajegyszűrés eredménye', date: '2026-08-31' }
+  { id: 'c2', expert: 'gp', title: 'Mit jelent a zárójelentésem?', date: '2026-07-15' },
+  { id: 'c3', expert: 'derm', title: 'Anyajegyszűrés eredménye', date: '2026-08-31' }
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 /* Plain-language explanations, one per document, made on request and then stored. */

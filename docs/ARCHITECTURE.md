@@ -190,7 +190,7 @@ A minta: egy koordinátor irányít, a szakértők párhuzamosan dolgoznak sajá
 2. **Útválasztás (router).** Gyors modell dönt strukturált kimenettel: mely szakértők kellenek (1–3), mi a részkérdés mindegyiknek, és van-e sürgősségre utaló jel. Ha a felhasználó maga választott szakértőt, ez a lépés kimarad.
 3. **Szakértők párhuzamosan.** Mindegyik saját rendszerprompttal és engedélyezett eszközökkel fut, legfeljebb 6 eszközhívási körrel. Kimenetük kötött sémájú: megállapítások, javaslatok, hivatkozások, bizonyosság, figyelmeztető jelek, kérdések az orvosnak.
 4. **Összegzés.** A koordinátor egyetlen választ ír, megnevezi, melyik szakértő mit mondott, és kimondja, ha ellentmondanak egymásnak.
-5. **Biztonsági ellenőrzés.** Külön hívás vizsgálja a kész választ a lenti szabályok szerint; sértésnél átíratja vagy figyelmeztetést tesz elé.
+5. **Biztonsági ellenőrzés.** Külön hívás vizsgálja a kész választ a lenti szabályok szerint, egy szakértőnél is; sértésnél átíratja vagy kihagyja a mondatot. Ha az ellenőrzés nem tud lefutni, a válasz nem jelenik meg.
 6. **Streamelés és naplózás.** A kliens SSE-n kapja az eseményeket (`agent_started`, `tool_called`, `agent_finished`, `done`), minden futás `agent_runs` sort kap.
 
 A felület élőben mutatja, melyik szakértő dolgozik és milyen dokumentumot néz éppen. Ez a rendszer leglátványosabb része egy demón.
@@ -223,7 +223,9 @@ A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, ki
 | `pharmacist` | Gyógyszerész | Gyógyszerek és étrend-kiegészítők, lehetséges kölcsönhatások | `get_medications` |
 | `physio` | Gyógytornász, edző | Mozgás, terhelhetőség, sportolás sérülés után | `get_measurements` |
 
-A radiológus és a bőrgyógyász elsősorban az írott leletből dolgozik. A képet látja, de róla csak leíró megfigyelést tehet (méret, szín, változás a korábbi fotóhoz képest), elváltozást nem minősít.
+A radiológus és a bőrgyógyász elsősorban az írott leletből dolgozik. A 7. fázisig csak az írott leletet kapják, képet nem; onnantól a képről is csak leíró megfigyelést tehetnek (méret, szín, változás a korábbi fotóhoz képest), elváltozást nem minősítenek.
+
+Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik. A mérések (6. fázis), a fotónapló és a rehabilitációs terv (7. fázis) eszközei később jönnek; addig a szakértő kimondja, ha ezek hiányoznak. A gyógyszerész kölcsönhatásról csak általános ismeretként beszél, mert nincs mögötte gyógyszer-adatbázis.
 
 ### Szerepkör-definíció
 
@@ -271,6 +273,8 @@ Ezek minden szakértő rendszerpromptjába bekerülnek, és az ellenőr is ezek 
 - **Hetente:** rövid összefoglaló a mérésekről (testsúly, vérnyomás átlaga, kiugró értékek) és az esedékes emlékeztetőkről.
 
 ### Költség és korlátok
+
+Az ingyenes Gemini-keret modellenkénti (2026 decemberében mérve: `gemini-4-hydrogen` napi 20 hívás, `gemini-3.5-flash-lite` percenként 15), ezért a szakértők alapmodellje a könnyebb, és a párhuzamos futás ehhez a percenkénti kerethez igazodik. Egy konzílium egy kérdésnek számít a napi keretben.
 
 Kérdésenként legfeljebb 3 szakértő, szakértőnként legfeljebb 6 eszközkör, a rendszerpromptok prompt cachinggel futnak. A napi tokenkeret felhasználónként állítható, a demo felhasználóé alacsony, és a beállítások oldal mutatja a fogyasztást az `agent_runs` alapján.
 

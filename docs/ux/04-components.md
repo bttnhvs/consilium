@@ -30,10 +30,10 @@ The domain extends about 35% of the range below and 20% above, and always contai
 Input `specialist: SpecialistId`, `size: 'md' | 'lg'`. Draws the coloured cap band over the initials. Decorative (`aria-hidden`); the specialist's name is always next to it. Prototype: `.cap`.
 
 ### Agent activity panel: `hh-agent-activity`
-Input: `run: AgentRunView` built from SSE events. One row for the router, one per specialist (avatar, name, status, tool calls as a list, seconds when done), one for the safety check. Statuses: Vár, Dolgozik (spinner), Kész, Hiba. Collapsible; collapsed by default after the answer is complete on mobile. Prototype: `.activity`, `.act-row`.
+Input: `run: AgentRunView` built from SSE events. One row for the router, one per specialist (avatar, name, status, tool calls as a list, seconds when done), one for the safety check. Statuses: Vár, Dolgozik (spinner), Kész, Hiba. Collapsible; collapsed once the answer is complete. Prototype: `.activity`, `.act-row`.
 
 ### Answer: `hh-consult-answer`
-Blocks in this order: author line (GP summary or the single specialist), lead sentence, findings (each with a left bar, amber when out of range, and citation tabs), closing paragraph, one collapsible section per specialist, "Kérdések a háziorvosodhoz" list. `aria-live="polite"` while streaming. Prototype: `.answer`, `details.spec`, `.doctor-qs`.
+Blocks in this order: author line (GP summary or the single specialist), lead sentence, findings (each with a left bar, amber when out of range, and citation tabs), what is missing, one collapsible section per specialist, "Kérdések az orvosodhoz" list. In a consilium each finding ends with the name of the specialist (`.said`: colour square and name). `aria-live="polite"`. Prototype: `.answer`, `details.spec`, `.doctor-qs`.
 
 ### General-knowledge marker: `hh-general-note`
 A grey tag "Általános ismeret, nem a leleteidből" placed before any statement the agent could not cite. Prototype: `.general-note`.

@@ -345,9 +345,10 @@ a.doc-row:hover { background: var(--hh-surface-2); }
 .consult { display: grid; gap: 16px; }
 @container app (min-width: 1000px) { .consult { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .consult-side { position: sticky; top: 0; } }
 .mode-switch { display: grid; gap: 12px; }
-.team { display: flex; gap: 8px; flex-wrap: wrap; }
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@container app (min-width: 600px) { .team { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .team button {
-  display: grid; justify-items: center; gap: 4px; width: 74px; padding: 8px 4px; border: 1px solid transparent; border-radius: var(--hh-radius-md);
+  display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 1px solid transparent; border-radius: var(--hh-radius-md);
   background: transparent; font-size: 11.5px; color: var(--hh-ink-2); line-height: 1.2; text-align: center;
 }
 .team button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--hh-surface)); color: var(--hh-ink); }
@@ -656,3 +657,22 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
 .terms dd { margin: 2px 0 0; color: var(--hh-ink-2); }
 .only-wide { display: none; }
 @container app (min-width: 1000px) { .only-wide { display: grid; } .only-narrow { display: none; } }
+
+/* ---------- Phase 5: consilium and medications ---------- */
+.mode-switch .seg-ui { justify-self: start; }
+.conv-mode { display: flex; align-items: center; gap: 8px; }
+.conv-mode .i { flex: none; }
+.status.fail { color: var(--hh-critical); }
+.said { display: inline-flex; align-items: center; gap: 6px; font-size: var(--hh-text-xs); color: var(--hh-ink-2); white-space: nowrap; }
+.said::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.specs { display: grid; gap: 8px; }
+.specs-title { font-size: var(--hh-text-base); }
+.spec-failed { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px dashed var(--hh-line-control); border-radius: var(--hh-radius-md); }
+.pf-past { border-top: 1px solid var(--hh-line); }
+.pf-past summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none; font-size: var(--hh-text-sm); color: var(--hh-ink-2); }
+.pf-past summary::-webkit-details-marker { display: none; }
+.pf-past[open] .chev { transform: rotate(180deg); }
+.pf-foot { display: grid; justify-items: start; gap: 10px; padding: 14px 16px 16px; border-top: 1px solid var(--hh-line); }
+@container app (min-width: 900px) { .pf-past summary, .pf-foot { padding-left: 24px; padding-right: 24px; } }
+@container app (max-width: 899px) { .pf-foot .btn-sm { min-height: 48px; } }
+.activity-toggle .faint { white-space: nowrap; }

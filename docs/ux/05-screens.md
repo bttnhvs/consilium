@@ -80,44 +80,35 @@ A panel under the summary. "Magyarázd el közérthetően" asks for it once; the
 
 | Block | Content |
 | --- | --- |
-| Header | Title, one-line explanation, mode switch "Konzílium" / "Egy szakértő" |
-| Specialist picker (single mode) | Nine tube-cap avatars with names, one selected |
-| Thread | User question bubble; agent activity panel; answer |
-| Side panel (wide only) | "Hogyan születik a válasz" in four numbered steps; previous conversations |
-| Composer | Multi-line field + send button; placeholder names the selected specialist ("Kérdezd a dietetikust…") |
+| Header | Title, "Az AI-szakértők a leleteidből válaszolnak, és minden állítás mellé odateszik a forrást.", "Új beszélgetés" |
+| Who answers | Only before the first question: "Konzílium" / "Egy szakértő", and in single mode the picker with nine tube-cap avatars (3 columns on phones, 5 from 600 px). The choice belongs to the conversation; afterwards one line above the thread says it |
+| Previous conversations | Side panel from 1000 px; below that "Korábbiak" opens the same list in a bottom sheet. Title (from the first question), who answered, date, delete with confirmation |
+| Turn | Question; urgent notice if any; activity line; answer |
+| Composer | At the bottom, disabled while a run is going; the placeholder names the specialist ("Kérdezd a dietetikust…") |
 | Footer | "Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal." Always visible |
 
-**Answer structure:** GP summary author line → lead sentence → findings with left bars and citation tabs → what to do next (see your doctor) → collapsible specialist sections → "Kérdések a háziorvosodhoz".
+**Activity line.** Open while running, collapsed when done ("2 szakértő, 6 ellenőrzött forrás"). Consilium rows: Útválasztó (whom it chose), one row per specialist with their part of the question and the tools used, Háziorvos (summary), Biztonsági ellenőrzés. Single mode: the specialist and the safety check.
 
-**States**
-- Running: activity rows move Vár → Dolgozik → Kész; tool calls appear as they happen; the answer area says "A válasz akkor érkezik, amikor a szakértők és az ellenőrzés végeztek."
-- Urgent: red banner first, "Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t." (Prototype: "Példa: sürgősségi jelzés" button.)
-- One specialist failed: answer is still shown; the failed row says "Hiba" and the GP summary names what is missing.
-- Empty (no conversation yet): explanation + two suggested questions.
-- Error: "A szakértők most nem érhetők el. Az AI-szolgáltatás nem válaszolt. A kérdésedet megőriztük, próbáld újra pár perc múlva."
+**Consilium answer.** Háziorvos as author with the names of the specialists → lead → the most important findings, each with its sources and the name of the specialist who said it → what is missing from the documents → "Amit a szakértők mondtak", one collapsible section each with everything they found → "Kérdések az orvosodhoz". A disagreement between specialists is said in the lead or in its own finding, never smoothed over. The single answer is the same without the names and sections.
 
----
-
-### Phase 4: the GP agent alone
-
-Until the team arrives in Phase 5 the screen has no mode switch, no specialist picker and no router row. In the prototype bar: "Konzultáció: Háziorvos (4. fázis)", with examples for the special cases.
-
-| Block | Content |
-| --- | --- |
-| Header | Title, "A háziorvos ágens a leleteidből válaszol, és minden állítás mellé odateszi a forrást.", "Új beszélgetés" |
-| Previous conversations | Side panel from 1000 px; below that "Korábbiak" opens the same list in a bottom sheet. Title (from the first question), date, delete with confirmation |
-| Turn | Question; urgent notice if any; activity line; answer |
-| Activity line | Open while running: the tools used, then "Források ellenőrzése". Collapsed when done: "5 lépés, 4 ellenőrzött forrás" |
-| Answer | Author, lead, findings with sources, general-knowledge marker, what is missing from the documents, "Kérdések az orvosodhoz" |
-| Composer | At the bottom, disabled while a run is going; the medical footer is always under it |
-
-- The answer appears only after every quote was found on the cited page. A claim whose quote is not there is not shown as the user's data.
+- The answer appears only after every quote was found on the cited page and the safety check has passed. A claim whose quote is not there is not shown as the user's data.
 - The emergency check runs in code on the question, so its notice shows at once, before the answer.
 - **Source panel:** "A leletben ez áll" with the quote, then the page image, then "Teljes dokumentum". The line is not marked on the image, because the transcription has no coordinates.
-- **Deleted document:** its sources read "A forrást törölted" and cannot be opened; the quote is gone, the answer text stays. The delete dialog of the document says so.
-- **Daily limit reached:** the composer is replaced by "Elérted a mai 20 kérdést. Holnap újra kérdezhetsz."
+- "Kérdezz erről" (document), "Kérdezd a laborértelmezőt" (lab trends) and "Kérdezd a gyógyszerészt" (profile) open a new conversation with the mode chosen and the question filled in, but not sent.
+- Before the first question the specialist says what they cannot see yet: measurements (Phase 6), photos and images (Phase 7), and that the pharmacist has no interaction database.
+
+**States**
+- Running: Vár → Dolgozik → Kész; "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy perc is lehet."
+- **One specialist failed:** the answer is shown; the row says "Hiba", and the section of the specialist says "Most nem válaszolt, ezért az ő szempontja hiányzik."
+- **The safety check changed something:** its row says what kind of sentence it took out ("1 mondatot kivett, mert gyógyszert javasolt volna").
+- **The safety check could not run:** no answer: "A választ nem tudtuk ellenőrizni, ezért nem mutatjuk meg." with retry.
 - **Failure:** "Most nem érkezett válasz" in place of the answer, with retry; the question is kept and does not count towards the limit.
-- **Empty:** short explanation and two suggested questions.
+- **Urgent:** red banner under the question, "Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t."
+- **Deleted document:** its sources read "A forrást törölted" and cannot be opened; the quote is gone, the answer text stays. The delete dialog of the document says so.
+- **Daily limit reached:** the composer is replaced by "Elérted a mai 20 kérdést. Holnap újra kérdezhetsz." A consilium counts as one question.
+- **Empty:** who will answer and how, and two suggested questions that fit the chosen specialist.
+
+Every state is in the prototype under "Példa".
 
 ---
 
@@ -152,7 +143,7 @@ Content to confirm before release: the blood-pressure reference lines and their 
 | Chart: points per test date, labelled values, reference band, out-of-range points amber | | Right column |
 | Normalisation note when names differ: „D3-vitamin (25-OH)” és „25-OH-D-vitamin” | | Right column |
 | Values and sources table: date, result + flag, reference (hidden below 600 px), citation tab | | Right column |
-| "Kérdezd a laborértelmezőt" (Phase 5) | | Right column |
+| "Kérdezd a laborértelmezőt" | | Right column |
 
 - The band in the chart is the range on the latest document; when laboratories print different ranges the legend says so. Every value is judged, and coloured, by its own range.
 - A value converted to the unit of the trend also shows what the document says: "A leleten: 15,2 ng/ml". An uncertain reading carries "Bizonytalan kiolvasás".
@@ -245,9 +236,12 @@ The profile and "add data now?" steps of Flow 1 are screen 11; the consent comes
 | Alapadatok | Birth date (with age), biological sex, height, blood type; "Szerkesztés" turns the panel into a form in place |
 | Betegségek, állapotok | Name, "Fennáll" / "Rendeződött", since, ICD-10 code if known; add and edit in a drawer (bottom sheet on phones) |
 | Allergiák | Substance, reaction, severity; same pattern |
+| Gyógyszerek, vitaminok | What the user takes now: name, dose and time as they wrote it, "Gyógyszer" or "Vitamin, étrend-kiegészítő", since when; "Korábban szedett" collapsed below. "Csak feljegyzés arról, amit szedsz. Az adagolásról az orvosod dönt." and "Kérdezd a gyógyszerészt" |
 | Privacy line | Who sees it, when it reaches the AI provider, and not to enter a TAJ number |
 
-Two columns from 1000 px. Medications come in Phase 5, the emergency card in Phase 8.
+Two columns from 1000 px: basics and allergies, then conditions and medications. The emergency card comes in Phase 8.
+
+- A medication read from a document is offered as "Szeded ezt?" with its citation tab. "Igen, felveszem" opens the form filled in, so the user checks it before saving; "Nem szedem" never offers it again. Suggestions come one at a time, with the number still waiting.
 
 - Deleting a row asks for confirmation in a dialog, like deleting a document.
 - Each field that needs it says why it is asked ("sok referenciaérték korfüggő"). The app never calculates its own reference range from these; it always uses the one printed by the lab.
@@ -270,3 +264,9 @@ Same frame as sign-in: no navigation, one card, max 460 px. Shown once, right af
 ## Not in the prototype yet
 
 Photo diary, Devices, Settings and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
+
+---
+
+## AI consent, version 3 (Phase 5)
+
+The sentence about questions names the medication list: "…és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek." Because more data is sent than before, everyone is asked again before the next question or upload.

@@ -109,19 +109,18 @@ sequenceDiagram
     S-->>UI: agent_started, tool_called (Lab trend: ferritin)
   end
   S-->>UI: agent_finished
-  G-->>UI: agent_started
+  G-->>UI: agent_started (summary)
   G->>C: draft answer
-  C-->>UI: safety_notice (if any)
-  G-->>UI: token stream + citation events
+  C-->>UI: done (the checked answer with its sources)
   U->>UI: Taps a citation tab
-  UI-->>U: Drawer with the source page, cited line highlighted
+  UI-->>U: Drawer with the source page, quote on top
 ```
 
 | Step | User sees | System does |
 | --- | --- | --- |
-| 1 | Mode switch: "Consilium" or "One specialist" (picker with nine tube-cap avatars) | Mode sent with the message |
+| 1 | For a new conversation: "Consilium" or "One specialist" (picker with nine tube-cap avatars) | Mode stored with the conversation |
 | 2 | Activity panel: router row, one row per specialist with live tool calls, safety row | SSE events from `agent_runs` |
-| 3 | Answer streams in: GP summary on top, findings with citation tabs, collapsible specialist sections, "Questions for your doctor" | `token` and `citation` events |
+| 3 | The checked answer appears: GP summary on top, findings with citation tabs, collapsible specialist sections, "Questions for your doctor" | `done` event |
 | 4 | Tap a citation: drawer (desktop right, mobile bottom sheet) with the quoted text and the page | Quote (checked against the page text) + page image |
 | 5 | "Open full document" from the drawer | Navigates to the viewer at that page |
 

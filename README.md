@@ -75,7 +75,7 @@ pnpm db:migrate
 pnpm nx serve web         # web on http://localhost:4320, API on :3100
 ```
 
-`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`; search by meaning uses the same key. The free tier limits requests per model and day (20 for `gemini-4-hydrogen` in December 2026) and one question takes several, so for trying the agent `LLM_MODEL_STANDARD=gemini-3.5-flash-lite` lasts longer.
+`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`; search by meaning uses the same key. The free tier limits requests per model, and one question takes several: in December 2026 `gemini-4-hydrogen` allowed 20 a day, `gemini-3.5-flash-lite` 15 a minute, so the latter is the default for the agents.
 
 Open http://localhost:4320, create an account, and upload a document on the Documents page.
 
