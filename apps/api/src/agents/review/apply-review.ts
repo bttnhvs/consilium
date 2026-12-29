@@ -6,7 +6,7 @@ import {
   reviewRules,
 } from '@consilium/shared';
 import * as z from 'zod/mini';
-import { valuesAreQuoted } from '../answer/measured-values';
+import { unitsAreKept, valuesAreQuoted } from '../answer/measured-values';
 import { hasMedicationAdvice } from '../safety/medication-advice';
 
 export const reviewSchema = z.object({
@@ -100,7 +100,8 @@ export function reviewProblem(
     : null;
 }
 
-/** A new wording must not bring in advice or numbers of its own. */
+/** A new wording must not bring in advice or numbers of its own, or
+ * change a unit: a small model once made 9 g/l of 9 µg/l. */
 function reworded(item: ReviewItem, issue: Issue): ReviewItem | null {
   const text = issue.text?.trim();
   const title = issue.title?.trim() || null;
@@ -108,8 +109,10 @@ function reworded(item: ReviewItem, issue: Issue): ReviewItem | null {
     return null;
   }
   const next = `${title ?? ''} ${text}`;
+  const before = `${item.title ?? ''} ${item.text}`;
   return hasMedicationAdvice(next) ||
-    !valuesAreQuoted(next, [`${item.title ?? ''} ${item.text}`])
+    !valuesAreQuoted(next, [before]) ||
+    !unitsAreKept(next, before)
     ? null
     : { ...item, title, text };
 }

@@ -20,3 +20,20 @@ export function valuesAreQuoted(text: string, quotes: string[]): boolean {
   );
   return measuredValues(text).every((value) => printed.has(value));
 }
+
+const WITH_UNIT =
+  /(\d+(?:[.,]\d+)?)\s*((?:[µa-z]+\/[a-z\d]+)|%|°c|mmhg|hgmm|[kmµnp]?g|[mµ]?l|[mµnp]?mol|[mµ]?iu|ne)(?![\p{L}\d])/giu;
+
+/** "9 µg/l" as "9µg/l": case matters (M is not m), the kind of µ does not. */
+function amounts(text: string): string[] {
+  // Two characters look like µ: the Greek letter and the micro sign.
+  return [...text.replaceAll('\u03bc', '\u00b5').matchAll(WITH_UNIT)].map(
+    ([, value = '', unit = '']) => value.replace(',', '.') + unit,
+  );
+}
+
+/** Does every number in the text keep the unit it has in the original? */
+export function unitsAreKept(text: string, original: string): boolean {
+  const known = new Set(amounts(original));
+  return amounts(text).every((amount) => known.has(amount));
+}
