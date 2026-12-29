@@ -41,11 +41,10 @@ import { ErrorStateComponent } from '../../../shared/ui/states/error-state.compo
     </header>
     <div class="body">
       <p class="meta">
-        {{ 'documents.type.' + (source.docType ?? 'unknown') | transloco }}
-        @if (source.documentDate; as date) {
-          , {{ date | huDate: 'long' }}
-        }
-        , {{ 'sources.page' | transloco: { n: source.page } }}
+        {{ 'documents.type.' + (source.docType ?? 'unknown') | transloco
+        }}{{ source.documentDate ? ', ' : ''
+        }}{{ source.documentDate | huDate: 'long' }},
+        {{ 'sources.page' | transloco: { n: source.page } }}
       </p>
       <figure>
         <figcaption>{{ 'consult.source.quote' | transloco }}</figcaption>

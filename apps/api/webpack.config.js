@@ -17,12 +17,16 @@ module.exports = {
       // Second entry point: the background worker (same codebase).
       additionalEntryPoints: [
         { entryName: 'worker', entryPath: './src/worker.ts' },
-        // Search quality check (pnpm eval:search); not part of a release.
+        // Quality checks (pnpm eval:search, eval:consult); not in a release.
         ...(process.env.NODE_ENV !== 'production'
           ? [
               {
                 entryName: 'eval-search',
                 entryPath: './src/eval/search.eval.ts',
+              },
+              {
+                entryName: 'eval-consult',
+                entryPath: './src/eval/consult.eval.ts',
               },
             ]
           : []),

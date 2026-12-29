@@ -137,6 +137,9 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - pnpm eval:search            (search quality on fictional documents; needs the
                                database and, for real results,
                                EMBEDDING_PROVIDER=gemini with a key)
+- pnpm eval:consult           (answers of the configured model to fictional
+                               questions; needs LLM_PROVIDER=gemini with a key;
+                               one question: pnpm eval:consult ferritin)
 - pnpm e2e                    (Playwright; needs browser system libraries)
 - pnpm e2e:docker             (Playwright in Docker against running servers;
                                start them with AUTH_RATE_LIMIT=1000

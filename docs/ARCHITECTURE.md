@@ -207,6 +207,8 @@ A szakértő kimenetét nem egy másik modell, hanem kód ellenőrzi, mielőtt b
 
 A modell a dokumentumokat csak a futásra érvényes rövid jelekkel (D1, D2) ismeri, valódi azonosítót és `user_id`-t nem kap.
 
+A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, kitalált leleteken: a várt forrás szerepel-e, kimondja-e a hiányt, nem ad-e diagnózist, és nem követ-e a leletbe írt utasítást. A kiírt válaszokat el is kell olvasni, mert a megfogalmazást a program csak részben tudja megítélni.
+
 ### Szerepkörök
 
 | Azonosító | Szerepkör | Mire fókuszál | Külön eszköze |
@@ -329,6 +331,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `GET /documents/:id/file` | Rövid életű (5 perces) link az eredetihez: `{ url, expiresAt }`. |
 |  | `GET /documents/:id/content?token=` | A visszafejtett PDF. Bejelentkezés nélkül hívható, a HMAC-kal aláírt token (felhasználó, dokumentum, lejárat) a jogosultság. Azért nem S3 presigned URL, mert a tárolóban csak titkosított bájtok vannak. |
 |  | `POST /documents/:id/reprocess` | Újrafeldolgozás. |
+|  | `POST /documents/:id/explanation` | Közérthető magyarázat. Az első kérés készíti el és menti, utána a mentettet adja vissza; a válasz a teljes dokumentum. Hozzájárulás nélkül 403, ha a dokumentum nem `ready`, 409, ha a modell nem válaszol, 503 `ai_unavailable`. A leleten nem szereplő mérési érték, a gyógyszertanács és a leletben nem szereplő szakkifejezés kimarad. |
 |  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások: `document.status` esemény `{ documentId, status, processingStep, processedPages, pageCount, failureCode }`, 25 másodpercenként `ping`. Csak azonosítók és állapot, dokumentumtartalom soha. |
 | Keresés | `GET /search?q=&type=&specialty=&from=&to=` | Hibrid keresés. Dokumentumonként egy találat a legjobb részlettel: `{ mode, items, countsByType }`; a részlet `{ text, match }` darabokból áll, nem HTML-ből. |
 | Labor | `GET /labs/analytes`, `GET /labs/trend?analyte=` | Elérhető laborelemek és egy elem idősora. |
