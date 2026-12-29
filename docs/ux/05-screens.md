@@ -120,14 +120,22 @@ Every state is in the prototype under "Példa".
 
 | Block | Content |
 | --- | --- |
-| Header | Title, one line on the data path, "Szinkronizálás", "Mérés hozzáadása" |
+| Header | Title, one line on the data path, "Mérés hozzáadása", and next to it "Szinkronizálás" in the Android app or "Importálás" in the browser |
 | Sync status | "Utolsó szinkron: ma 7:21, Android app" |
 | Controls | Metric chips (Testsúly, Testzsír, Vérnyomás, Pulzus) and period (7 / 30 / 90 nap) |
 | Chart | Weight and body fat: faint daily dots + 7-day average. Blood pressure: systolic and diastolic lines with dashed 120 and 80 reference lines (ESH 2023 optimal range). Pulse: single line |
 | Stats | Average, lowest, highest (blood pressure: average, number of readings, highest) |
-| Recent readings | Last eight with value, source icon and name, time; readings at or above 130/85 tagged "Magasabb" |
+| Recent readings | Last eight with value, source icon and name, time, delete; "Továbbiak" loads more. Readings at or above 130/85 tagged "Magasabb" |
 
-**States:** never synced (empty state: connect the Android app or add a reading by hand), sync running ("Szinkronizálás…"), nothing new ("Nincs új mérés"), permission revoked (banner with "Health Connect beállítások megnyitása"), error.
+**States:** no readings yet (three cards: from the phone, from a file, by hand), no reading in the chosen period or metric (one sentence in the chart's place, the controls stay), sync running ("Szinkronizálás…"), nothing new ("Nincs új mérés"), permission revoked (banner with "Beállítások megnyitása"), error.
+
+**Adding a reading (drawer).** Vérnyomás (systolic, diastolic, pulse optional), Testsúly (body fat optional) or Pulzus, and when it was measured, now by default and never in the future. Values outside what a device can show, or a diastolic at or above the systolic, get an error under the field.
+
+**Very high blood pressure.** At 180/110 or above, after saving, a fixed text asks for a rest and a second measurement, says when to see a doctor the same day and when to call 112. It is code, not a model. The same text stands above the chart while the newest synced reading of today is that high. Limits and wording are to be confirmed before release, like the reference lines.
+
+**Deleting.** Any reading can be deleted (someone else stood on the scale). A deleted synced reading does not come back with the next sync.
+
+**Import (drawer).** 1. Choose a CSV file, or download a sample. 2. Check: how many readings are new, already stored or not understood (with line number and reason), what each column holds (recognised from its name, can be changed), the first three readings. An ambiguous date (03/04) asks for the date order. 3. "42 mérés importálása". Nothing is stored before that, and the file itself is never stored.
 
 Content to confirm before release: the blood-pressure reference lines and their source label.
 
@@ -265,10 +273,46 @@ Same frame as sign-in: no navigation, one card, max 460 px. Shown once, right af
 
 ## Not in the prototype yet
 
-Photo diary, Devices, Settings and the Android-only screens (camera multi-page capture, Health Connect permissions). Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
+Photo diary, Settings and the multi-page camera of the Android app. Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
 
 ---
 
 ## AI consent, version 3 (Phase 5)
 
 The sentence about questions names the medication list: "…és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek." Because more data is sent than before, everyone is asked again before the next question or upload.
+
+---
+
+## Eszközök `/devices` (Phase 6)
+
+**Job:** see where readings come from, and connect or disconnect a source.
+
+| Block | Content |
+| --- | --- |
+| Android telefon | State ("Összekötve"), one row per type (Vérnyomás, Pulzus, Testsúly, Testzsír) with the device and app it comes from and its newest reading, last sync, "Szinkronizálás" (app only), "Leválasztás" |
+| Nem érkezik meg egy mérés? | Three steps: is it in the maker's app, is sharing to Health Connect on, otherwise a file or by hand |
+| Fájlból | Earlier imports with the number of readings, each can be deleted as a whole; "Fájl importálása" |
+| Kézzel | "Mérés hozzáadása" |
+
+**States**
+- **App, first start:** "Kösd össze a telefonoddal": the four types with the reason for each, then "Engedélyek megadása" opens the Android window. A type that is not allowed is left out, the others work. The first sync reads the last 30 days.
+- **App, permission revoked:** the banner of the Measurements screen, and "Nincs engedély" on the types concerned.
+- **App, Health Connect missing or outdated:** the same card with "Health Connect telepítése".
+- **Browser, never connected:** the three steps to connect the phone; the browser cannot read Health Connect.
+- **Disconnecting** keeps the readings.
+
+"Mi történik a méréseimmel?" is also the page Health Connect opens from its permission window: what is read, where it goes, who gets it, how to take it back.
+
+---
+
+## Measurements in answers (Phase 6)
+
+- The GP, dietitian, cardiologist and physiotherapist see measurements; their first-question text says so.
+- **Citation:** the tab with the `info` edge and the activity icon, "Vérnyomás, utolsó 30 nap". It opens the source drawer: average, number of readings and highest, then the readings the specialist worked from, and "Grafikon". The numbers are calculated by code, not by the model.
+- A deleted reading disappears from the drawer; if none is left, the tab says "A méréseket törölted".
+
+---
+
+## AI consent, version 4 (Phase 6)
+
+The sentence about questions ends "…és a válaszhoz szükséges leletrészletek és mérések." A note at the top says why it is asked again: "A szakértők mostantól a méréseidet is látják." Readings can be stored and viewed without consent; declining only turns off the AI features.

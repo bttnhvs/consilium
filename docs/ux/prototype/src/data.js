@@ -6,11 +6,11 @@ const PATIENT = { name: 'Szabó Eszter', first: 'Eszter', initials: 'SE', born: 
 const SPECIALISTS = {
   gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ', ask: 'Mit kérdezzek a következő viziten?', acc: 'háziorvost' },
   lab:     { id: 'lab',     name: 'Laborértelmező',  short: 'LÉ', cls: 'sp-lab',     role: 'Laborértékek, referenciák, trendek', ask: 'Mi változott a legutóbbi laborom óta?', acc: 'laborértelmezőt' },
-  diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, vitaminok', ask: 'Mit jelent az étrendemre nézve a laborom?', acc: 'dietetikust', limit: 'A testsúlyodat még nem látja, csak a leleteidet.' },
+  diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, vitaminok, testsúly', ask: 'Mit jelent az étrendemre nézve a laborom?', acc: 'dietetikust', limit: 'A testsúlyméréseidet is látja.' },
   hand:    { id: 'hand',    name: 'Kézsebész',       short: 'KS', cls: 'sp-hand',    role: 'Kéz és csukló, műtét, rehabilitáció', ask: 'Mikor kell kontrollra mennem a kezemmel?', acc: 'kézsebészt' },
   derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrgyógyászati leletek', ask: 'Mit írtak az anyajegyszűrésen?', acc: 'bőrgyógyászt', limit: 'Fotót még nem lát, csak az írott leletet.' },
   radio:   { id: 'radio',   name: 'Radiológus',      short: 'RA', cls: 'sp-radio',   role: 'Képalkotó leletek', ask: 'Mit jelent a csukló MR leletem?', acc: 'radiológust', limit: 'A felvételt nem látja, csak az írott leletet.' },
-  cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Szív- és érrendszeri leletek', ask: 'Volt eltérés a kardiológiai leleteimben?', acc: 'kardiológust', limit: 'A vérnyomásméréseidet még nem látja, csak a leleteidet.' },
+  cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Szív- és érrendszeri leletek, vérnyomás', ask: 'Hogyan alakult a vérnyomásom?', acc: 'kardiológust', limit: 'Az otthoni vérnyomás- és pulzusméréseidet is látja.' },
   pharm:   { id: 'pharm',   name: 'Gyógyszerész',    short: 'GY', cls: 'sp-pharm',   role: 'Gyógyszerek, vitaminok', ask: 'Mire figyeljek a gyógyszereimnél?', acc: 'gyógyszerészt', limit: 'A gyógyszerlistádat is látja. Kölcsönhatásról csak általános ismeret alapján beszél, gyógyszer-adatbázisa nincs.' },
   physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség', ask: 'Mit javasol a gyógytorna tervem?', acc: 'gyógytornászt' }
 };
@@ -111,7 +111,8 @@ const MEASUREMENTS = (() => {
 const SOURCES = {
   xiaomi: 'Xiaomi mérleg',
   omron: 'Omron vérnyomásmérő',
-  manual: 'Kézi bevitel'
+  manual: 'Kézi bevitel',
+  import: 'Importált fájl'
 };
 
 const REMINDERS = [
@@ -148,6 +149,7 @@ const GP_TURNS = [
 const CONVERSATIONS = [
   { id: 'c1', title: 'Mostanában sokat fáradok', date: '2026-11-17' },
   { id: 'c2', expert: 'gp', title: 'Mit jelent a zárójelentésem?', date: '2026-07-15' },
+  { id: 'c4', expert: 'cardio', title: 'Hogyan alakult a vérnyomásom?', date: '2026-11-16' },
   { id: 'c3', expert: 'derm', title: 'Anyajegyszűrés eredménye', date: '2026-08-31' }
 ].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -166,3 +168,19 @@ const EXPLANATIONS = {
 const QUOTES = {
   vitd: '25-OH-D-vitamin 38 nmol/l 75–250 L', ferritin: 'Ferritin 15 µg/l 15–150', hgb: 'Hemoglobin 121 g/l 120–160', tsh: 'TSH 2,4 mIU/l'
 };
+
+/* What the phone may read, and why; one line per permission of Health Connect. */
+const HEALTH_TYPES = [
+  { id: 'bp', icon: 'heart', name: 'Vérnyomás', why: 'A vérnyomásgrafikonhoz és a kardiológus válaszaihoz.', from: 'omron', app: 'OMRON connect' },
+  { id: 'pulse', icon: 'activity', name: 'Pulzus', why: 'A vérnyomással együtt mért pulzusodhoz.', from: 'omron', app: 'OMRON connect' },
+  { id: 'weight', icon: 'scale', name: 'Testsúly', why: 'A testsúlygrafikonhoz és a dietetikus válaszaihoz.', from: 'xiaomi', app: 'Zepp Life' },
+  { id: 'fat', icon: 'scale', name: 'Testzsír', why: 'Ha a mérleged ezt is méri.', from: 'xiaomi', app: 'Zepp Life' }
+];
+/* A made-up export, as the import step sees it. */
+const IMPORT_FILE = {
+  name: 'vernyomas_export.csv', rows: 46, fresh: 42, known: 3,
+  bad: [{ line: 17, why: 'hiányzik a dátum' }],
+  cols: [['Mérés ideje', 'when'], ['SYS (mmHg)', 'sys'], ['DIA (mmHg)', 'dia'], ['Pulzus', 'pulse'], ['Megjegyzés', 'skip']],
+  sample: [['2026. aug. 2. 7:12', '121', '78', '66'], ['2026. aug. 3. 7:20', '118', '75', '64'], ['2026. aug. 5. 7:09', '124', '80', '68']]
+};
+const IMPORTS = [{ name: 'suly_2026_nyar.csv', count: 58, date: '2026-09-02' }];

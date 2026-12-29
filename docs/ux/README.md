@@ -37,6 +37,9 @@ Things to try:
 7. Search "ferritin", then "zsibbad a kezem": exact words are marked, hits by meaning carry a tag.
 8. Profil → "Szeded ezt?" → "Igen, felveszem" → save; then "Kérdezd a gyógyszerészt".
 9. Mérések → switch metric and period; Labortrendek → pick an analyte.
+10. Mérések → "Mérés hozzáadása" → try 76/118, then 186/112. "Importálás" shows the check before an import.
+11. Eszközök, with "Hol nyitod meg" in the top bar: browser, Android app, first start, permission revoked.
+12. "Példa" → "Mérésekből": an answer that rests on measurements; tap its source.
 
 All data is fictional. The demo patient, institutions, doctors and values are invented.
 
@@ -56,5 +59,6 @@ Approved on: ____________ by: ____________
 ## Open points
 
 - Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
-- Xiaomi scale via Zepp Life may not reach Health Connect; the Devices screen design depends on that answer (see ARCHITECTURE.md).
-- Screens not designed yet: photo diary, devices, settings, Android-only capture and permission screens. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, see `05-screens.md`.
+- Very high blood pressure (180/110): confirm the limit and the wording before release.
+- Whether OMRON connect and Zepp Life write to Health Connect has to be checked on the phone; the Devices screen offers a file or manual entry if not.
+- Screens not designed yet: photo diary, settings, multi-page capture in the Android app. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, devices, import and measurement sources in Phase 6, see `05-screens.md`.

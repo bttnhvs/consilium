@@ -149,8 +149,9 @@ flowchart LR
 | 2 | "Last sync: today 7:21, Android app" on Measurements and the dashboard | Reads records since the last sync |
 | 3 | Chart per metric (weight, body fat, blood pressure, pulse) with 7 / 30 / 90-day ranges; daily points plus a 7-day average for weight | `GET /measurements` with bucket |
 | 4 | Recent readings list, each with its source (Omron, Xiaomi, manual) | Dedup on `(user_id, source, external_id)` |
-| 5 | "Add reading" sheet for manual entry | Source `manual` |
+| 5 | "Add reading" sheet for manual entry; a very high blood pressure gets a fixed notice | Source `manual` |
+| 6 | "Import": choose a CSV, check what was understood, confirm | Parses without storing, then source `import` |
 
-**States:** never synced (empty state pointing to the Android app and manual entry), permission revoked (banner with "Open Health Connect settings"), sync running, nothing new ("No new readings"), Xiaomi not writing to Health Connect (device card explains the fallback; see ARCHITECTURE.md).
+**States:** never synced (empty state pointing to the Android app and manual entry), permission revoked (banner with "Open settings"), sync running, nothing new ("No new readings"), Xiaomi not writing to Health Connect (device card explains the fallback; see ARCHITECTURE.md).
 
-On the web, "Sync now" explains that syncing happens in the Android app.
+In the browser there is no "Sync now": the Devices screen says that syncing runs in the Android app.

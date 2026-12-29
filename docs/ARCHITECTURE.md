@@ -307,9 +307,9 @@ Ha a mérleg appja nem ír a Health Connectbe, három lehetőség marad, ebben a
 
 1. **Capacitor hozzáadása** az `apps/web` projekthez, Android platformmal; a webes és az androidos változat ugyanabból a kódból épül.
 2. **Health plugin.** Több Capacitor plugin olvas Health Connectből testsúlyt és vérnyomást, például a [@capgo/capacitor-health](https://github.com/cap-go/capacitor-health); a választás előtt az Opus nézze meg, melyik karbantartott és támogatja a testzsírt is.
-3. **Engedélykérés.** Az app adattípusonként kér olvasási engedélyt (testsúly, testzsír, vérnyomás, pulzus, lépés, alvás), és elmagyarázza, mire használja.
+3. **Engedélykérés.** Az app adattípusonként kér olvasási engedélyt (testsúly, testzsír, vérnyomás, pulzus), és elmagyarázza, mire használja. Lépést és alvást akkor kér, amikor lesz hozzá képernyő: amit nem mutatunk, azt nem olvassuk.
 4. **Szinkron.** Megnyitáskor és a „Szinkronizálás” gombra az app kiolvassa az utolsó szinkron óta keletkezett rekordokat, és kötegben elküldi a `POST /measurements/batch` végpontra.
-5. **Duplikátumszűrés.** A Health Connect rekordazonosítója lesz az `external_id`, a forrás `health_connect`; az ismételt feltöltés nem duplikál.
+5. **Duplikátumszűrés.** A Health Connect rekordazonosítója lesz az `external_id`, a forrás `health_connect`; az ismételt feltöltés nem duplikál. A törölt mérés azonosítója megmarad érték nélkül, így a következő szinkron nem hozza vissza.
 6. **Weben.** A böngészős változat ugyanazokat a grafikonokat mutatja, az Eszközök oldal pedig jelzi, hogy a szinkron az androidos appból történik.
 
 Háttérben futó, automatikus szinkron későbbi bővítés. Ha az appot a Play Áruházban is közzétennéd, a Google külön nyilatkozatot kér az egészségügyi engedélyek használatáról; saját telefonra telepített változathoz ez nem kell.
