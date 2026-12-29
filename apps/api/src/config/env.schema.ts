@@ -49,6 +49,8 @@ export const envSchema = z
 
     /** Model vendor; fake returns canned data and is refused in production. */
     LLM_PROVIDER: z.enum(aiProviders).default('gemini'),
+    /** Gemini calls per minute and model; 0: no limit (paid keys). */
+    LLM_REQUESTS_PER_MINUTE: z.coerce.number().int().min(0).default(15),
     // Keys are optional so the app starts without them; processing then
     // fails with a readable "AI unavailable" reason.
     GEMINI_API_KEY: optionalText,

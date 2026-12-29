@@ -87,6 +87,8 @@ A panel under the summary. "Magyarázd el közérthetően" asks for it once; the
 | Composer | At the bottom, disabled while a run is going; the placeholder names the specialist ("Kérdezd a dietetikust…") |
 | Footer | "Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal." Always visible |
 
+**Texts of the specialists** (name, role, first question, what they cannot see) come from the server, so a new specialist needs no UI change.
+
 **Activity line.** Open while running, collapsed when done ("2 szakértő, 6 ellenőrzött forrás"). Consilium rows: Útválasztó (whom it chose), one row per specialist with their part of the question and the tools used, Háziorvos (summary), Biztonsági ellenőrzés. Single mode: the specialist and the safety check.
 
 **Consilium answer.** Háziorvos as author with the names of the specialists → lead → the most important findings, each with its sources and the name of the specialist who said it → what is missing from the documents → "Amit a szakértők mondtak", one collapsible section each with everything they found → "Kérdések az orvosodhoz". A disagreement between specialists is said in the lead or in its own finding, never smoothed over. The single answer is the same without the names and sections.
@@ -98,7 +100,7 @@ A panel under the summary. "Magyarázd el közérthetően" asks for it once; the
 - Before the first question the specialist says what they cannot see yet: measurements (Phase 6), photos and images (Phase 7), and that the pharmacist has no interaction database.
 
 **States**
-- Running: Vár → Dolgozik → Kész; "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy perc is lehet."
+- Running: Vár → Dolgozik → Kész; "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy-két perc is lehet." (the free tier's calls per minute)
 - **One specialist failed:** the answer is shown; the row says "Hiba", and the section of the specialist says "Most nem válaszolt, ezért az ő szempontja hiányzik."
 - **The safety check changed something:** its row says what kind of sentence it took out ("1 mondatot kivett, mert gyógyszert javasolt volna").
 - **The safety check could not run:** no answer: "A választ nem tudtuk ellenőrizni, ezért nem mutatjuk meg." with retry.

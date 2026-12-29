@@ -1,5 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AnswerBody, AnswerStep, UrgentKind } from '@consilium/shared';
+import type {
+  AnswerBody,
+  AnswerPart,
+  AnswerStep,
+  ConsultMode,
+  FailureKind,
+  ReviewChange,
+  UrgentKind,
+} from '@consilium/shared';
 import {
   and,
   asc,
@@ -38,6 +46,8 @@ export interface FinishedAnswer {
   body: AnswerBody;
   citations: VerifiedCitation[];
   steps: AnswerStep[];
+  parts: AnswerPart[];
+  review: ReviewChange[];
   urgent: UrgentKind | null;
   durationMs: number;
 }
@@ -80,11 +90,11 @@ export class ConversationsRepository {
 
   async create(
     userId: string,
-    values: { title: string; specialistId: string },
+    values: { title: string; mode: ConsultMode; specialistId: string | null },
   ): Promise<ConversationRow> {
     const [row] = await this.db
       .insert(conversations)
-      .values({ ...values, userId, mode: 'single' })
+      .values({ ...values, userId })
       .returning();
     if (!row) {
       throw new Error('Insert returned no row');
@@ -207,7 +217,7 @@ export class ConversationsRepository {
       }
       const [row] = await tx
         .update(messages)
-        .set({ status: 'running', startedAt: run.startedAt })
+        .set({ status: 'running', failure: null, startedAt: run.startedAt })
         .where(
           and(
             eq(messages.userId, userId),
@@ -254,6 +264,8 @@ export class ConversationsRepository {
           agentId: answer.agentId,
           answer: answer.body,
           steps: answer.steps,
+          parts: answer.parts,
+          review: answer.review,
           durationMs: answer.durationMs,
         })
         .returning({ id: messages.id });
@@ -291,11 +303,12 @@ export class ConversationsRepository {
     userId: string,
     question: Pick<MessageRow, 'id' | 'startedAt'>,
     day: string,
+    failure: FailureKind,
   ): Promise<void> {
     await this.db.transaction(async (tx) => {
       const rows = await tx
         .update(messages)
-        .set({ status: 'failed' })
+        .set({ status: 'failed', failure })
         .where(this.sameRun(userId, question))
         .returning({ id: messages.id });
       if (rows.length > 0) {

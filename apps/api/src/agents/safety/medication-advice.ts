@@ -3,7 +3,7 @@ import { fold } from '../../modules/search/query-words';
 /**
  * Wording that tells the user to start, stop or change a medicine. Only the
  * imperative forms: "ask your doctor whether to stop" is fine. The prompt
- * forbids this too; Phase 5 adds a model that reviews the whole answer.
+ * forbids this too, and the safety reviewer reads the whole answer afterwards.
  */
 const PATTERNS = [
   // Hungarian imperatives, without accents

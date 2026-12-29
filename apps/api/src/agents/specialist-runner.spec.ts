@@ -10,8 +10,16 @@ import type { SearchService } from '../modules/search/search.service';
 import type { AgentRunsRepository } from '../providers/llm/agent-runs.repository';
 import { FakeProvider } from '../providers/llm/fake.provider';
 import { LlmService } from '../providers/llm/llm.service';
+import { CaseFiles } from './case-file';
+import { ConsultPipeline, type ProgressEvent } from './consult-pipeline';
+import {
+  ReviewUnavailableError,
+  SafetyReviewer,
+} from './review/safety-reviewer';
+import { Router } from './router/router';
 import { SpecialistRunner } from './specialist-runner';
 import { gp } from './specialists/gp';
+import { Synthesizer } from './synthesis/synthesizer';
 import { AgentTools, lineOf } from './tools/agent-tools';
 
 const LINE = '| Ferritin | 11 L | µg/l | 15–150 |';
@@ -43,8 +51,11 @@ function setup(rows: DocumentRow[] = [row]) {
       clock,
     ),
     tools,
-    { list: async () => rows } as unknown as DocumentsRepository,
     pages,
+    clock,
+  );
+  const caseFiles = new CaseFiles(
+    { list: async () => rows } as unknown as DocumentsRepository,
     labs,
     {
       get: async () => ({
@@ -54,9 +65,16 @@ function setup(rows: DocumentRow[] = [row]) {
         medications: [],
       }),
     } as unknown as ProfileService,
-    clock,
   );
-  return { runner, tools, passages, pages };
+  const llm = runner['llm'];
+  const pipeline = new ConsultPipeline(
+    caseFiles,
+    new Router(llm, clock),
+    runner,
+    new Synthesizer(llm),
+    new SafetyReviewer(llm),
+  );
+  return { caseFiles, pipeline, runner, tools, passages, pages };
 }
 
 const run = {
@@ -70,10 +88,11 @@ const run = {
 
 describe('SpecialistRunner', () => {
   it('answers from a tool result with a checked source', async () => {
-    const { runner, passages } = setup();
+    const { runner, passages, caseFiles } = setup();
     const seen: AnswerStep[] = [];
     const result = await runner.run(gp, {
       ...run,
+      caseFile: await caseFiles.load(run.userId),
       onStep: (s) => seen.push(s),
     });
     expect(result.citations).toEqual([
@@ -95,10 +114,77 @@ describe('SpecialistRunner', () => {
   });
 
   it('says what is missing when there is no document', async () => {
-    const { runner } = setup([]);
-    const result = await runner.run(gp, { ...run, onStep: () => undefined });
+    const { runner, caseFiles } = setup([]);
+    const caseFile = await caseFiles.load(run.userId);
+    const result = await runner.run(gp, {
+      ...run,
+      caseFile,
+      onStep: () => undefined,
+    });
     expect(result.citations).toEqual([]);
     expect(result.body.missing).toHaveLength(1);
+  });
+});
+
+describe('ConsultPipeline', () => {
+  async function ask(question: string, mode: 'consilium' | 'single') {
+    const events: ProgressEvent[] = [];
+    const answer = setup().pipeline.answer({
+      ...run,
+      question,
+      mode,
+      specialistId: mode === 'single' ? 'lab_analyst' : null,
+      emit: (event) => events.push(event),
+    });
+    await answer.catch(() => undefined);
+    return { events, answer };
+  }
+
+  it('asks two specialists, names them and joins their sources', async () => {
+    const { answer, events } = await ask('Miért vagyok fáradt?', 'consilium');
+    const { agentId, body, citations, parts, review } = await answer;
+    expect(agentId).toBe('gp');
+    expect(body.lead).toContain('szakértők szerint');
+    expect(body.findings[0]).toMatchObject({
+      said: ['lab_analyst', 'dietitian'],
+      basis: 'documents',
+      refs: [1],
+    });
+    // Both quoted the same line: one source, not two.
+    expect(citations).toHaveLength(1);
+    expect(parts.map((part) => part.agentId)).toEqual([
+      'lab_analyst',
+      'dietitian',
+    ]);
+    expect(review).toEqual([]);
+    expect(
+      events.flatMap((e) => (e.type === 'agent_started' ? [e.agentId] : [])),
+    ).toEqual(['router', 'lab_analyst', 'dietitian', 'synthesis', 'review']);
+  });
+
+  it('answers without a specialist that failed, and says so', async () => {
+    const { answer, events } = await ask('szimulált kiesés', 'consilium');
+    const { agentId, parts } = await answer;
+    expect(agentId).toBe('lab_analyst');
+    expect(parts[1]).toMatchObject({ agentId: 'dietitian', body: null });
+    expect(events).toContainEqual({
+      type: 'agent_finished',
+      agentId: 'dietitian',
+      data: { ok: false },
+    });
+  });
+
+  it('takes out advice the reviewer objects to, in single mode too', async () => {
+    const { answer } = await ask('tiltott tanács', 'single');
+    const { body, review } = await answer;
+    expect(JSON.stringify(body)).not.toContain('vastablett');
+    expect(body.findings).toHaveLength(2);
+    expect(review).toEqual([{ rule: 'medication', action: 'removed' }]);
+  });
+
+  it('gives no answer when the reviewer cannot run', async () => {
+    const { answer } = await ask('szimulált ellenőrzési hiba', 'single');
+    await expect(answer).rejects.toBeInstanceOf(ReviewUnavailableError);
   });
 });
 
@@ -107,6 +193,7 @@ describe('AgentTools', () => {
     userId: 'user-1',
     locale: 'hu' as const,
     documents: new Map([['D1', row]]),
+    medications: [],
     onStep: () => undefined,
   };
 

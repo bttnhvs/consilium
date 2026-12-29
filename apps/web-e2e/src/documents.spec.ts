@@ -60,8 +60,10 @@ test('explain a document in plain words and ask about it', async ({ page }) => {
   // Fills the question in, but does not send it.
   await page.getByRole('button', { name: 'Kérdezz erről' }).click();
   await expect(page).toHaveURL('/consult');
-  await expect(page.getByLabel('Kérdés a háziorvosnak')).toHaveValue(
+  await expect(page.getByLabel('Kérdés a konzíliumnak')).toHaveValue(
     /MINTAADAT – laborlelet/,
   );
-  await expect(page.getByText('Kérdezz a leleteidről')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Kérdezd a konzíliumot' }),
+  ).toBeVisible();
 });

@@ -37,6 +37,8 @@ const same = (a: string, b: string) =>
 export function checkAnswer(
   answer: SpecialistAnswer,
   documents: ReadonlyMap<string, CitableDocument>,
+  /** What the user entered: values from there need no document. */
+  entered: string[] = [],
 ): CheckedAnswer {
   const citations: VerifiedCitation[] = [];
   const problems: string[] = [];
@@ -77,7 +79,7 @@ export function checkAnswer(
     });
   });
 
-  const quotes = citations.map((c) => c.quote);
+  const quotes = [...citations.map((c) => c.quote), ...entered];
   const omitted = answer.findings.length - findings.length;
   const leadProblem = adviceOrValues(answer.lead, quotes);
   if (leadProblem) {

@@ -379,7 +379,9 @@
     "error": {
       "title": "Could not load your lab results",
       "text": "The server did not answer. Check your internet connection and try again."
-    }
+    },
+    "ask": "Ask the lab analyst",
+    "askDraft": "How has this value of mine changed: {{name}}?"
   },
   "sources": {
     "page": "page {{n}}"
@@ -543,26 +545,23 @@
       "lookText": "We take you to the overview."
     }
   },
-  "agents": {
-    "gp": {
-      "name": "General practitioner",
-      "short": "GP"
-    }
-  },
   "consult": {
-    "lead": "The GP agent answers from your documents and shows the source of every statement.",
+    "lead": "AI specialists answer from your documents and show the source of every statement.",
     "new": "New conversation",
     "yourQuestion": "Your question:",
     "busy": "Another question of yours is still being answered. Wait for it, then send this one.",
-    "waiting": "The answer appears once its sources have been checked. This usually takes 10–30 seconds.",
+    "waiting": {
+      "consilium": "The answer appears once the specialists have finished and it has been checked. This can take a minute or two.",
+      "single": "The answer appears once it has been checked. This usually takes 10–30 seconds."
+    },
     "disclaimer": "This is not medical advice. Discuss decisions with your doctor.",
     "announce": {
       "answered": "The answer has arrived.",
       "failed": "There was no answer this time."
     },
     "empty": {
-      "title": "Ask about your documents",
-      "text": "You can ask about a document, how a lab value changed, or what is worth discussing with your doctor.",
+      "title": "Ask the consilium",
+      "text": "The app picks up to three specialists. They read your documents at the same time, the general practitioner puts what they said into one answer, and a reviewer checks it before you get it.",
       "suggestion": {
         "labs": "What does my latest lab report show?",
         "doctor": "What should I ask my doctor?"
@@ -573,8 +572,14 @@
       "text": "You may have deleted it, or the server did not respond. Try again, or start a new conversation."
     },
     "composer": {
-      "label": "Question to the general practitioner",
-      "placeholder": "Ask about your documents…",
+      "label": {
+        "consilium": "Question to the consilium",
+        "single": "Question, answered by: {{name}}"
+      },
+      "placeholder": {
+        "consilium": "Ask about your documents…",
+        "single": "Ask the {{accusative}}…"
+      },
       "send": "Send"
     },
     "limit": {
@@ -583,7 +588,9 @@
     },
     "failed": {
       "title": "There was no answer this time",
-      "text": "The AI service did not respond, or we could not verify the answer. Your question is kept and does not count towards the daily limit."
+      "unavailable": "The AI service did not respond.",
+      "unreviewed": "We could not check the answer, so we do not show it.",
+      "kept": "Your question is kept and does not count towards the daily limit."
     },
     "urgent": {
       "physical": {
@@ -597,22 +604,51 @@
     },
     "activity": {
       "label": "How the answer was made",
-      "running": "The GP is working",
       "done": "{{steps}} steps, {{quotes}} verified sources",
       "seconds": "{{n}} s",
-      "check": "Checking sources",
-      "checking": "We look up every quote in the document",
-      "checked": "{{n}} quotes are in the documents word for word",
-      "wait": "Waiting",
-      "work": "Working",
-      "finished": "Done"
+      "running": "{{name}}: working",
+      "runningTeam": "The consilium is working",
+      "doneTeam": "{{count}} specialists, {{quotes}} verified sources",
+      "router": {
+        "name": "Router",
+        "choosing": "Which specialist does the question need?",
+        "chose": "Chose: {{names}}"
+      },
+      "synthesis": {
+        "name": "General practitioner",
+        "text": "Sums up what the specialists said"
+      },
+      "review": {
+        "name": "Safety check",
+        "reading": "Reads the finished answer",
+        "clean": "Found no diagnosis or medication advice",
+        "removed": {
+          "medication": "Sentences removed for suggesting medication: {{count}}",
+          "diagnosis": "Sentences removed for stating a diagnosis: {{count}}",
+          "certainty": "Sentences removed for being too certain: {{count}}",
+          "alarm": "Sentences removed for alarming without reason: {{count}}"
+        },
+        "reworded": {
+          "medication": "Sentences reworded for suggesting medication: {{count}}",
+          "diagnosis": "Sentences reworded for stating a diagnosis: {{count}}",
+          "certainty": "Sentences reworded for being too certain: {{count}}",
+          "alarm": "Sentences reworded for alarming without reason: {{count}}"
+        }
+      },
+      "phase": {
+        "wait": "Waiting",
+        "work": "Working",
+        "done": "Done",
+        "failed": "Error"
+      }
     },
     "tool": {
       "context": "Profile and list of documents",
       "search_documents": "Searching the documents: {{detail}}",
       "get_document": "Document data: {{detail}}",
       "get_document_pages": "Document text: {{detail}}",
-      "get_lab_trend": "Lab trend: {{detail}}"
+      "get_lab_trend": "Lab trend: {{detail}}",
+      "get_medications": "List of medicines"
     },
     "answer": {
       "label": "Answer",
@@ -620,7 +656,11 @@
       "general": "General knowledge, not from your documents",
       "profile": "From your profile",
       "questions": "Questions for your doctor",
-      "omitted": "Statements left out because we could not find their source in your documents: {{count}}."
+      "omitted": "Statements left out because we could not find their source in your documents: {{count}}.",
+      "basedOn": "Based on the answers of: {{names}}",
+      "parts": "What the specialists said",
+      "partNote": "Findings: {{findings}}, sources: {{sources}}",
+      "noPart": "Did not answer this time, so this view is missing."
     },
     "source": {
       "open": "Source: {{title}}, {{date}}, page {{n}}. Open",
@@ -642,6 +682,13 @@
       "confirm": "Delete",
       "done": "Conversation deleted.",
       "failed": "We could not delete the conversation. Try again."
+    },
+    "who": {
+      "label": "Who should answer?",
+      "consilium": "Consilium",
+      "single": "One specialist",
+      "choose": "Choose a specialist",
+      "teamNote": "The app picks specialists for your questions."
     }
   }
 }

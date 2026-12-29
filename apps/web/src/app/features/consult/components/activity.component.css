@@ -21,6 +21,7 @@
 }
 
 .time {
+  white-space: nowrap;
   margin-left: 4px;
   color: var(--hh-ink-3);
   font-size: var(--hh-text-sm);
@@ -38,7 +39,7 @@
   padding: 10px 14px;
 }
 
-.check-icon {
+.stage-icon {
   display: grid;
   place-items: center;
   width: 34px;
@@ -78,7 +79,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--hh-sp-gp);
+  background: var(--c, var(--hh-ink-3));
   transform: translateY(-2px);
 }
 
@@ -98,6 +99,10 @@
 
 .status.done {
   color: var(--hh-accent);
+}
+
+.status.failed {
+  color: var(--hh-critical);
 }
 
 .spinner {

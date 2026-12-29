@@ -14,6 +14,8 @@ import {
   type ConsultEvent,
   type ConversationDto,
   type ConversationListDto,
+  type ConversationInput,
+  conversationInputSchema,
   type ConversationListItemDto,
   type QuestionInput,
   questionSchema,
@@ -41,9 +43,10 @@ export class ConversationsController {
   @Post()
   create(
     @CurrentAuth() auth: RequestAuth,
-    @Body(new ZodValidationPipe(questionSchema)) body: QuestionInput,
+    @Body(new ZodValidationPipe(conversationInputSchema))
+    body: ConversationInput,
   ): Promise<ConversationListItemDto> {
-    return this.conversations.create(auth.user.id, body.question);
+    return this.conversations.create(auth.user.id, body);
   }
 
   @Get(':id')

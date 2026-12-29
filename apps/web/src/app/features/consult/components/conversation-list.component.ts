@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   input,
   output,
 } from '@angular/core';
 import type { ConversationListItemDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
+import { AgentsService } from '../../../core/agents/agents.service';
 import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
 
 @Component({
@@ -34,7 +36,13 @@ import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
               (click)="opened.emit(item.id)"
             >
               <b>{{ item.title }}</b>
-              <span class="date">{{ item.updatedAt | huDate }}</span>
+              <span class="date"
+                >{{
+                  item.mode === 'consilium'
+                    ? ('consult.who.consilium' | transloco)
+                    : agents.find(item.specialistId)?.name
+                }}, {{ item.updatedAt | huDate }}</span
+              >
             </button>
             <button
               class="icon-btn"
@@ -95,6 +103,8 @@ import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
   `,
 })
 export class ConversationListComponent {
+  protected readonly agents = inject(AgentsService);
+
   readonly status = input.required<'loading' | 'ready' | 'error'>();
   readonly items = input.required<ConversationListItemDto[]>();
   readonly current = input<string | null>(null);

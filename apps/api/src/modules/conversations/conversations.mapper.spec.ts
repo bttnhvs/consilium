@@ -6,6 +6,7 @@ const turn = (id: string, answered = true): TurnDto => ({
   id,
   question: `q-${id}`,
   status: answered ? 'answered' : 'failed',
+  failure: answered ? null : 'unavailable',
   urgent: null,
   createdAt: '2026-12-28T10:00:00Z',
   answer: answered
@@ -20,6 +21,8 @@ const turn = (id: string, answered = true): TurnDto => ({
         },
         citations: [],
         steps: [],
+        parts: [],
+        review: [],
         durationMs: 1,
       }
     : null,

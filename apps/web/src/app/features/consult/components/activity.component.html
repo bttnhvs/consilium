@@ -6,17 +6,30 @@
     (click)="open.set(!open())"
   >
     <span>
-      @if (answer()) {
-        <b>{{
-          'consult.activity.done'
-            | transloco: { steps: steps().length, quotes: quotes() }
-        }}</b>
+      @if (answer(); as done) {
+        <b>
+          @if (done.parts.length) {
+            {{
+              'consult.activity.doneTeam'
+                | transloco: { count: specialists(), quotes: sources() }
+            }}
+          } @else {
+            {{
+              'consult.activity.done'
+                | transloco: { steps: steps(), quotes: sources() }
+            }}
+          }
+        </b>
         <span class="time">{{
           'consult.activity.seconds'
             | transloco: { n: (seconds() | huNumber: 1) }
         }}</span>
+      } @else if (asked().mode === 'consilium') {
+        <b>{{ 'consult.activity.runningTeam' | transloco }}</b>
       } @else {
-        <b>{{ 'consult.activity.running' | transloco }}</b>
+        <b>{{
+          'consult.activity.running' | transloco: { name: soloName() }
+        }}</b>
       }
     </span>
     @if (open()) {
@@ -28,45 +41,85 @@
 
   @if (open()) {
     <div class="rows">
-      <div class="row">
-        <hh-specialist-cap [agentId]="agentId()" />
-        <b>{{ 'agents.' + agentId() + '.name' | transloco }}</b>
-        <ng-container
-          [ngTemplateOutlet]="status"
-          [ngTemplateOutletContext]="{ $implicit: rows().agent }"
-        />
-        @if (steps().length) {
-          <ul class="tools">
-            @for (step of steps(); track $index) {
-              <li>
-                {{
-                  'consult.tool.' + step.tool
-                    | transloco: { detail: step.detail }
-                }}
-              </li>
+      @for (row of rows(); track row.id) {
+        <div class="row" [style.--c]="row.color">
+          @switch (row.kind) {
+            @case ('router') {
+              <span class="stage-icon" aria-hidden="true"
+                ><svg lucideRoute [size]="18"></svg
+              ></span>
+              <span>
+                <b>{{ 'consult.activity.router.name' | transloco }}</b>
+                <span class="note">
+                  @if (team(); as names) {
+                    {{ 'consult.activity.router.chose' | transloco: { names } }}
+                  } @else {
+                    {{ 'consult.activity.router.choosing' | transloco }}
+                  }
+                </span>
+              </span>
             }
-          </ul>
-        }
-      </div>
-      <div class="row">
-        <span class="check-icon" aria-hidden="true"
-          ><svg lucideShieldCheck [size]="18"></svg
-        ></span>
-        <span>
-          <b>{{ 'consult.activity.check' | transloco }}</b>
-          <span class="note">
-            @if (answer()) {
-              {{ 'consult.activity.checked' | transloco: { n: quotes() } }}
-            } @else {
-              {{ 'consult.activity.checking' | transloco }}
+            @case ('synthesis') {
+              <hh-specialist-cap agentId="gp" />
+              <span>
+                <b>{{ 'consult.activity.synthesis.name' | transloco }}</b>
+                <span class="note">{{
+                  'consult.activity.synthesis.text' | transloco
+                }}</span>
+              </span>
             }
-          </span>
-        </span>
-        <ng-container
-          [ngTemplateOutlet]="status"
-          [ngTemplateOutletContext]="{ $implicit: rows().check }"
-        />
-      </div>
+            @case ('review') {
+              <span class="stage-icon" aria-hidden="true"
+                ><svg lucideShieldCheck [size]="18"></svg
+              ></span>
+              <span>
+                <b>{{ 'consult.activity.review.name' | transloco }}</b>
+                @if (row.phase !== 'done') {
+                  <span class="note">{{
+                    'consult.activity.review.reading' | transloco
+                  }}</span>
+                } @else {
+                  @for (change of changes(); track change.key) {
+                    <span class="note">{{
+                      'consult.activity.review.' + change.key
+                        | transloco: { count: change.count }
+                    }}</span>
+                  } @empty {
+                    <span class="note">{{
+                      'consult.activity.review.clean' | transloco
+                    }}</span>
+                  }
+                }
+              </span>
+            }
+            @default {
+              <hh-specialist-cap [agentId]="row.id" />
+              <span>
+                <b>{{ row.name }}</b>
+                @if (row.task; as task) {
+                  <span class="note">{{ task }}</span>
+                }
+              </span>
+            }
+          }
+          <ng-container
+            [ngTemplateOutlet]="status"
+            [ngTemplateOutletContext]="{ $implicit: row.phase }"
+          />
+          @if (row.steps.length) {
+            <ul class="tools">
+              @for (step of row.steps; track $index) {
+                <li>
+                  {{
+                    'consult.tool.' + step.tool
+                      | transloco: { detail: step.detail }
+                  }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
     </div>
   }
 </section>
@@ -80,12 +133,17 @@
       @case ('work') {
         <span class="spinner" aria-hidden="true"></span>
       }
+      @case ('failed') {
+        <svg
+          lucideTriangleExclamationPoint
+          [size]="16"
+          aria-hidden="true"
+        ></svg>
+      }
       @default {
         <svg lucideClock [size]="16" aria-hidden="true"></svg>
       }
     }
-    {{
-      'consult.activity.' + (phase === 'done' ? 'finished' : phase) | transloco
-    }}
+    {{ 'consult.activity.phase.' + phase | transloco }}
   </span>
 </ng-template>

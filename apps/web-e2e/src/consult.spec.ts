@@ -17,7 +17,12 @@ test('ask, open the source, delete the document and the conversation', async ({
 
   await page.goto('/consult');
   await expect(page.getByText('Ez nem orvosi tanács.')).toBeVisible();
-  const field = page.getByLabel('Kérdés a háziorvosnak');
+  // One specialist instead of the team.
+  await page.getByRole('button', { name: 'Egy szakértő' }).click();
+  await page.getByRole('button', { name: 'Radiológus' }).click();
+  await expect(page.getByText('A felvételt nem látja')).toBeVisible();
+  await page.getByRole('button', { name: 'Laborértelmező' }).click();
+  const field = page.getByLabel('Kérdés, a válaszadó: laborértelmező');
   await field.fill('Szorít a mellkasom. Milyen a ferritinem?');
   await field.press('Enter');
   await expect(page.getByRole('alert')).toContainText('hívd a 112-t');
@@ -53,10 +58,62 @@ test('ask, open the source, delete the document and the conversation', async ({
   await expect(answer.getByRole('button', { name: /^Forrás/ })).toHaveCount(0);
 });
 
+test('two specialists answer, and the safety check takes out advice', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await register(page, uniqueEmail());
+  await page.goto('/documents');
+  await uploadFirstDocument(page);
+  await expect(page.getByText('MINTAADAT – laborlelet')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await page.goto('/consult');
+  const field = page.getByLabel('Kérdés a konzíliumnak');
+  const answer = page.getByRole('region', { name: 'Válasz', exact: true });
+  await field.fill('Miért vagyok fáradt? tiltott tanács');
+  await field.press('Enter');
+  await expect(answer).toContainText(
+    'Laborértelmező és dietetikus válasza alapján',
+  );
+  await answer.getByText('2 megállapítás, 1 forrás').first().click();
+  await expect(answer).not.toContainText('vastablett');
+
+  const activity = page.getByRole('region', {
+    name: 'Hogyan készült a válasz',
+  });
+  await activity.getByRole('button').click();
+  await expect(activity).toContainText(
+    'Kiválasztotta: laborértelmező, dietetikus',
+  );
+  await expect(activity).toContainText('mert gyógyszert javasolt volna');
+
+  // One of them fails: the other's answer is shown, and it says who is missing.
+  await page.getByRole('button', { name: 'Új beszélgetés' }).click();
+  await field.fill('szimulált kiesés');
+  await field.press('Enter');
+  await expect(answer).toContainText('Most nem válaszolt');
+  await expect(answer).toContainText('ferritin 11 µg/l');
+
+  // No safety check, no answer.
+  await page.getByRole('button', { name: 'Új beszélgetés' }).click();
+  await field.fill('szimulált ellenőrzési hiba');
+  await field.press('Enter');
+  await expect(page.getByRole('alert')).toContainText(
+    'A választ nem tudtuk ellenőrizni',
+  );
+  await expect(answer).toHaveCount(0);
+
+  const history = await openConversations(page);
+  await expect(history.getByText('Konzílium,')).toHaveCount(3);
+});
+
 test('a failed question can be tried again', async ({ page }) => {
   await register(page, uniqueEmail());
   await page.goto('/consult');
-  const field = page.getByLabel('Kérdés a háziorvosnak');
+  await page.getByRole('button', { name: 'Egy szakértő' }).click();
+  const field = page.getByLabel('Kérdés, a válaszadó: háziorvos');
   await field.fill('szimulált hiba');
   await page.getByRole('button', { name: 'Küldés' }).click();
 
@@ -81,6 +138,6 @@ test('a failed question can be tried again', async ({ page }) => {
     .getByRole('dialog', { name: 'Törlöd a beszélgetést?' })
     .getByRole('button', { name: 'Törlés' })
     .click();
-  await expect(page.getByText('Kérdezz a leleteidről')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Háziorvos' })).toBeVisible();
   await expect(page).toHaveURL('/consult');
 });

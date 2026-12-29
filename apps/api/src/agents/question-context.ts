@@ -1,5 +1,5 @@
-import type { LabAnalyteDto, Locale, ProfileDto } from '@consilium/shared';
-import type { DocumentRow } from '../db/schema';
+import type { Locale } from '@consilium/shared';
+import type { CaseFile } from './case-file';
 import { titleOf } from './tools/agent-tools';
 
 export interface HistoryTurn {
@@ -8,25 +8,23 @@ export interface HistoryTurn {
   answer: string;
 }
 
-export interface QuestionContext {
+export interface QuestionContext extends CaseFile {
   today: Date;
   locale: Locale;
-  profile: ProfileDto;
-  documents: ReadonlyMap<string, DocumentRow>;
-  /** Documents that are not processed (yet). */
-  unread: number;
-  analytes: LabAnalyteDto[];
   history: HistoryTurn[];
   question: string;
+  /** This specialist's part of the question. */
+  task?: string;
 }
 
-const LANGUAGE: Record<Locale, string> = {
+export const LANGUAGE: Record<Locale, string> = {
   hu: 'Hungarian',
   en: 'English',
 };
 
 /** Free text must not be able to close its own tag. */
-const data = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+export const data = (value: unknown) =>
+  JSON.stringify(value).replace(/</g, '\\u003c');
 
 export function ageAt(birthDate: string, today: Date): number {
   const [year = 0, month = 1, dayOfMonth = 1] = birthDate
@@ -74,20 +72,15 @@ export function questionContext(context: QuestionContext): string {
         reaction,
         severity,
       })),
-      // What the user wrote down; "until" means no longer taken.
-      medications: profile.medications.map((medication) => ({
-        name: medication.name,
-        kind: medication.kind,
-        activeIngredient: medication.activeIngredient,
-        dose: medication.dose,
-        schedule: medication.schedule,
-        since: medication.startDate,
-        until: medication.endDate,
-      })),
+      // Names are enough here; get_medications has the rest.
+      medicationsTakenNow: profile.medications
+        .filter(({ endDate }) => !endDate)
+        .map(({ name }) => name),
     })}</profile>`,
     `<documents unprocessed="${context.unread}">${data(documents)}</documents>`,
     `<lab_analytes>${data(analytes)}</lab_analytes>`,
     `<conversation>${data(context.history)}</conversation>`,
     `<question>${data(context.question)}</question>`,
+    ...(context.task ? [`<task>${data(context.task)}</task>`] : []),
   ].join('\n');
 }

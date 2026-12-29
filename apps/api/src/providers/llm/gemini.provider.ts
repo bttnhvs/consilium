@@ -8,6 +8,7 @@ import {
   GoogleGenAI,
   ThinkingLevel,
 } from '@google/genai';
+import { RequestPacer } from './request-pacer';
 import { geminiSchema } from './gemini-schema';
 import {
   type Effort,
@@ -152,13 +153,21 @@ export function geminiResponse(
 export class GeminiProvider extends LlmProvider {
   private client: GoogleGenAI | null = null;
 
-  constructor(private readonly apiKey: string | undefined) {
+  private readonly pacer: RequestPacer;
+
+  constructor(
+    private readonly apiKey: string | undefined,
+    requestsPerMinute = 0,
+  ) {
     super();
+    this.pacer = new RequestPacer(requestsPerMinute);
   }
 
   async generate(request: LlmRequest): Promise<LlmResponse> {
+    const client = this.getClient();
+    await this.pacer.turn(request.model);
     try {
-      const response = await this.getClient().models.generateContent(
+      const response = await client.models.generateContent(
         geminiRequest(request),
       );
       return geminiResponse(request.model, response);

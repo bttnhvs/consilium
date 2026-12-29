@@ -1,4 +1,12 @@
-import type { AnswerBody, AnswerStep, UrgentKind } from '@consilium/shared';
+import type {
+  AnswerBody,
+  AnswerPart,
+  AnswerStep,
+  ConsultMode,
+  FailureKind,
+  ReviewChange,
+  UrgentKind,
+} from '@consilium/shared';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -30,8 +38,8 @@ export const conversations = pgTable(
     userId: userId(),
     /** The start of the first question. */
     title: text('title').notNull(),
-    /** single: one specialist answers; consilium: a team (Phase 5). */
-    mode: text('mode').$type<'single' | 'consilium'>().notNull(),
+    /** single: one specialist answers; consilium: the router picks up to three. */
+    mode: text('mode').$type<ConsultMode>().notNull(),
     specialistId: text('specialist_id'),
     ...timestamps(),
   },
@@ -50,6 +58,8 @@ export const messages = pgTable(
     role: text('role').$type<'user' | 'assistant'>().notNull(),
     /** Questions only: is there an answer yet. */
     status: text('status').$type<'running' | 'answered' | 'failed'>(),
+    /** Questions only: why the last run failed. */
+    failure: text('failure').$type<FailureKind>(),
     /** When the current run began; a run cut off by a restart goes stale. */
     startedAt: timestamp('started_at', { withTimezone: true }),
     urgent: text('urgent').$type<UrgentKind>(),
@@ -62,6 +72,10 @@ export const messages = pgTable(
     agentId: text('agent_id'),
     answer: jsonb('answer').$type<AnswerBody>(),
     steps: jsonb('steps').$type<AnswerStep[]>(),
+    /** What each specialist of a consilium said. */
+    parts: jsonb('parts').$type<AnswerPart[]>(),
+    /** What the safety check changed. */
+    review: jsonb('review').$type<ReviewChange[]>(),
     durationMs: integer('duration_ms'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

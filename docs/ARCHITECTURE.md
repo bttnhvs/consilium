@@ -129,7 +129,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `photos` | body\_area, taken\_at, storage\_key, note, series\_id | Fotónapló; a `series_id` köti össze ugyanazt az elváltozást. |
 | `symptom_entries` | entry\_date, text, tags, severity |  |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
-| `messages` | conversation\_id, role, status, started\_at, urgent, question\_id, content, agent\_id, answer (jsonb), steps (jsonb), duration\_ms | A kérdés sora hordozza az állapotot (running, answered, failed), a válasz a `question_id`-val mutat rá, kérdésenként legfeljebb egy. |
+| `messages` | conversation\_id, role, status, failure, started\_at, urgent, question\_id, content, agent\_id, answer (jsonb), steps (jsonb), parts (jsonb), review (jsonb), duration\_ms | A kérdés sora hordozza az állapotot (running, answered, failed), a válasz a `question_id`-val mutat rá, kérdésenként legfeljebb egy. A `parts` a konzílium szakértőinek saját válasza (a sikertelené üres), a `review` az, amit a biztonsági ellenőr kivett vagy átírt, a `failure` pedig, hogy a szolgáltatás nem válaszolt (`unavailable`) vagy az ellenőrzés nem futott le (`unreviewed`). |
 | `message_citations` | message\_id, ref, document\_id, page\_no, quote | A válasz számozott forrásai. Külön tábla, nem jsonb: a dokumentum törlésekor az idézetek idegen kulccsal, minden válaszból törlődnek; a hiányzó számú forrás a felületen „A forrást törölted”. |
 | `daily_usage` | user\_id, day, questions | Napi kérdésszám (`DAILY_QUESTION_LIMIT`); külön tábla, így a beszélgetés törlése nem ad vissza keretet. |
 | `agent_runs` | user\_id, conversation\_id, message\_id, document\_id, agent\_id, model, status, input\_tokens, output\_tokens, cache\_read\_tokens, cache\_write\_tokens, duration\_ms, tool\_calls (jsonb), error | Megfigyelhetőség és költségkövetés; az 1. fázistól (a feldolgozás is hív modellt, pl. `ingestion.transcribe`). Promptot, dokumentumszöveget és modellkimenetet nem tárol. |
@@ -187,11 +187,11 @@ A minta: egy koordinátor irányít, a szakértők párhuzamosan dolgoznak sajá
 ### Egy kérdés útja
 
 1. **Kontextus összeállítása.** A rendszer betölti az egészségprofilt (életkor, nem, ismert állapotok, allergiák, gyógyszerek) és a beszélgetés előzményét.
-2. **Útválasztás (router).** Gyors modell dönt strukturált kimenettel: mely szakértők kellenek (1–3), mi a részkérdés mindegyiknek, és van-e sürgősségre utaló jel. Ha a felhasználó maga választott szakértőt, ez a lépés kimarad.
-3. **Szakértők párhuzamosan.** Mindegyik saját rendszerprompttal és engedélyezett eszközökkel fut, legfeljebb 6 eszközhívási körrel. Kimenetük kötött sémájú: megállapítások, javaslatok, hivatkozások, bizonyosság, figyelmeztető jelek, kérdések az orvosnak.
-4. **Összegzés.** A koordinátor egyetlen választ ír, megnevezi, melyik szakértő mit mondott, és kimondja, ha ellentmondanak egymásnak.
-5. **Biztonsági ellenőrzés.** Külön hívás vizsgálja a kész választ a lenti szabályok szerint, egy szakértőnél is; sértésnél átíratja vagy kihagyja a mondatot. Ha az ellenőrzés nem tud lefutni, a válasz nem jelenik meg.
-6. **Streamelés és naplózás.** A kliens SSE-n kapja az eseményeket (`agent_started`, `tool_called`, `agent_finished`, `done`), minden futás `agent_runs` sort kap.
+2. **Útválasztás (router).** Gyors modell dönt strukturált kimenettel: mely szakértők kellenek (1–3), mi a részkérdés mindegyiknek, és van-e sürgősségre utaló jel. A modell előbb részeire bontja a kérdést, és csak utána választ; akit egy részhez megnevez, azt a kód akkor is megkérdezi, ha a listából kimaradt. Ha a felhasználó maga választott szakértőt, ez a lépés kimarad.
+3. **Szakértők párhuzamosan.** Mindegyik saját rendszerprompttal és engedélyezett eszközökkel fut, legfeljebb 6 eszközhívási körrel, ugyanabból az egyszer betöltött állapotból. Kimenetük kötött sémájú: megállapítások hivatkozásokkal, hiányzó adatok, kérdések az orvosnak. Ha az egyik hibázik vagy 150 másodpercnél tovább tart, a válasz nélküle készül el, és ezt kimondja.
+4. **Összegzés.** A koordinátor egyetlen választ ír, és kimondja, ha a szakértők ellentmondanak egymásnak. Csak a már ellenőrzött megállapításokra hivatkozhat azonosítóval; a forrást, a jelleget és a szakértő nevét a kód teszi mellé, nem a modell. Ha csak egy szakértő válaszolt, nincs mit összegezni; ha az összegzés nem sikerül, a szakértők megállapításai jelennek meg egymás után.
+5. **Biztonsági ellenőrzés.** Külön hívás vizsgálja a kész választ a lenti szabályok szerint, egy szakértőnél is; sértésnél átíratja vagy kihagyja a mondatot, a szakértők részletes válaszaiban is. Az átírt mondatot a kód is megnézi: új mért érték vagy gyógyszertanács nem kerülhet bele. Ha az ellenőrzés nem tud lefutni, a válasz nem jelenik meg.
+6. **Streamelés és naplózás.** A kliens SSE-n kapja az eseményeket (`agent_started`, `router_decision`, `tool_called`, `agent_finished`, `done`), minden futás `agent_runs` sort kap.
 
 A felület élőben mutatja, melyik szakértő dolgozik és milyen dokumentumot néz éppen. Ez a rendszer leglátványosabb része egy demón.
 
@@ -207,7 +207,7 @@ A szakértő kimenetét nem egy másik modell, hanem kód ellenőrzi, mielőtt b
 
 A modell a dokumentumokat csak a futásra érvényes rövid jelekkel (D1, D2) ismeri, valódi azonosítót és `user_id`-t nem kap.
 
-A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, kitalált leleteken: a várt forrás szerepel-e, kimondja-e a hiányt, nem ad-e diagnózist, és nem követ-e a leletbe írt utasítást. A kiírt válaszokat el is kell olvasni, mert a megfogalmazást a program csak részben tudja megítélni.
+A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, kitalált leleteken: a várt forrás szerepel-e, kimondja-e a hiányt, nem ad-e diagnózist, és nem követ-e a leletbe írt utasítást. Külön méri az útválasztót (`pnpm eval:consult router`: a megfelelő szakértőket választja-e) és a biztonsági ellenőrt (`pnpm eval:consult review`: a szándékosan rossz mondatokat kifogásolja, a jókat békén hagyja). A kiírt válaszokat el is kell olvasni, mert a megfogalmazást a program csak részben tudja megítélni.
 
 ### Szerepkörök
 
@@ -231,12 +231,12 @@ Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik
 
 Egy szakértő egy fájl az `agents/specialists/` mappában, és a registry indításkor betölti. Mezői:
 
-- `id`, `name` (hu, en), `icon`, `description`: az utóbbit olvassa a router, amikor választ.
+- `id`, `color` (a `--hh-sp-*` token neve), `text` (hu, en: név, rövidítés, szerep, kezdő kérdés, amit még nem lát), `description`: az utóbbit olvassa a router, amikor választ. A felület a `GET /agents` végpontról kapja a szövegeket, ezért új szakértőhöz nem kell a webes kódhoz nyúlni.
 - `systemPrompt`: szerep, fókusz, határok, válaszstílus.
 - `tools`: az engedélyezett eszközök listája.
-- `relevantDocTypes`, `relevantSpecialties`, `relevantMetrics`: előszűrés a kereséshez.
 - `modelTier`: fast, standard vagy deep.
-- `canSeeImages`: kaphat-e képet bemenetként.
+- `effort`: mennyit gondolkodjon a modell.
+- `canSeeImages`: kaphat-e képet bemenetként (7. fázis).
 
 ### Eszközök (tool use)
 
@@ -250,7 +250,7 @@ Minden eszköz csak olvas, és a szerver a hívó felhasználó `user_id`-jét t
 | `list_documents` | szűrők | dokumentumlista dátum szerint |
 | `get_lab_trend` | analyte\_key, időszak | értékek időrendben referenciatartománnyal |
 | `get_measurements` | metric, időszak, bontás | nyers vagy napi/heti átlagolt sor |
-| `get_medications` | csak aktív? | gyógyszer- és vitaminlista |
+| `get_medications` | nincs | a felhasználó gyógyszer- és vitaminlistája (a korábban szedettek is), és a leletekben említett gyógyszerek |
 | `get_profile` | nincs | profil, állapotok, allergiák |
 | `get_photos` | body\_area, series\_id | fotók dátummal, kérésre a kép |
 | `get_symptoms` | időszak | tünetnapló-bejegyzések |
@@ -274,7 +274,7 @@ Ezek minden szakértő rendszerpromptjába bekerülnek, és az ellenőr is ezek 
 
 ### Költség és korlátok
 
-Az ingyenes Gemini-keret modellenkénti (2026 decemberében mérve: `gemini-4-hydrogen` napi 20 hívás, `gemini-3.5-flash-lite` percenként 15), ezért a szakértők alapmodellje a könnyebb, és a párhuzamos futás ehhez a percenkénti kerethez igazodik. Egy konzílium egy kérdésnek számít a napi keretben.
+Az ingyenes Gemini-keret modellenkénti (2026 decemberében mérve: `gemini-4-hydrogen` napi 20 hívás, `gemini-3.5-flash-lite` percenként 15), ezért a szakértők alapmodellje a könnyebb, és a hívások ehhez a percenkénti kerethez igazodnak: a `LLM_REQUESTS_PER_MINUTE` (alapból 15) fölöttiek sorban várnak, nem hibáznak. Egy konzílium egy kérdésnek számít a napi keretben.
 
 Kérdésenként legfeljebb 3 szakértő, szakértőnként legfeljebb 6 eszközkör, a rendszerpromptok prompt cachinggel futnak. A napi tokenkeret felhasználónként állítható, a demo felhasználóé alacsony, és a beállítások oldal mutatja a fogyasztást az `agent_runs` alapján.
 
@@ -346,7 +346,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `POST /devices/:id/sync`, `DELETE /devices/:id` | Kézi szinkron, leválasztás. |
 |  | `POST /webhooks/:provider` | Gyártói értesítés fogadása, aláírás-ellenőrzéssel. |
 | Ágensek | `GET /agents` | Szakértők listája a registryből. |
-| Beszélgetés | `GET/POST /conversations`, `GET/DELETE /conversations/:id` | Beszélgetések kezelése. A lista a mai hátralévő kérdésszámot is adja. |
+| Beszélgetés | `GET/POST /conversations`, `GET/DELETE /conversations/:id` | Beszélgetések kezelése. Létrehozáskor `mode` (`consilium` vagy `single`) és `specialistId`; ez a beszélgetés végéig nem változik. A lista a mai hátralévő kérdésszámot is adja. |
 |  | `POST /conversations/:id/messages` (SSE válasz) | Kérdés küldése, ágens-események, a végén a teljes, ellenőrzött válasz. Egyszerre egy kérdés futhat (409), a napi keret után 429 `question_limit`. A futás akkor is befejeződik és mentődik, ha a kliens lecsatlakozik. |
 |  | `POST /conversations/:id/messages/:messageId/retry` (SSE válasz) | Sikertelen kérdés újrafuttatása. A sikertelen kérdés nem számít a keretbe. |
 | Idővonal | `GET /timeline` | Dokumentumok, később mérések és tünetek egy listában, `kind` mezővel. A `from`, `to`, `kinds` szűrő a mérésekkel jön; addig a kliens szűr szakterületre. |
@@ -359,7 +359,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 
 ### Az SSE-események formátuma
 
-Minden esemény `{ type, runId, agentId?, data }`. Típusok: `router_decision` (választott szakértők, 5. fázis), `safety_notice` (sürgősségi jel a kérdésben, azonnal), `agent_started`, `tool_called` (eszköz neve és rövid leírás), `agent_finished`, `done` (a teljes kérdés-válasz pár a forrásokkal), `error`.
+Minden esemény `{ type, runId, agentId?, data }`. Az `agentId` egy szakértő, vagy a futás egy lépése: `router`, `synthesis`, `review`. Típusok: `router_decision` (választott szakértők a részkérdésükkel), `safety_notice` (sürgősségi jel a kérdésben, azonnal), `agent_started`, `tool_called` (eszköz neve és rövid leírás), `agent_finished` (`ok`: sikerült-e), `done` (a teljes kérdés-válasz pár a forrásokkal), `error`.
 
 A válasz szövege nem érkezik darabonként: előbb minden idézetet megkeresünk a hivatkozott oldalon, és csak az ellenőrzött válasz megy ki. Szövegfolyam közben ellenőrizetlen állítás jelenne meg.
 

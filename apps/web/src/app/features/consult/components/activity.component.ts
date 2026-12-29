@@ -3,24 +3,33 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   linkedSignal,
 } from '@angular/core';
-import type { AnswerDto, AnswerStep } from '@consilium/shared';
+import type { AnswerDto, ReviewChange } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideCheck,
   LucideChevronDown,
   LucideChevronUp,
   LucideClock,
+  LucideRoute,
   LucideShieldCheck,
+  LucideTriangleExclamationPoint,
 } from '@lucide/angular';
+import { AgentsService } from '../../../core/agents/agents.service';
 import { HuNumberPipe } from '../../../shared/ui/format/hu-date.pipe';
 import { SpecialistCapComponent } from '../../../shared/ui/specialist-cap/specialist-cap.component';
+import {
+  type ActivityRow,
+  answerRows,
+  type Asked,
+  firstRows,
+  sourceCount,
+} from '../activity-view';
 
-type Phase = 'wait' | 'work' | 'done';
-
-/** What the agent looked at: open while it works, one line afterwards. */
+/** Who does what on a question: open while running, one line afterwards. */
 @Component({
   selector: 'hh-activity',
   imports: [
@@ -32,7 +41,9 @@ type Phase = 'wait' | 'work' | 'done';
     LucideChevronDown,
     LucideChevronUp,
     LucideClock,
+    LucideRoute,
     LucideShieldCheck,
+    LucideTriangleExclamationPoint,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './activity.component.html',
@@ -41,26 +52,56 @@ type Phase = 'wait' | 'work' | 'done';
 export class ActivityComponent {
   /** Null while the question is being answered. */
   readonly answer = input.required<AnswerDto | null>();
-  readonly liveSteps = input<AnswerStep[]>([]);
-  readonly checking = input(false);
+  readonly asked = input.required<Asked>();
+  /** Null when the run is not followed live, e.g. after a reload. */
+  readonly live = input<ActivityRow[] | null>(null);
 
-  protected readonly agentId = computed(() => this.answer()?.agentId ?? 'gp');
-  protected readonly steps = computed(
-    () => this.answer()?.steps ?? this.liveSteps(),
+  private readonly agents = inject(AgentsService);
+
+  protected readonly rows = computed(() => {
+    const answer = this.answer();
+    const rows = answer
+      ? answerRows(answer)
+      : (this.live() ?? firstRows(this.asked()));
+    return rows.map((row) => {
+      const agent = this.agents.find(row.id);
+      return { ...row, name: agent?.name ?? '', color: agent?.color ?? null };
+    });
+  });
+  /** Names the router chose; empty until it has. */
+  protected readonly team = computed(() =>
+    this.rows()
+      .filter(({ kind }) => kind === 'specialist')
+      .map(({ name }) => name.toLowerCase())
+      .join(', '),
   );
-  protected readonly quotes = computed(
-    () =>
-      new Set(this.answer()?.body.findings.flatMap(({ refs }) => refs)).size,
+  protected readonly specialists = computed(
+    () => this.rows().filter(({ kind }) => kind === 'specialist').length,
   );
+  protected readonly steps = computed(() => this.answer()?.steps.length ?? 0);
+  protected readonly sources = computed(() => {
+    const answer = this.answer();
+    return answer ? sourceCount(answer) : 0;
+  });
   protected readonly seconds = computed(
     () => (this.answer()?.durationMs ?? 0) / 1000,
   );
+  protected readonly changes = computed(() =>
+    countChanges(this.answer()?.review ?? []),
+  );
+  protected readonly soloName = computed(
+    () => this.agents.find(this.asked().specialistId)?.name ?? '',
+  );
   /** Closes by itself when the answer arrives. */
   protected readonly open = linkedSignal(() => this.answer() === null);
-  protected readonly rows = computed<{ agent: Phase; check: Phase }>(() => {
-    if (this.answer()) return { agent: 'done', check: 'done' };
-    return this.checking()
-      ? { agent: 'done', check: 'work' }
-      : { agent: 'work', check: 'wait' };
-  });
+}
+
+/** "2 mondatot kivett, mert…": the same kind of change on one line. */
+function countChanges(changes: ReviewChange[]) {
+  const counts = new Map<string, number>();
+  for (const { action, rule } of changes) {
+    const key = `${action}.${rule}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].map(([key, count]) => ({ key, count }));
 }

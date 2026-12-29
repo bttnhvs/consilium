@@ -126,5 +126,13 @@
         }
       </tbody>
     </table>
+    <button
+      class="btn btn-secondary ask"
+      type="button"
+      (click)="askLabAnalyst()"
+    >
+      <hh-specialist-cap agentId="lab_analyst" />
+      {{ 'labs.ask' | transloco }}
+    </button>
   </section>
 }

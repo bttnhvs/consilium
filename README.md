@@ -4,13 +4,13 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 4 (one agent) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab values become trends across laboratories, documents line up on a timeline, and a short health profile holds the basics, conditions and allergies. A general practitioner agent answers questions from the documents and links every claim about them to its source, and any document can be explained in plain words. The team of specialists and device sync come in the next phases (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+> **Status: Phase 5 (the consilium) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab values become trends across laboratories, documents line up on a timeline, and a short health profile holds the basics, conditions, allergies and medicines. Questions go to a consilium: a router picks up to three of nine specialists, they read the documents in parallel, one answer sums them up with a source behind every claim about your data, and a safety reviewer reads it before you do. You can also ask one specialist, or have a document explained in plain words. Device sync and measurements come in the next phase (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
 
 | Desktop                                                       | Mobile, dark theme                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ![Overview on desktop](docs/screenshots/overview-desktop.png) | ![Overview on a 375 px phone, dark theme](docs/screenshots/overview-mobile-dark.png) |
 
-![An answer of the GP agent: findings with links to the pages they come from](docs/screenshots/consult-desktop.png)
+![An answer of the consilium: who worked on it, and findings with links to the pages they come from](docs/screenshots/consult-desktop.png)
 
 ![Search results: matching words marked, one hit found by meaning](docs/screenshots/search-desktop.png)
 
@@ -49,7 +49,7 @@ flowchart LR
   O --> LLM
 ```
 
-Built so far: the web app, the API with auth and documents, hybrid search, lab trends, timeline and profile, the GP agent with its tools and source check, the worker's transcription, extraction, lab normalisation and indexing steps, PostgreSQL, encrypted file storage, and the LLM and embedding providers. The Android app and the team around the GP agent (router, more specialists, synthesiser, safety review) are the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
+Built so far: the web app, the API with auth and documents, hybrid search, lab trends, timeline and profile, nine specialist agents with their tools, router, source check, synthesiser and safety review, the worker's transcription, extraction, lab normalisation and indexing steps, PostgreSQL, encrypted file storage, and the LLM and embedding providers. The Android app is the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
 
 ## Stack
 
@@ -75,7 +75,7 @@ pnpm db:migrate
 pnpm nx serve web         # web on http://localhost:4320, API on :3100
 ```
 
-`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`; search by meaning uses the same key. The free tier limits requests per model, and one question takes several: in December 2026 `gemini-4-hydrogen` allowed 20 a day, `gemini-3.5-flash-lite` 15 a minute, so the latter is the default for the agents.
+`.env.example` sets `LLM_PROVIDER=fake`, so document processing works without a key and returns fictional sample data. For real extraction set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`; search by meaning uses the same key. The free tier limits requests per model, and one question takes several: in December 2026 `gemini-4-hydrogen` allowed 20 a day, `gemini-3.5-flash-lite` 15 a minute, so the latter is the default for the agents. A consilium makes about ten calls; they are paced to `LLM_REQUESTS_PER_MINUTE`, so set that to 0 with a paid key.
 
 Open http://localhost:4320, create an account, and upload a document on the Documents page.
 
@@ -93,10 +93,12 @@ If your machine lacks the browser libraries (for example a fresh WSL), start the
 ## Key design decisions
 
 - **The document is the source of truth.** Every agent claim about the user's data must cite a document page, and code, not a model, checks it: the quote has to be on that page and every measured value in the claim has to be in the quote. What fails goes back to the model once, then it is left out. The answer is shown only after this check, so nothing unverified appears while it is being written. The UI opens the quote next to the page. Uncited statements are marked as general knowledge.
-- **Coordinator pattern, not free-talking agents.** A router picks at most three specialists, they work in parallel with read-only tools, a synthesiser writes one answer and a separate safety review checks it. Runs are bounded and every model call is logged with tokens and duration. The GP agent is the first one built.
+- **Coordinator pattern, not free-talking agents.** A router picks at most three specialists, they work in parallel with read-only tools, a synthesiser writes one answer and a separate safety review checks it. Runs are bounded and every model call is logged with tokens and duration. A specialist is one config file; the UI gets its name and colour from the API. If one of them fails, the answer is given without it and says so.
+- **The synthesiser cannot invent.** It sees only findings whose sources were already verified and refers to them by id. Sources, the "general knowledge" mark and the specialists' names are attached by code; a value or claim that rests on nothing goes back once, then it is dropped.
+- **The safety review fails closed.** A separate model call reads every sentence the user would see, in the summary and in each specialist's part, and has medication advice or a diagnosis stated as fact reworded or removed. If the review cannot run, there is no answer. `pnpm eval:consult review` checks it with deliberately bad and deliberately fine sentences.
 - **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Hungarian endings defeat a stemmer alone ("ferritin" and "ferritint" get different stems), so words also match by unaccented prefix. A similarity threshold, measured with `pnpm eval:search`, keeps unrelated questions at zero results. Without consent or quota the search falls back to words and says so. Agents will use the same search function as the UI.
 - **Lab values are joined by a dictionary, not by a model.** Laboratories print different names and units for the same test ("D3-vitamin (25-OH)" in nmol/l, "25-OH-D-vitamin" in ng/ml). A versioned dictionary in code maps the names and holds the conversions, so the result is free, repeatable and tested. When it is not sure (unknown name, no known conversion, urine instead of blood) it keeps two trends rather than one wrong one. Each value is judged by the range its own laboratory printed. A newer dictionary re-normalises old documents at start, without any model call.
-- **Diagnoses are suggested, never recorded.** One read from a document is offered for the profile with its source; the user decides, and a refused one stays refused.
+- **Diagnoses and medicines are suggested, never recorded.** One read from a document is offered for the profile with its source; the user decides, and a refused one stays refused.
 - **Server-side sessions.** A 256-bit random token in an httpOnly, SameSite=Lax cookie; the database keeps only its SHA-256 hash, so a leak yields no usable cookies and any session can be revoked at once. CSRF protection checks the browser's `Sec-Fetch-Site` and `Origin` headers. Passwords use argon2id, and unknown emails cost the same time as wrong passwords.
 - **One error shape.** Every API error is `{ code, message, details? }`; the web app translates the code, never the message. Framework messages that could echo a URL or query are replaced.
 - **Privacy in the logs.** Logs carry request ids, paths without query strings, status and timing. No bodies, headers, document text, prompts or model output.

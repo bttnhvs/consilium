@@ -5,6 +5,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import type { LabPointDto, LabTrendDto } from '@consilium/shared';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideLink } from '@lucide/angular';
@@ -17,6 +18,7 @@ import {
   HuNumberPipe,
 } from '../../shared/ui/format/hu-date.pipe';
 import { SourceLinkComponent } from '../../shared/ui/source-link/source-link.component';
+import { SpecialistCapComponent } from '../../shared/ui/specialist-cap/specialist-cap.component';
 import { TrendChartComponent } from '../../shared/ui/trend-chart/trend-chart.component';
 import {
   datedPoints,
@@ -34,6 +36,7 @@ import {
     HuNumberPipe,
     TrendChartComponent,
     SourceLinkComponent,
+    SpecialistCapComponent,
     LucideLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +48,7 @@ export class AnalyteTrendComponent {
 
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LanguageService).locale;
+  private readonly router = inject(Router);
 
   protected readonly name = computed(() => this.trend().name[this.locale()]);
   protected readonly dated = computed(() => datedPoints(this.trend().points));
@@ -115,6 +119,16 @@ export class AnalyteTrendComponent {
         : null,
     })),
   );
+
+  /** Fills the question in; the user sends it. */
+  protected askLabAnalyst(): void {
+    const draft: string = this.transloco.translate('labs.askDraft', {
+      name: this.name(),
+    });
+    void this.router.navigate(['/consult'], {
+      state: { draft, specialist: 'lab_analyst' },
+    });
+  }
 
   private rangeText({ refLow, refHigh }: LabPointDto): string {
     return formatRange(refLow, refHigh, this.locale());

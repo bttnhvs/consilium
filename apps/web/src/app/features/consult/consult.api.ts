@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   ConsultEvent,
   ConversationDto,
+  ConversationInput,
   ConversationListDto,
   ConversationListItemDto,
 } from '@consilium/shared';
@@ -25,10 +26,8 @@ export class ConsultApi {
     return firstValueFrom(this.http.get<ConversationDto>(`${BASE}/${id}`));
   }
 
-  create(question: string): Promise<ConversationListItemDto> {
-    return firstValueFrom(
-      this.http.post<ConversationListItemDto>(BASE, { question }),
-    );
+  create(input: ConversationInput): Promise<ConversationListItemDto> {
+    return firstValueFrom(this.http.post<ConversationListItemDto>(BASE, input));
   }
 
   delete(id: string): Promise<void> {

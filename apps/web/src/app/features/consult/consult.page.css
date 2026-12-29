@@ -59,6 +59,18 @@
   padding: 18px 16px;
 }
 
+.conv-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.conv-mode svg {
+  flex: none;
+}
+
 .waiting {
   color: var(--hh-ink-3);
   font-size: var(--hh-text-sm);

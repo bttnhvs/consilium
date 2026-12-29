@@ -19,84 +19,6 @@
   font-size: var(--hh-text-sm);
 }
 
-p {
-  max-width: 68ch;
-}
-
-.lead {
-  font-size: var(--hh-text-md);
-  line-height: var(--hh-leading-snug);
-}
-
-.points {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.points li {
-  display: grid;
-  grid-template-columns: 4px minmax(0, 1fr);
-  gap: 12px;
-}
-
-.points li::before {
-  content: '';
-  border-radius: 2px;
-  background: var(--hh-line-strong);
-}
-
-.points li.flag::before {
-  background: var(--hh-warn);
-}
-
-.finding {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-}
-
-.sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: 100%;
-}
-
-.general {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: var(--hh-radius-xs);
-  background: var(--hh-surface-2);
-  color: var(--hh-ink-2);
-  font-size: var(--hh-text-xs);
-  font-weight: var(--hh-weight-semibold);
-}
-
-.profile {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  font-size: var(--hh-text-sm);
-}
-
-.missing {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--hh-ink-2);
-}
-
-.missing svg {
-  flex: none;
-  margin-top: 4px;
-}
-
 .questions {
   display: grid;
   gap: 8px;
@@ -115,4 +37,68 @@ p {
   margin: 0;
   padding-left: 20px;
   list-style: decimal;
+}
+
+.parts {
+  display: grid;
+  gap: 8px;
+}
+
+.parts h3 {
+  font-size: var(--hh-text-base);
+}
+
+.part {
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius-md);
+}
+
+.part summary,
+.no-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--hh-touch-target);
+  padding: 10px 12px;
+}
+
+.part summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.part summary::-webkit-details-marker {
+  display: none;
+}
+
+.part summary > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--hh-ink-3);
+  transition: transform var(--hh-duration-fast) var(--hh-ease);
+}
+
+.part[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.part hh-answer-body {
+  padding: 4px 14px 16px;
+}
+
+.no-answer {
+  border: 1px dashed var(--hh-line-control);
+  border-radius: var(--hh-radius-md);
+}
+
+.note {
+  display: block;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+@container app (min-width: 600px) {
+  .part hh-answer-body {
+    padding-left: 58px;
+  }
 }

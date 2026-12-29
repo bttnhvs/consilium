@@ -1,6 +1,6 @@
 import type {
+  AnswerBody,
   AnswerCitationDto,
-  AnswerDto,
   AnswerFinding,
 } from '@consilium/shared';
 
@@ -9,7 +9,10 @@ export interface FindingView extends Omit<AnswerFinding, 'refs'> {
 }
 
 /** Findings with their sources; null marks one of a deleted document. */
-export function findingViews({ body, citations }: AnswerDto): FindingView[] {
+export function findingViews(
+  body: AnswerBody,
+  citations: AnswerCitationDto[],
+): FindingView[] {
   const byRef = new Map(citations.map((c) => [c.ref, c]));
   return body.findings.map(({ refs, ...finding }) => ({
     ...finding,

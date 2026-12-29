@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type {
   ConsultEvent,
   ConversationDto,
+  ConversationInput,
   ConversationListDto,
   ConversationListItemDto,
   TurnDto,
@@ -9,10 +10,12 @@ import type {
 } from '@consilium/shared';
 import { type Observable, ReplaySubject } from 'rxjs';
 import { detectUrgent } from '../../agents/safety/emergency';
-import { SpecialistRunner } from '../../agents/specialist-runner';
-import { gp } from '../../agents/specialists/gp';
+import { ConsultPipeline } from '../../agents/consult-pipeline';
+import { ReviewUnavailableError } from '../../agents/review/safety-reviewer';
+import { findSpecialist } from '../../agents/specialists';
 import { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
+import { withTimeout } from '../../common/with-timeout';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import type { ConversationRow, MessageRow } from '../../db/schema';
 import { historyBefore, titleFrom, toTurns } from './conversations.mapper';
@@ -24,7 +27,7 @@ import {
 import { dayOf } from './day';
 
 /** A run is given up after this long, so the user can try again. */
-export const RUN_TIMEOUT_MS = 4 * 60_000;
+export const RUN_TIMEOUT_MS = 5 * 60_000;
 /** Older than any live run: it was cut off by a restart. */
 const STALE_MS = RUN_TIMEOUT_MS + 60_000;
 
@@ -34,7 +37,7 @@ export class ConversationsService {
 
   constructor(
     private readonly repository: ConversationsRepository,
-    private readonly runner: SpecialistRunner,
+    private readonly pipeline: ConsultPipeline,
     private readonly clock: Clock,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -55,12 +58,20 @@ export class ConversationsService {
 
   async create(
     userId: string,
-    question: string,
+    { question, mode, specialistId }: ConversationInput,
   ): Promise<ConversationListItemDto> {
+    if (specialistId && !findSpecialist(specialistId)) {
+      throw new ApiException(
+        HttpStatus.BAD_REQUEST,
+        'validation_failed',
+        'Unknown specialist',
+      );
+    }
     return toItem(
       await this.repository.create(userId, {
         title: titleFrom(question),
-        specialistId: gp.id,
+        mode,
+        specialistId,
       }),
     );
   }
@@ -71,6 +82,8 @@ export class ConversationsService {
     return {
       id,
       title: conversation.title,
+      mode: conversation.mode,
+      specialistId: conversation.specialistId,
       turns: await this.turns(userId, id),
     };
   }
@@ -161,32 +174,30 @@ export class ConversationsService {
     const runId = message.id;
     const { conversationId } = message;
     const started = this.clock.now().getTime();
-    const agentId = gp.id;
     if (message.urgent) {
       emit({ type: 'safety_notice', runId, data: { kind: message.urgent } });
     }
-    emit({ type: 'agent_started', runId, agentId, data: null });
     let failed = false;
     try {
+      const conversation = await this.require(user.id, conversationId);
       const turns = await this.turns(user.id, conversationId);
       const result = await withTimeout(
-        this.runner.run(gp, {
+        this.pipeline.answer({
+          mode: conversation.mode,
+          specialistId: conversation.specialistId,
           userId: user.id,
           locale: user.locale,
           conversationId,
           messageId: message.id,
           question: message.content,
           history: historyBefore(turns, message.id),
-          onStep: (step) =>
-            emit({ type: 'tool_called', runId, agentId, data: step }),
+          emit: (event) => emit({ ...event, runId }),
         }),
         RUN_TIMEOUT_MS,
       );
-      emit({ type: 'agent_finished', runId, agentId, data: null });
       const { urgent, ...answer } = result;
       await this.repository.finish(user.id, message, {
         ...answer,
-        agentId,
         urgent: message.urgent ?? (urgent ? 'physical' : null),
         durationMs: this.clock.now().getTime() - started,
       });
@@ -196,7 +207,12 @@ export class ConversationsService {
         { messageId: message.id, errorName: nameOf(error) },
         'Question failed',
       );
-      await this.repository.fail(user.id, message, day);
+      await this.repository.fail(
+        user.id,
+        message,
+        day,
+        error instanceof ReviewUnavailableError ? 'unreviewed' : 'unavailable',
+      );
     }
     const turn = (await this.turns(user.id, conversationId)).find(
       ({ id }) => id === message.id,
@@ -241,6 +257,8 @@ function toItem(row: ConversationRow): ConversationListItemDto {
   return {
     id: row.id,
     title: row.title,
+    mode: row.mode,
+    specialistId: row.specialistId,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -264,22 +282,4 @@ function accepted(result: MessageRow | Refusal): MessageRow {
     default:
       return result;
   }
-}
-
-async function withTimeout<T>(task: Promise<T>, ms: number): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    return await Promise.race([
-      task,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new RunTimeoutError()), ms);
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-class RunTimeoutError extends Error {
-  override readonly name = 'RunTimeoutError';
 }

@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { AgentsService } from '../../../core/agents/agents.service';
 
 /** Avatar of a specialist in the shape of a tube cap. Decorative. */
 @Component({
   selector: 'hh-specialist-cap',
-  imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true', '[class.lg]': 'large()' },
-  template: `{{ 'agents.' + agentId() + '.short' | transloco }}`,
+  host: {
+    'aria-hidden': 'true',
+    '[class.lg]': 'large()',
+    '[style.--c]': 'agent()?.color',
+  },
+  template: `{{ agent()?.short }}`,
   styles: `
     :host {
       --c: var(--hh-sp-gp);
@@ -47,4 +56,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class SpecialistCapComponent {
   readonly agentId = input.required<string>();
   readonly large = input(false);
+
+  private readonly agents = inject(AgentsService);
+  protected readonly agent = computed(() => this.agents.find(this.agentId()));
+
+  constructor() {
+    void this.agents.load();
+  }
 }

@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import type {
-  AnswerStep,
   ConsultEvent,
+  ConversationInput,
   ConversationListItemDto,
   TurnDto,
 } from '@consilium/shared';
@@ -14,6 +14,12 @@ import {
   withState,
 } from '@ngrx/signals';
 import { type ClientErrorCode, toClientError } from '../../core/api/api-error';
+import {
+  type ActivityRow,
+  type Asked,
+  firstRows,
+  nextRows,
+} from './activity-view';
 import { ConsultApi } from './consult.api';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -21,9 +27,7 @@ type Status = 'loading' | 'ready' | 'error';
 /** The question being answered, as the live events describe it. */
 export interface LiveRun {
   turnId: string;
-  steps: AnswerStep[];
-  /** The agent has answered; its sources are being checked. */
-  checking: boolean;
+  rows: ActivityRow[];
 }
 
 interface ConsultState {
@@ -34,6 +38,8 @@ interface ConsultState {
   status: Status;
   /** Null: a new conversation that is not saved yet. */
   conversationId: string | null;
+  /** Fixed once the conversation is saved. */
+  asked: Asked;
   turns: TurnDto[];
   live: LiveRun | null;
 }
@@ -45,6 +51,7 @@ const initialState: ConsultState = {
   remaining: null,
   status: 'ready',
   conversationId: null,
+  asked: { mode: 'consilium', specialistId: null },
   turns: [],
   live: null,
 };
@@ -129,27 +136,21 @@ export const ConsultStore = signalStore(
           updateTurn(current, { id: event.runId });
           current = event.runId;
           patchState(store, {
-            live: { turnId: current, steps: [], checking: false },
+            live: { turnId: current, rows: firstRows(store.asked()) },
           });
         }
         switch (event.type) {
           case 'safety_notice':
             updateTurn(current, { urgent: event.data.kind });
             break;
-          case 'tool_called':
-            patchState(store, ({ live }) => ({
-              live: live && { ...live, steps: [...live.steps, event.data] },
-            }));
-            break;
-          case 'agent_finished':
-            patchState(store, ({ live }) => ({
-              live: live && { ...live, checking: true },
-            }));
-            break;
           case 'done':
           case 'error':
             updateTurn(current, event.data);
             break;
+          default:
+            patchState(store, ({ live }) => ({
+              live: live && { ...live, rows: nextRows(live.rows, event) },
+            }));
         }
       };
       try {
@@ -174,6 +175,9 @@ export const ConsultStore = signalStore(
     return {
       loadList,
 
+      /** Who answers in the new conversation. */
+      choose: (asked: Asked): void => patchState(store, { asked }),
+
       /** Null opens an empty page for a new conversation. */
       async open(id: string | null): Promise<void> {
         if (id !== null && id === store.conversationId()) return;
@@ -186,9 +190,10 @@ export const ConsultStore = signalStore(
         });
         if (!id) return;
         try {
-          const { turns } = await api.get(id);
+          const { turns, mode, specialistId } = await api.get(id);
           if (signal.aborted) return;
-          patchState(store, { turns, status: 'ready' });
+          const asked = { mode, specialistId };
+          patchState(store, { turns, asked, status: 'ready' });
           if (store.running()) void poll(id, signal);
         } catch {
           if (!signal.aborted) patchState(store, { status: 'error' });
@@ -217,18 +222,22 @@ export const ConsultStore = signalStore(
               id: UNSAVED,
               question,
               status: 'running' as const,
+              failure: null,
               urgent: null,
               answer: null,
               createdAt: new Date().toISOString(),
             },
           ],
-          live: { turnId: UNSAVED, steps: [], checking: false },
+          live: { turnId: UNSAVED, rows: firstRows(store.asked()) },
         }));
         let id = store.conversationId();
         let code: ClientErrorCode | null;
         try {
           if (!id) {
-            ({ id } = await api.create(question));
+            ({ id } = await api.create({
+              question,
+              ...store.asked(),
+            } satisfies ConversationInput));
             if (signal.aborted) return null;
             patchState(store, { conversationId: id });
             opened(id);
@@ -255,7 +264,9 @@ export const ConsultStore = signalStore(
         if (!id) return null;
         const { signal } = view;
         updateTurn(turnId, { status: 'running' });
-        patchState(store, { live: { turnId, steps: [], checking: false } });
+        patchState(store, {
+          live: { turnId, rows: firstRows(store.asked()) },
+        });
         const code = await follow(id, turnId, signal, (next) =>
           api.retry(id, turnId, next, signal),
         );

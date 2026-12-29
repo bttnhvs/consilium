@@ -12,7 +12,10 @@ import { LlmProvider } from './llm.types';
 export function createProvider(config: AppConfig): LlmProvider {
   switch (config.LLM_PROVIDER) {
     case 'gemini':
-      return new GeminiProvider(config.GEMINI_API_KEY);
+      return new GeminiProvider(
+        config.GEMINI_API_KEY,
+        config.LLM_REQUESTS_PER_MINUTE,
+      );
     case 'anthropic':
       return new AnthropicProvider(config.ANTHROPIC_API_KEY);
     case 'fake':

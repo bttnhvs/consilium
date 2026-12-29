@@ -21,15 +21,13 @@ const MAX_HEIGHT = 140;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form (submit)="submit($event)">
-      <label class="sr-only" for="question">{{
-        'consult.composer.label' | transloco
-      }}</label>
+      <label class="sr-only" for="question">{{ label() }}</label>
       <textarea
         #field
         id="question"
         rows="1"
         [attr.maxlength]="maxLength"
-        [placeholder]="'consult.composer.placeholder' | transloco"
+        [placeholder]="placeholder()"
         [value]="text()"
         [disabled]="disabled()"
         (input)="text.set(field.value)"
@@ -72,6 +70,8 @@ const MAX_HEIGHT = 140;
 })
 export class ComposerComponent {
   readonly text = model('');
+  readonly label = input.required<string>();
+  readonly placeholder = input.required<string>();
   readonly disabled = input(false);
   readonly send = output<string>();
 

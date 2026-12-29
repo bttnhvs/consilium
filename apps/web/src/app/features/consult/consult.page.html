@@ -40,6 +40,27 @@
           />
         }
         @default {
+          @if (isNew()) {
+            <hh-who-answers
+              [asked]="store.asked()"
+              (askedChange)="store.choose($event)"
+            />
+          } @else {
+            <p class="conv-mode">
+              @if (specialist(); as who) {
+                <hh-specialist-cap [agentId]="who.id" />
+                <span
+                  ><b>{{ who.name }}.</b> {{ who.role }}.</span
+                >
+              } @else {
+                <svg lucideRoute [size]="18" aria-hidden="true"></svg>
+                <span
+                  ><b>{{ 'consult.who.consilium' | transloco }}.</b>
+                  {{ 'consult.who.teamNote' | transloco }}</span
+                >
+              }
+            </p>
+          }
           @for (turn of store.turns(); track $index) {
             <h2 class="question">
               <span class="sr-only">{{
@@ -55,7 +76,13 @@
                 <svg lucideTriangleExclamationPoint aria-hidden="true"></svg>
                 <div>
                   <b>{{ 'consult.failed.title' | transloco }}</b>
-                  <p>{{ 'consult.failed.text' | transloco }}</p>
+                  <p>
+                    {{
+                      'consult.failed.' + (turn.failure ?? 'unavailable')
+                        | transloco
+                    }}
+                    {{ 'consult.failed.kept' | transloco }}
+                  </p>
                   <button
                     class="btn btn-secondary btn-sm"
                     type="button"
@@ -70,8 +97,8 @@
             } @else {
               <hh-activity
                 [answer]="turn.answer"
-                [liveSteps]="store.live()?.steps ?? []"
-                [checking]="store.live()?.checking ?? false"
+                [asked]="store.asked()"
+                [live]="store.live()?.rows ?? null"
               />
               <section
                 class="panel answer"
@@ -80,25 +107,29 @@
                 @if (turn.answer; as answer) {
                   <hh-answer [answer]="answer" (opened)="openSource($event)" />
                 } @else {
-                  <p class="waiting">{{ 'consult.waiting' | transloco }}</p>
+                  <p class="waiting">
+                    {{ 'consult.waiting.' + store.asked().mode | transloco }}
+                  </p>
                 }
               </section>
             }
           } @empty {
             <hh-empty-state
               [icon]="emptyIcon"
-              [heading]="'consult.empty.title' | transloco"
-              [text]="'consult.empty.text' | transloco"
+              [heading]="
+                specialist()?.name ?? ('consult.empty.title' | transloco)
+              "
+              [text]="emptyText()"
             >
               @if (!store.limitReached()) {
                 <div hhStateAction class="suggestions">
-                  @for (id of suggestions; track id) {
+                  @for (question of suggestions(); track question) {
                     <button
                       type="button"
                       [disabled]="blocked()"
-                      (click)="suggest(id)"
+                      (click)="ask(question)"
                     >
-                      {{ 'consult.empty.suggestion.' + id | transloco }}
+                      {{ question }}
                     </button>
                   }
                 </div>
@@ -144,6 +175,8 @@
     } @else {
       <hh-composer
         [(text)]="draft"
+        [label]="composerText().label"
+        [placeholder]="composerText().placeholder"
         [disabled]="blocked()"
         (send)="ask($event)"
       />

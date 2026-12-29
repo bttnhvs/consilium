@@ -38,6 +38,8 @@ export function toTurns(
         id: row.id,
         question: row.content,
         status: row.status ?? 'failed',
+        failure:
+          row.status === 'failed' ? (row.failure ?? 'unavailable') : null,
         urgent: row.urgent,
         createdAt: row.createdAt.toISOString(),
         answer: answer?.answer
@@ -48,6 +50,8 @@ export function toTurns(
                 .filter((c) => c.messageId === answer.id)
                 .map(toCitation),
               steps: answer.steps ?? [],
+              parts: answer.parts ?? [],
+              review: answer.review,
               durationMs: answer.durationMs ?? 0,
             }
           : null,

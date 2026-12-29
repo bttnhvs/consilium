@@ -1,0 +1,103 @@
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+p {
+  max-width: 68ch;
+}
+
+.lead {
+  font-size: var(--hh-text-md);
+  line-height: var(--hh-leading-snug);
+}
+
+.points {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.points li::before {
+  content: '';
+  border-radius: 2px;
+  background: var(--hh-line-strong);
+}
+
+.points li.flag::before {
+  background: var(--hh-warn);
+}
+
+.finding {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.general {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--hh-radius-xs);
+  background: var(--hh-surface-2);
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-xs);
+  font-weight: var(--hh-weight-semibold);
+}
+
+.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: var(--hh-text-sm);
+}
+
+.missing {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--hh-ink-2);
+}
+
+.missing svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.sources {
+  align-items: center;
+}
+
+.said {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-xs);
+  white-space: nowrap;
+}
+
+.said::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c);
+}

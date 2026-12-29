@@ -145,3 +145,8 @@
     display: none;
   }
 }
+
+.ask {
+  min-height: 50px;
+  margin-top: 14px;
+}

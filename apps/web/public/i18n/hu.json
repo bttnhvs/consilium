@@ -379,7 +379,9 @@
     "error": {
       "title": "Nem sikerült betölteni a laboreredményeket",
       "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
-    }
+    },
+    "ask": "Kérdezd a laborértelmezőt",
+    "askDraft": "Hogyan alakult ez az értékem: {{name}}?"
   },
   "sources": {
     "page": "{{n}}. oldal"
@@ -543,26 +545,23 @@
       "lookText": "Az áttekintésre viszünk."
     }
   },
-  "agents": {
-    "gp": {
-      "name": "Háziorvos",
-      "short": "HO"
-    }
-  },
   "consult": {
-    "lead": "A háziorvos ágens a leleteidből válaszol, és minden állítás mellé odateszi a forrást.",
+    "lead": "Az AI-szakértők a leleteidből válaszolnak, és minden állítás mellé odateszik a forrást.",
     "new": "Új beszélgetés",
     "yourQuestion": "A kérdésed:",
     "busy": "Még készül a válasz egy másik kérdésedre. Várd meg, aztán küldd el ezt is.",
-    "waiting": "A válasz akkor jelenik meg, amikor a forrásait is ellenőriztük. Ez általában 10–30 másodperc.",
+    "waiting": {
+      "consilium": "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy-két perc is lehet.",
+      "single": "A válasz akkor jelenik meg, amikor ellenőriztük. Ez általában 10–30 másodperc."
+    },
     "disclaimer": "Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal.",
     "announce": {
       "answered": "Megérkezett a válasz.",
       "failed": "Most nem érkezett válasz."
     },
     "empty": {
-      "title": "Kérdezz a leleteidről",
-      "text": "Kérdezhetsz egy leletről, egy laborérték alakulásáról, vagy arról, mit érdemes megbeszélned az orvosoddal.",
+      "title": "Kérdezd a konzíliumot",
+      "text": "A rendszer kiválaszt legfeljebb három szakértőt. Egyszerre nézik át a leleteidet, a háziorvos egy válaszba foglalja, amit mondtak, és egy ellenőr átnézi, mielőtt megkapod.",
       "suggestion": {
         "labs": "Mit mutat a legutóbbi laborom?",
         "doctor": "Mit kérdezzek az orvosomtól?"
@@ -573,8 +572,14 @@
       "text": "Lehet, hogy törölted, vagy a szerver nem válaszolt. Próbáld újra, vagy kezdj új beszélgetést."
     },
     "composer": {
-      "label": "Kérdés a háziorvosnak",
-      "placeholder": "Kérdezz a leleteidről…",
+      "label": {
+        "consilium": "Kérdés a konzíliumnak",
+        "single": "Kérdés, a válaszadó: {{name}}"
+      },
+      "placeholder": {
+        "consilium": "Kérdezz a leleteidről…",
+        "single": "Kérdezd a {{accusative}}…"
+      },
       "send": "Küldés"
     },
     "limit": {
@@ -583,7 +588,9 @@
     },
     "failed": {
       "title": "Most nem érkezett válasz",
-      "text": "Az AI-szolgáltatás nem válaszolt, vagy a választ nem tudtuk ellenőrizni. A kérdésedet megőriztük, és nem számít bele a napi keretbe."
+      "unavailable": "Az AI-szolgáltatás nem válaszolt.",
+      "unreviewed": "A választ nem tudtuk ellenőrizni, ezért nem mutatjuk meg.",
+      "kept": "A kérdésedet megőriztük, és nem számít bele a napi keretbe."
     },
     "urgent": {
       "physical": {
@@ -597,22 +604,51 @@
     },
     "activity": {
       "label": "Hogyan készült a válasz",
-      "running": "A háziorvos dolgozik",
       "done": "{{steps}} lépés, {{quotes}} ellenőrzött forrás",
       "seconds": "{{n}} mp",
-      "check": "Források ellenőrzése",
-      "checking": "Minden idézetet megkeresünk a leletben",
-      "checked": "{{n}} idézet szó szerint szerepel a leletekben",
-      "wait": "Vár",
-      "work": "Dolgozik",
-      "finished": "Kész"
+      "running": "{{name}}: dolgozik",
+      "runningTeam": "A konzílium dolgozik",
+      "doneTeam": "{{count}} szakértő, {{quotes}} ellenőrzött forrás",
+      "router": {
+        "name": "Útválasztó",
+        "choosing": "Melyik szakértő kell a kérdéshez?",
+        "chose": "Kiválasztotta: {{names}}"
+      },
+      "synthesis": {
+        "name": "Háziorvos",
+        "text": "Összefoglalja, amit a szakértők mondtak"
+      },
+      "review": {
+        "name": "Biztonsági ellenőrzés",
+        "reading": "Átnézi a kész választ",
+        "clean": "Nem talált diagnózist vagy gyógyszertanácsot",
+        "removed": {
+          "medication": "{{count}} mondatot kivett, mert gyógyszert javasolt volna",
+          "diagnosis": "{{count}} mondatot kivett, mert diagnózist mondott volna ki",
+          "certainty": "{{count}} mondatot kivett, mert túl biztosat állított",
+          "alarm": "{{count}} mondatot kivett, mert ok nélkül ijesztett volna"
+        },
+        "reworded": {
+          "medication": "{{count}} mondatot átírt, mert gyógyszert javasolt volna",
+          "diagnosis": "{{count}} mondatot átírt, mert diagnózist mondott volna ki",
+          "certainty": "{{count}} mondatot átírt, mert túl biztosat állított",
+          "alarm": "{{count}} mondatot átírt, mert ok nélkül ijesztett volna"
+        }
+      },
+      "phase": {
+        "wait": "Vár",
+        "work": "Dolgozik",
+        "done": "Kész",
+        "failed": "Hiba"
+      }
     },
     "tool": {
       "context": "Profil és a dokumentumok listája",
       "search_documents": "Keresés a leletekben: {{detail}}",
       "get_document": "Lelet adatai: {{detail}}",
       "get_document_pages": "Lelet szövege: {{detail}}",
-      "get_lab_trend": "Labortrend: {{detail}}"
+      "get_lab_trend": "Labortrend: {{detail}}",
+      "get_medications": "Gyógyszerlista"
     },
     "answer": {
       "label": "Válasz",
@@ -620,7 +656,11 @@
       "general": "Általános ismeret, nem a leleteidből",
       "profile": "A profilodból",
       "questions": "Kérdések az orvosodhoz",
-      "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg a leletekben."
+      "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg a leletekben.",
+      "basedOn": "{{names}} válasza alapján",
+      "parts": "Amit a szakértők mondtak",
+      "partNote": "{{findings}} megállapítás, {{sources}} forrás",
+      "noPart": "Most nem válaszolt, ezért az ő szempontja hiányzik."
     },
     "source": {
       "open": "Forrás: {{title}}, {{date}}, {{n}}. oldal. Megnyitás",
@@ -642,6 +682,13 @@
       "confirm": "Törlés",
       "done": "Beszélgetés törölve.",
       "failed": "Nem sikerült törölni a beszélgetést. Próbáld újra."
+    },
+    "who": {
+      "label": "Ki válaszoljon?",
+      "consilium": "Konzílium",
+      "single": "Egy szakértő",
+      "choose": "Szakértő választása",
+      "teamNote": "A kérdéseidhez a rendszer választ szakértőket."
     }
   }
 }

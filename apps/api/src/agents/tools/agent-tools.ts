@@ -5,6 +5,7 @@ import {
   isoDateSchema,
   type LabPointDto,
   type Locale,
+  type MedicationDto,
   SEARCH_QUERY_MAX_LENGTH,
 } from '@consilium/shared';
 import * as z from 'zod/mini';
@@ -25,6 +26,7 @@ export interface ToolContext {
   locale: Locale;
   /** Documents the model may read, by the short id it knows them by. */
   documents: ReadonlyMap<string, DocumentRow>;
+  medications: readonly MedicationDto[];
   onStep(step: AnswerStep): void;
 }
 
@@ -133,6 +135,37 @@ export class AgentTools {
               page: page.pageNo,
               text: plainText(page.text).slice(0, MAX_PAGE_CHARS),
             })),
+        };
+      },
+    }),
+    get_medications: tool({
+      description:
+        'The list of medicines and supplements the user keeps (dose and schedule in their own words, "until" means no longer taken), and the ones their documents mention with document id and page. The list is "profile" data. To cite a document, take the quote from get_document_pages or search_documents.',
+      parameters: z.object({}),
+      run: async (context) => {
+        context.onStep({ tool: 'get_medications', detail: null });
+        return {
+          list: context.medications.map((medication) => ({
+            name: medication.name,
+            kind: medication.kind,
+            activeIngredient: medication.activeIngredient,
+            dose: medication.dose,
+            schedule: medication.schedule,
+            since: medication.startDate,
+            until: medication.endDate,
+          })),
+          inDocuments: [...context.documents].flatMap(([alias, row]) =>
+            (row.extraction?.medications ?? []).map(
+              ({ name, dose, schedule, page }) => ({
+                name,
+                dose,
+                schedule,
+                doc: alias,
+                page,
+                date: row.documentDate,
+              }),
+            ),
+          ),
         };
       },
     }),

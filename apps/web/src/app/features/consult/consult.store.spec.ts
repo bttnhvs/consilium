@@ -9,11 +9,13 @@ const turn = (changes: Partial<TurnDto> = {}): TurnDto => ({
   id: 't1',
   question: 'Milyen a ferritinem?',
   status: 'answered',
+  failure: null,
   urgent: null,
   answer: null,
   createdAt: '2026-12-28T10:00:00Z',
   ...changes,
 });
+const asked = { mode: 'single' as const, specialistId: 'gp' };
 const refused = (status: number, code: string) =>
   new HttpErrorResponse({ status, error: { code, message: 'x' } });
 
@@ -22,7 +24,9 @@ function setup() {
     list: vi
       .fn()
       .mockResolvedValue({ items: [], dailyLimit: 20, remaining: 5 }),
-    get: vi.fn().mockResolvedValue({ id: 'c1', title: '', turns: [turn()] }),
+    get: vi
+      .fn()
+      .mockResolvedValue({ id: 'c1', title: '', ...asked, turns: [turn()] }),
     create: vi.fn().mockResolvedValue({ id: 'c1', title: '', updatedAt: '' }),
     ask: vi.fn(),
     retry: vi.fn(),
@@ -45,12 +49,13 @@ const started: ConsultEvent = {
   type: 'agent_started',
   runId: 't1',
   agentId: 'gp',
-  data: null,
+  data: { task: null },
 };
 
 describe('ConsultStore', () => {
   it('creates a conversation, follows the run and shows the answer', async () => {
     const { api, store } = setup();
+    store.choose(asked);
     const opened = vi.fn();
     let during: unknown;
     api.ask.mockImplementation(
@@ -73,11 +78,29 @@ describe('ConsultStore', () => {
     );
     await expect(store.ask('Milyen a ferritinem?', opened)).resolves.toBeNull();
     expect(opened).toHaveBeenCalledWith('c1');
+    expect(api.create).toHaveBeenCalledWith({
+      question: 'Milyen a ferritinem?',
+      ...asked,
+    });
     expect(during).toEqual([
       {
         turnId: 't1',
-        steps: [{ tool: 'context', detail: null }],
-        checking: false,
+        rows: [
+          {
+            id: 'gp',
+            kind: 'specialist',
+            phase: 'work',
+            task: null,
+            steps: [{ tool: 'context', detail: null }],
+          },
+          {
+            id: 'review',
+            kind: 'review',
+            phase: 'wait',
+            task: null,
+            steps: [],
+          },
+        ],
       },
       'physical',
       true,
@@ -145,12 +168,8 @@ describe('ConsultStore', () => {
 });
 
 it('marks the source of a deleted document', () => {
-  const [finding] = findingViews({
-    agentId: 'gp',
-    steps: [],
-    durationMs: 0,
-    citations: [],
-    body: {
+  const [finding] = findingViews(
+    {
       lead: null,
       missing: [],
       questions: [],
@@ -165,6 +184,7 @@ it('marks the source of a deleted document', () => {
         },
       ],
     },
-  });
+    [],
+  );
   expect(finding?.sources).toEqual([{ ref: 1, citation: null }]);
 });

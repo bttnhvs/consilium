@@ -6,3 +6,4 @@ export * from './lib/labs';
 export * from './lib/profile';
 export * from './lib/timeline';
 export * from './lib/consult';
+export * from './lib/agents';

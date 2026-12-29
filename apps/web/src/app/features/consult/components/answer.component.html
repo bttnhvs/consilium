@@ -1,66 +1,58 @@
 <div class="by">
   <hh-specialist-cap [agentId]="answer().agentId" [large]="true" />
   <span class="who">
-    <b>{{ 'agents.' + answer().agentId + '.name' | transloco }}</b>
-    <span class="muted">{{ 'consult.answer.role' | transloco }}</span>
+    <b>{{ author() }}</b>
+    <span class="muted">
+      @if (names(); as names) {
+        {{ 'consult.answer.basedOn' | transloco: { names } }}
+      } @else {
+        {{ 'consult.answer.role' | transloco }}
+      }
+    </span>
   </span>
 </div>
 
-@if (answer().body.lead; as lead) {
-  <p class="lead">{{ lead }}</p>
-}
+<hh-answer-body
+  [body]="answer().body"
+  [citations]="answer().citations"
+  (opened)="opened.emit($event)"
+/>
 
-@if (findings().length) {
-  <ul class="points">
-    @for (finding of findings(); track $index) {
-      <li [class.flag]="finding.attention">
-        <div class="finding">
-          @if (finding.basis === 'general') {
-            <span class="general">
-              <svg lucideInfo [size]="16" aria-hidden="true"></svg>
-              {{ 'consult.answer.general' | transloco }}
+@if (sections().length) {
+  <div class="parts">
+    <h3>{{ 'consult.answer.parts' | transloco }}</h3>
+    @for (part of sections(); track part.agentId) {
+      @if (part.body; as body) {
+        <details class="part">
+          <summary>
+            <hh-specialist-cap [agentId]="part.agentId" />
+            <span>
+              <b>{{ part.name }}</b>
+              <span class="note">{{
+                'consult.answer.partNote'
+                  | transloco
+                    : { findings: body.findings.length, sources: part.sources }
+              }}</span>
             </span>
-          }
-          <p>
-            @if (finding.title; as title) {
-              <b>{{ title }}.</b>
-            }
-            {{ finding.text }}
-          </p>
-          @if (finding.basis === 'profile') {
-            <a class="link profile" routerLink="/profile">
-              <svg lucideUser [size]="16" aria-hidden="true"></svg>
-              {{ 'consult.answer.profile' | transloco }}
-            </a>
-          }
-          @if (finding.sources.length) {
-            <div class="sources">
-              @for (source of finding.sources; track source.ref) {
-                <hh-citation
-                  [citation]="source.citation"
-                  (opened)="opened.emit($event)"
-                />
-              }
-            </div>
-          }
+            <svg lucideChevronDown aria-hidden="true"></svg>
+          </summary>
+          <hh-answer-body
+            [body]="body"
+            [citations]="answer().citations"
+            (opened)="opened.emit($event)"
+          />
+        </details>
+      } @else {
+        <div class="no-answer">
+          <hh-specialist-cap [agentId]="part.agentId" />
+          <span>
+            <b>{{ part.name }}</b>
+            <span class="note">{{ 'consult.answer.noPart' | transloco }}</span>
+          </span>
         </div>
-      </li>
+      }
     }
-  </ul>
-}
-
-@for (item of answer().body.missing; track $index) {
-  <p class="missing">
-    <svg lucideClock [size]="16" aria-hidden="true"></svg>
-    <span>{{ item }}</span>
-  </p>
-}
-
-@if (answer().body.omitted; as count) {
-  <p class="missing">
-    <svg lucideInfo [size]="16" aria-hidden="true"></svg>
-    <span>{{ 'consult.answer.omitted' | transloco: { count } }}</span>
-  </p>
+  </div>
 }
 
 @if (answer().body.questions.length) {

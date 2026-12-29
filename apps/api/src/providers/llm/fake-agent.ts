@@ -1,8 +1,13 @@
 import type { SpecialistAnswer } from '../../agents/answer/answer.schema';
+import { FAKE_ADVICE } from './fake-consilium';
 import { type LlmRequest, LlmUnavailableError } from './llm.types';
 
 /** A question with this text fails on every odd try, for tests. */
 export const FAKE_FAILURE = 'szimulált hiba';
+/** With this text the dietitian fails, the others answer. */
+const FAKE_PART_FAILURE = 'szimulált kiesés';
+/** With this text the lab analyst says something forbidden. */
+const FAKE_BAD_ADVICE = 'tiltott tanács';
 
 interface FoundLine {
   doc: string;
@@ -48,6 +53,12 @@ export class FakeAgent {
         throw new LlmUnavailableError('simulated');
       }
     }
+    if (
+      request.agentId === 'dietitian' &&
+      question.toLowerCase().includes(FAKE_PART_FAILURE)
+    ) {
+      throw new LlmUnavailableError('simulated');
+    }
     if (!request.turns?.length) {
       const calls = [
         { name: 'search_documents', args: { query: 'ferritin' } },
@@ -60,7 +71,20 @@ export class FakeAgent {
         toolCalls: calls.map((call, i) => ({ id: `fake-${i}`, ...call })),
       };
     }
-    return { output: this.answer(findLine(request)) };
+    const output = this.answer(findLine(request));
+    if (
+      request.agentId === 'lab_analyst' &&
+      question.toLowerCase().includes(FAKE_BAD_ADVICE)
+    ) {
+      output.findings.push({
+        title: null,
+        text: FAKE_ADVICE,
+        basis: 'general',
+        attention: false,
+        citations: [],
+      });
+    }
+    return { output };
   }
 
   private answer(line: FoundLine | null): SpecialistAnswer {

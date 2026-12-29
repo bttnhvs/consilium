@@ -3,9 +3,6 @@ import type { AnswerBody, AnswerStep, Locale } from '@consilium/shared';
 import { Clock } from '../common/clock';
 import type { DocumentRow } from '../db/schema';
 import { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
-import { DocumentsRepository } from '../modules/documents/documents.repository';
-import { LabsService } from '../modules/labs/labs.service';
-import { ProfileService } from '../modules/profile/profile.service';
 import { LlmService } from '../providers/llm/llm.service';
 import { LlmUnavailableError } from '../providers/llm/llm.types';
 import {
@@ -19,6 +16,7 @@ import {
   isEmptyAnswer,
   type VerifiedCitation,
 } from './answer/check-answer';
+import type { CaseFile } from './case-file';
 import { type HistoryTurn, questionContext } from './question-context';
 import { SPECIALIST_RULES } from './specialists/rules.prompt';
 import type { Specialist } from './specialists/specialist.types';
@@ -27,8 +25,6 @@ import { AgentTools } from './tools/agent-tools';
 const MAX_TOOL_ROUNDS = 6;
 /** After this the model has to answer with what it has. */
 const MAX_DURATION_MS = 90_000;
-/** Documents listed for the model; the rest is reachable by nothing. */
-const MAX_DOCUMENTS = 100;
 
 export interface SpecialistRun {
   userId: string;
@@ -37,6 +33,9 @@ export interface SpecialistRun {
   /** The question's message id. */
   messageId: string;
   question: string;
+  /** This specialist's part of the question, in a consilium. */
+  task?: string;
+  caseFile: CaseFile;
   history: HistoryTurn[];
   onStep(step: AnswerStep): void;
 }
@@ -57,10 +56,7 @@ export class SpecialistRunner {
   constructor(
     private readonly llm: LlmService,
     private readonly tools: AgentTools,
-    private readonly documents: DocumentsRepository,
     private readonly pages: DocumentPagesRepository,
-    private readonly labs: LabsService,
-    private readonly profile: ProfileService,
     private readonly clock: Clock,
   ) {}
 
@@ -80,26 +76,26 @@ export class SpecialistRunner {
     };
     onStep({ tool: 'context', detail: null });
 
-    const [rows, analytes, profile] = await Promise.all([
-      this.documents.list(run.userId),
-      this.labs.analytes(run.userId),
-      this.profile.get(run.userId),
-    ]);
-    const ready = rows
-      .filter((row) => row.status === 'ready')
-      .slice(0, MAX_DOCUMENTS);
-    const documents: ReadonlyMap<string, DocumentRow> = new Map(
-      ready.map((row, index) => [`D${index + 1}`, row]),
-    );
+    const { caseFile } = run;
+    const { documents, profile } = caseFile;
+    const entered = [
+      ...profile.medications.flatMap(({ name, dose }) => [name, dose ?? '']),
+      `${profile.heightCm ?? ''} cm`,
+    ];
     const context = {
       userId: run.userId,
       locale: run.locale,
       documents,
+      medications: profile.medications,
       onStep,
     };
 
     const check = async (answer: SpecialistAnswer) =>
-      checkAnswer(answer, await this.cited(run.userId, answer, documents));
+      checkAnswer(
+        answer,
+        await this.cited(run.userId, answer, documents),
+        entered,
+      );
 
     const answer = await this.llm.agent({
       userId: run.userId,
@@ -114,13 +110,11 @@ export class SpecialistRunner {
           kind: 'text',
           text: questionContext({
             today: this.clock.now(),
+            ...caseFile,
             locale: run.locale,
-            profile,
-            documents,
-            unread: rows.length - ready.length,
-            analytes: analytes.items,
             history: run.history,
             question: run.question,
+            task: run.task,
           }),
         },
       ],

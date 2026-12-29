@@ -29,12 +29,16 @@ import {
   LucideMessageSquare,
   LucidePlus,
   LucideRefreshCw,
+  LucideRoute,
   LucideTriangleExclamationPoint,
 } from '@lucide/angular';
 import type { ClientErrorCode } from '../../core/api/api-error';
+import { AgentsService } from '../../core/agents/agents.service';
 import { AuthStore } from '../../core/auth/auth.store';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { drawerLayout } from '../../shared/ui/drawer/drawer-layout';
+import { SpecialistCapComponent } from '../../shared/ui/specialist-cap/specialist-cap.component';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
@@ -50,14 +54,17 @@ import {
 } from './components/history-drawer.component';
 import { SourceDrawerComponent } from './components/source-drawer.component';
 import { UrgentNoticeComponent } from './components/urgent-notice.component';
+import { WhoAnswersComponent } from './components/who-answers.component';
 import { ConsultStore } from './consult.store';
 
 /** Router state of a link that suggests a question (never in the URL). */
 export interface ConsultLinkState {
   draft?: string;
+  /** Ask this specialist instead of the team. */
+  specialist?: string;
 }
 
-/** docs/ux/05-screens.md, screen 4, "Phase 4: the GP agent alone". */
+/** docs/ux/05-screens.md, screen 4. */
 @Component({
   selector: 'hh-consult-page',
   imports: [
@@ -66,6 +73,8 @@ export interface ConsultLinkState {
     AnswerComponent,
     ComposerComponent,
     ConversationListComponent,
+    WhoAnswersComponent,
+    SpecialistCapComponent,
     UrgentNoticeComponent,
     EmptyStateComponent,
     ErrorStateComponent,
@@ -74,6 +83,7 @@ export interface ConsultLinkState {
     LucideInfo,
     LucidePlus,
     LucideRefreshCw,
+    LucideRoute,
     LucideTriangleExclamationPoint,
   ],
   providers: [ConsultStore],
@@ -86,11 +96,13 @@ export class ConsultPage implements OnInit {
   readonly c = input<string>();
 
   protected readonly store = inject(ConsultStore);
+  private readonly agents = inject(AgentsService);
   private readonly auth = inject(AuthStore);
   private readonly consent = inject(ConsentService);
   private readonly confirm = inject(ConfirmDialogService);
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -100,9 +112,37 @@ export class ConsultPage implements OnInit {
   private readonly composer = viewChild(ComposerComponent);
 
   protected readonly emptyIcon = LucideMessageSquare;
-  protected readonly suggestions = ['labs', 'doctor'] as const;
   protected readonly skeleton = [{ height: 48 }, { height: 260 }];
   protected readonly draft = signal('');
+  /** Null: the team. */
+  protected readonly specialist = computed(() =>
+    this.agents.find(this.store.asked().specialistId),
+  );
+  protected readonly emptyText = computed(() => {
+    const who = this.specialist();
+    return who
+      ? [`${who.role}.`, who.limit].filter(Boolean).join(' ')
+      : this.translate('consult.empty.text');
+  });
+  protected readonly suggestions = computed(() => [
+    this.specialist()?.ask ?? this.translate('consult.empty.suggestion.labs'),
+    this.translate('consult.empty.suggestion.doctor'),
+  ]);
+  protected readonly composerText = computed(() => {
+    const who = this.specialist();
+    const key = who ? 'single' : 'consilium';
+    const params = {
+      name: who?.name.toLowerCase(),
+      accusative: who?.accusative,
+    };
+    return {
+      label: this.translate(`consult.composer.label.${key}`, params),
+      placeholder: this.translate(
+        `consult.composer.placeholder.${key}`,
+        params,
+      ),
+    };
+  });
   /** While the consent dialog is open. */
   private readonly asking = signal(false);
   protected readonly blocked = computed(
@@ -125,6 +165,9 @@ export class ConsultPage implements OnInit {
     const state = this.router.currentNavigation()?.extras.state as
       ConsultLinkState | undefined;
     if (state?.draft) this.draft.set(state.draft);
+    if (state?.specialist) {
+      this.store.choose({ mode: 'single', specialistId: state.specialist });
+    }
     effect(() => {
       const id = this.c() ?? null;
       untracked(() => {
@@ -136,6 +179,7 @@ export class ConsultPage implements OnInit {
 
   ngOnInit(): void {
     void this.store.loadList();
+    void this.agents.load();
   }
 
   protected async ask(question: string): Promise<void> {
@@ -161,12 +205,6 @@ export class ConsultPage implements OnInit {
     if (this.blocked() || !(await this.consent.ensure())) return;
     const code = await this.store.retry(turnId);
     if (code) this.explain(code);
-  }
-
-  protected suggest(id: string): void {
-    void this.ask(
-      this.transloco.translate(`consult.empty.suggestion.${id}`) as string,
-    );
   }
 
   protected startNew(): void {
@@ -224,6 +262,12 @@ export class ConsultPage implements OnInit {
         if (action?.kind === 'open') this.openConversation(action.id);
         if (action?.kind === 'remove') void this.remove(action.item);
       });
+  }
+
+  /** Read inside a computed, it follows the language of the UI. */
+  private translate(key: string, params?: Record<string, unknown>): string {
+    this.language.locale();
+    return this.transloco.translate(key, params);
   }
 
   private explain(code: ClientErrorCode): void {

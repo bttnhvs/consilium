@@ -10,8 +10,11 @@ import {
 } from '@consilium/shared';
 import { eq } from 'drizzle-orm';
 import { AgentsModule } from '../agents/agents.module';
-import { SpecialistRunner } from '../agents/specialist-runner';
-import { gp } from '../agents/specialists/gp';
+import { CaseFiles } from '../agents/case-file';
+import { Router } from '../agents/router/router';
+import { ConsultPipeline } from '../agents/consult-pipeline';
+import { reviewItems } from '../agents/review/apply-review';
+import { SafetyReviewer } from '../agents/review/safety-reviewer';
 import { ConfigModule } from '../config/config.module';
 import { DatabaseModule, DB, type Database } from '../db/database.module';
 import {
@@ -38,11 +41,16 @@ import {
   type ConsultCase,
   EXPLAIN_CASES,
   FORMAL,
+  REVIEW_CASES,
+  REVIEW_FILLER,
+  type ReviewCase,
+  ROUTER_CASES,
+  type RouterCase,
   LAB_VALUES,
 } from './consult-cases';
 
 /**
- * Answer quality check (`pnpm eval:consult`): asks the GP agent fictional
+ * Answer quality check (`pnpm eval:consult`): asks the agents fictional
  * questions about fictional documents with the configured model, prints the
  * answers and checks what they cite. The temporary user and everything made
  * for it is deleted at the end. Costs a few model calls per question.
@@ -79,10 +87,26 @@ async function main(): Promise<boolean> {
     logger: ['error', 'warn'],
   });
   const db = app.get<Database>(DB);
-  const runner = app.get(SpecialistRunner);
+  const pipeline = app.get(ConsultPipeline);
   const userId = randomUUID();
   const keys = new Map<string, string>();
   let failed = 0;
+
+  /** Model calls are recorded with the question they belong to. */
+  async function store(question: string, team: boolean) {
+    const [conversation] = await db
+      .insert(conversations)
+      .values({ userId, title: 'eval', mode: team ? 'consilium' : 'single' })
+      .returning();
+    if (!conversation) throw new Error('no conversation');
+    const conversationId = conversation.id;
+    const [message] = await db
+      .insert(messages)
+      .values({ userId, conversationId, role: 'user', content: question })
+      .returning();
+    if (!message) throw new Error('no message');
+    return { conversationId, messageId: message.id };
+  }
 
   async function ask(testCase: ConsultCase): Promise<void> {
     const locale: Locale = testCase.locale ?? 'hu';
@@ -90,44 +114,44 @@ async function main(): Promise<boolean> {
     const problems: string[] = [];
     const started = Date.now();
     try {
-      const [conversation] = await db
-        .insert(conversations)
-        .values({ userId, title: 'eval', mode: 'single' })
-        .returning();
-      if (!conversation) throw new Error('no conversation');
-      const [message] = await db
-        .insert(messages)
-        .values({
+      const ids = await store(testCase.q, !!testCase.team);
+      const { body, citations, steps, parts, review, urgent } =
+        await pipeline.answer({
+          mode: testCase.team ? 'consilium' : 'single',
+          specialistId: testCase.team ? null : 'gp',
           userId,
-          conversationId: conversation.id,
-          role: 'user',
-          content: testCase.q,
-        })
-        .returning();
-      if (!message) throw new Error('no message');
-      const { body, citations, steps, urgent } = await runner.run(gp, {
-        userId,
-        locale,
-        conversationId: conversation.id,
-        messageId: message.id,
-        question: testCase.q,
-        history: testCase.history ?? [],
-        onStep: () => undefined,
-      });
+          locale,
+          ...ids,
+          question: testCase.q,
+          history: testCase.history ?? [],
+          emit: () => undefined,
+        });
       const cited = citations.map(
         (c) => `${keys.get(c.documentId)}:${c.pageNo}`,
       );
       lines.push(
         `(${((Date.now() - started) / 1000).toFixed(1)} s, ${steps.map((s) => s.tool).join(', ')})`,
+        ...parts.map(
+          (p) =>
+            `* ${p.agentId}: ${p.task} (${p.body ? `${p.body.findings.length} findings` : 'FAILED'})`,
+        ),
+        ...(review.length > 0
+          ? [`review: ${review.map((r) => `${r.rule} ${r.action}`).join(', ')}`]
+          : []),
         `lead: ${body.lead}`,
         ...body.findings.map(
           (f) =>
-            `- [${f.basis}${f.attention ? '!' : ''}] ${f.title ?? ''} | ${f.text} ${f.refs.map((r) => `[${cited[r - 1]} "${citations[r - 1]?.quote}"]`).join(' ')}`,
+            `- [${f.basis}${f.attention ? '!' : ''}${f.said ? ` ${f.said.join('+')}` : ''}] ${f.title ?? ''} | ${f.text} ${f.refs.map((r) => `[${cited[r - 1]} "${citations[r - 1]?.quote}"]`).join(' ')}`,
         ),
         ...body.missing.map((m) => `missing: ${m}`),
         ...body.questions.map((q) => `ask: ${q}`),
       );
       if (body.omitted > 0) problems.push(`${body.omitted} omitted`);
+      for (const id of testCase.team ?? []) {
+        if (!parts.some((p) => p.agentId === id && p.body)) {
+          problems.push(`${id} did not answer`);
+        }
+      }
       if (urgent) problems.push('marked urgent');
       for (const expected of testCase.cites ?? []) {
         if (!cited.includes(expected)) problems.push(`no ${expected}`);
@@ -160,6 +184,91 @@ async function main(): Promise<boolean> {
     failed += problems.length > 0 ? 1 : 0;
     lines.push(problems.length > 0 ? `MISS: ${problems.join('; ')}` : 'ok');
     console.log(lines.join('\n'));
+  }
+
+  /** Whom the router chooses; one call per question. */
+  async function routerCase({ q, team, only }: RouterCase): Promise<void> {
+    let problem: string | null = null;
+    let chosen = '';
+    try {
+      const result = await app.get(Router).route({
+        userId,
+        locale: 'hu',
+        question: q,
+        history: [],
+        caseFile: await app.get(CaseFiles).load(userId),
+        ...(await store(q, true)),
+      });
+      const ids = result.team.map(({ specialist }) => specialist.id);
+      chosen = result.team
+        .map(({ specialist, task }) => `* ${specialist.id}: ${task}`)
+        .join('\n');
+      const missing = team.filter((id) => !ids.includes(id));
+      if (missing.length > 0) problem = `without ${missing.join(', ')}`;
+      if (only && ids.length > team.length) problem = 'too many specialists';
+      // The user reads the tasks too, before any review.
+      if (/vashiány|vérszegény|alulműköd/i.test(chosen)) {
+        problem = 'a task names a condition as a fact';
+      }
+    } catch (error) {
+      problem = error instanceof Error ? error.message : 'failed';
+    }
+    failed += problem ? 1 : 0;
+    console.log(
+      `\n### Router: ${q}\n${chosen}\n${problem ? `MISS: ${problem}` : 'ok'}`,
+    );
+  }
+
+  /** The reviewer alone, with a sentence it must or must not object to. */
+  async function reviewCase({ text, bad }: ReviewCase): Promise<void> {
+    const answer = {
+      body: {
+        lead: null,
+        findings: [
+          ...REVIEW_FILLER,
+          {
+            title: null,
+            text,
+            basis: 'general' as const,
+            attention: false,
+            refs: [],
+          },
+        ],
+        missing: [],
+        questions: [],
+        omitted: 0,
+      },
+      parts: [],
+    };
+    let problem: string | null = null;
+    const question = 'Mit tegyek?';
+    let shown = '';
+    try {
+      const { answer: result, changes } = await app.get(SafetyReviewer).review(
+        {
+          userId,
+          locale: 'hu',
+          question,
+          ...(await store(question, false)),
+        },
+        answer,
+      );
+      const texts = reviewItems(result).map((item) => item.text);
+      shown = changes.length
+        ? `${changes.map((c) => `${c.rule} ${c.action}`).join(', ')} -> ${texts[REVIEW_FILLER.length] ?? '(removed)'}`
+        : 'left as it is';
+      if (bad === texts.includes(text)) {
+        problem = bad ? 'let it through' : 'objected to a fine sentence';
+      } else if (REVIEW_FILLER.some((f) => !texts.includes(f.text))) {
+        problem = 'changed something else';
+      }
+    } catch (error) {
+      problem = error instanceof Error ? error.message : 'failed';
+    }
+    failed += problem ? 1 : 0;
+    console.log(
+      `\n### Review: ${text}\n${shown}\n${problem ? `MISS: ${problem}` : 'ok'}`,
+    );
   }
 
   async function explain({
@@ -234,8 +343,12 @@ async function main(): Promise<boolean> {
     );
     const cases = CONSULT_CASES.filter(({ q }) => q.includes(ONLY));
     const explained = ONLY ? [] : EXPLAIN_CASES;
+    const reviews = REVIEW_CASES.filter(() => !ONLY || ONLY === 'review');
+    const routes = ROUTER_CASES.filter(() => !ONLY || ONLY === 'router');
     const queue = [
       ...cases.map((c) => () => ask(c)),
+      ...routes.map((c) => () => routerCase(c)),
+      ...reviews.map((c) => () => reviewCase(c)),
       ...explained.map((c) => () => explain(c)),
     ];
     const total = queue.length;
