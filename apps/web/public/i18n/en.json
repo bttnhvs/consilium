@@ -99,6 +99,13 @@
       "title": "No data yet",
       "text": "Upload a document or connect your phone, and your latest readings and insights will appear here.",
       "action": "Upload your first document"
+    },
+    "measurements": {
+      "title": "Latest readings",
+      "all": "All readings",
+      "average": "30-day average: {{value}}",
+      "change": "{{value}} {{unit}} in 30 days",
+      "unchanged": "No change in 30 days"
     }
   },
   "comingSoon": {
@@ -689,6 +696,198 @@
       "single": "One specialist",
       "choose": "Choose a specialist",
       "teamNote": "The app picks specialists for your questions."
+    }
+  },
+  "measurements": {
+    "add": "Add reading",
+    "lead": {
+      "none": "No readings yet. There are three ways to add them.",
+      "synced": "Your phone reads your measurements from Health Connect.",
+      "plain": "How your values change, reading by reading."
+    },
+    "lastSync": "Last sync: {{when}}, Android app",
+    "pickKind": "Type of measurement",
+    "pickPeriod": "Period",
+    "days": "{{count}} days",
+    "kind": {
+      "weight": "Weight",
+      "body_fat": "Body fat",
+      "blood_pressure": "Blood pressure",
+      "pulse": "Pulse"
+    },
+    "metric": {
+      "weight_kg": "Weight",
+      "body_fat_pct": "Body fat",
+      "bp_systolic": "Systolic",
+      "bp_diastolic": "Diastolic",
+      "heart_rate": "Pulse"
+    },
+    "unit": {
+      "weight_kg": "kg",
+      "body_fat_pct": "%",
+      "bp_systolic": "mmHg",
+      "bp_diastolic": "mmHg",
+      "heart_rate": "/min"
+    },
+    "series": {
+      "systolic": "Systolic",
+      "diastolic": "Diastolic",
+      "reading": "Reading",
+      "weekly": "7-day average",
+      "weight": "Weight",
+      "body_fat": "Body fat",
+      "pulse": "Pulse"
+    },
+    "chartTitle": "{{kind}}, last {{days}} days",
+    "chartAria": "{{kind}} over the last {{days}} days, {{count}} readings. Average {{average}} {{unit}}, latest {{latest}} {{unit}}.",
+    "references": "Dashed line: 120/80 mmHg, the upper edge of the optimal range (ESH 2023)",
+    "nothingInPeriod": "No such reading in this period. Choose a longer period or another type.",
+    "stats": {
+      "average": "Average",
+      "count": "Readings",
+      "lowest": "Lowest",
+      "highest": "Highest"
+    },
+    "recent": "Recent readings",
+    "more": "More ({{count}})",
+    "withPulse": "pulse {{n}}",
+    "higher": "Higher",
+    "source": {
+      "manual": "Entered by hand",
+      "import": "From a file",
+      "health_connect": "Health Connect"
+    },
+    "delete": {
+      "label": "Delete the reading of {{when}}",
+      "title": "Delete this reading?",
+      "text": "It disappears from the chart and the average. This cannot be undone.",
+      "textAll": "The other values measured with it are deleted too, such as the pulse next to a blood pressure. This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "deleted": "Reading deleted.",
+    "veryHigh": {
+      "title": "This is a very high value. Sit down, rest for 5 minutes and measure again.",
+      "text": "If it is this high again, talk to a doctor today. If you feel chest pain, shortness of breath, weakness, or trouble speaking or seeing, do not measure again: call 112."
+    },
+    "error": {
+      "title": "Could not load your readings",
+      "text": "Your readings are safe. Try again."
+    },
+    "ways": {
+      "phone": {
+        "title": "Automatically, from your phone",
+        "text": "Open the app on your Android phone. Readings arrive from there and show up here too.",
+        "action": "How does it work?"
+      },
+      "file": {
+        "title": "From a file",
+        "text": "If an app can save your readings to a CSV file, you can add them all at once.",
+        "action": "Import a file"
+      },
+      "manual": {
+        "title": "By hand",
+        "text": "Blood pressure, weight, body fat or pulse, typed in one by one."
+      }
+    },
+    "form": {
+      "what": "What did you measure?",
+      "optional": ", optional",
+      "when": "When did you measure it?",
+      "save": "Save reading",
+      "saved": "Reading saved, source: entered by hand.",
+      "savedValue": "The reading is saved: {{value}} mmHg.",
+      "again": "Enter another reading",
+      "error": {
+        "required": "Enter the measured value.",
+        "range": "Enter a number between {{min}} and {{max}}.",
+        "swapped": "The diastolic is the smaller number. Did you swap the two?",
+        "time": "Enter a time that is not in the future."
+      }
+    },
+    "import": {
+      "open": "Import",
+      "title": "Import readings",
+      "checkTitle": "Check before importing",
+      "text": "Choose a CSV file. It needs a date and at least one of these: blood pressure, pulse, weight, body fat.",
+      "choose": "Choose file",
+      "sampleFile": "Download a sample file",
+      "note": "At most 2 MB. The file is not stored, only the readings go to your account.",
+      "fresh": "{{count}} new readings",
+      "known": "{{count}} already stored, left out",
+      "problems": "{{count}} lines were not understood:",
+      "line": "Line {{line}}:",
+      "moreProblems": "and {{count}} more",
+      "reason": {
+        "missing_date": "the date is missing",
+        "unknown_date": "the date is not recognised",
+        "future": "the date is in the future",
+        "no_value": "it has no measured value",
+        "out_of_range": "a home device does not show such a value",
+        "incomplete_pressure": "one number of the blood pressure is missing",
+        "swapped_pressure": "the diastolic is higher than the systolic"
+      },
+      "noDate": "No date was found. Mark its column below.",
+      "order": {
+        "title": "Which is the day and which is the month?",
+        "text": "The dates in the file can be read two ways, for example 03/04.",
+        "dmy": "Day first: 03/04 = 3 April",
+        "mdy": "Month first: 03/04 = 4 March"
+      },
+      "columns": "What is in the columns?",
+      "noName": "Unnamed column",
+      "role": {
+        "when": "Date and time",
+        "time": "Time only",
+        "bp_systolic": "Systolic (mmHg)",
+        "bp_diastolic": "Diastolic (mmHg)",
+        "heart_rate": "Pulse (/min)",
+        "weight_kg": "Weight (kg)",
+        "body_fat_pct": "Body fat (%)",
+        "skip": "Leave out"
+      },
+      "sample": "The first readings",
+      "save": "Import {{count}} readings",
+      "done": "{{count}} readings imported.",
+      "tooLarge": "The file is too large: at most 2 MB.",
+      "unsupported": "This file cannot be read. It has to be a CSV file; in Excel you can make one with “Save as”."
+    }
+  },
+  "devices": {
+    "lead": "Where your readings come from.",
+    "phone": {
+      "title": "Android phone",
+      "syncsOnPhone": "Health Connect. The sync runs on your phone when you open the app.",
+      "connected": "Connected",
+      "nothingYet": "Nothing has arrived yet",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect your phone?",
+      "disconnectText": "No new readings will arrive from it. The ones you have stay, and you can connect it again at any time.",
+      "disconnected": "Phone disconnected.",
+      "connectTitle": "Phone",
+      "browserText": "Not connected yet. The browser cannot reach the measurements on your phone; that takes the Android app.",
+      "step1": "Install the Consilium app on your Android phone and sign in.",
+      "step2": "In the app, open the Devices page.",
+      "step3": "Give the permissions. Your readings then show up here too."
+    },
+    "help": {
+      "title": "Is a reading missing?",
+      "step1": "Check the maker’s app: does OMRON connect or Zepp Life show the reading?",
+      "step2": "Turn on sharing there: look for Health Connect in its settings. Not every app or version has it.",
+      "step3": "If you cannot find it, save your readings to a file and import it, or enter them by hand."
+    },
+    "file": {
+      "text": "A CSV file from another app or a spreadsheet. You see what was read from it before it is saved.",
+      "count": "{{count}} readings",
+      "delete": "Delete the import {{name}}",
+      "deleteTitle": "Delete this import?",
+      "deleteText": "{{name}}: the {{count}} readings from it are deleted. This cannot be undone.",
+      "deleted": "Import deleted."
+    },
+    "manual": "You can type in a reading at any time.",
+    "privacy": "Only you see your readings. They go to the AI provider when you ask the specialists and the answer needs them.",
+    "error": {
+      "title": "Could not load your devices",
+      "text": "Try again."
     }
   }
 }

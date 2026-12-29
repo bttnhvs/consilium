@@ -1,0 +1,206 @@
+<div class="screen">
+  <header class="screen-head head">
+    <div>
+      <h1 tabindex="-1">{{ 'nav.measurements' | transloco }}</h1>
+      <p>
+        {{
+          'measurements.lead.' +
+            (store.data()?.hasAny === false
+              ? 'none'
+              : store.data()?.lastSyncAt
+                ? 'synced'
+                : 'plain') | transloco
+        }}
+      </p>
+    </div>
+    @if (store.data()?.hasAny) {
+      <div class="head-actions">
+        <button class="btn btn-secondary" type="button" (click)="importFile()">
+          {{ 'measurements.import.open' | transloco }}
+        </button>
+        <button class="btn btn-primary" type="button" (click)="add()">
+          <svg lucidePlus aria-hidden="true"></svg>
+          {{ 'measurements.add' | transloco }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (store.data(); as data) {
+    @if (data.hasAny) {
+      @if (data.lastSyncAt) {
+        <a class="sync" routerLink="/devices">
+          <span class="dot"></span>
+          {{
+            'measurements.lastSync'
+              | transloco: { when: (data.lastSyncAt | when) }
+          }}
+        </a>
+      }
+      @if (data.veryHigh) {
+        <hh-very-high-notice />
+      }
+      <div class="controls">
+        <div
+          class="chip-row"
+          role="group"
+          [attr.aria-label]="'measurements.pickKind' | transloco"
+        >
+          @for (option of kinds; track option) {
+            <button
+              class="chip"
+              type="button"
+              [attr.aria-pressed]="option === query().kind"
+              (click)="choose(option)"
+            >
+              {{ 'measurements.kind.' + option | transloco }}
+            </button>
+          }
+        </div>
+        <div
+          class="segmented"
+          role="group"
+          [attr.aria-label]="'measurements.pickPeriod' | transloco"
+        >
+          @for (period of periods; track period) {
+            <button
+              type="button"
+              [attr.aria-pressed]="period === query().days"
+              (click)="choose(query().kind, period)"
+            >
+              {{ 'measurements.days' | transloco: { count: period } }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <section
+        class="panel panel-pad chart"
+        aria-labelledby="chart-title"
+        [attr.aria-busy]="store.status() === 'loading'"
+      >
+        <div class="chart-head">
+          <h2 class="section-title" id="chart-title">
+            {{
+              'measurements.chartTitle'
+                | transloco
+                  : {
+                      kind: ('measurements.kind.' + data.kind | transloco),
+                      days: data.days,
+                    }
+            }}
+          </h2>
+          @if (chart(); as view) {
+            <span class="faint small">{{ view.unit }}</span>
+          }
+        </div>
+        @if (chart(); as view) {
+          <hh-series-chart
+            [series]="view.series"
+            [unit]="view.unit"
+            [minSpan]="view.minSpan"
+            [references]="view.references"
+            [from]="view.from"
+            [to]="view.to"
+            [ariaSummary]="view.aria"
+          />
+          <div class="legend">
+            @for (series of view.series; track series.name) {
+              <span
+                ><i
+                  [class.dots]="series.dots"
+                  [style.background]="'var(' + series.color + ')'"
+                ></i
+                >{{ series.name }}</span
+              >
+            }
+            @if (view.references.length) {
+              <span class="faint">{{
+                'measurements.references' | transloco
+              }}</span>
+            }
+          </div>
+          @if (data.stats; as stats) {
+            <hh-measurement-stats [kind]="data.kind" [stats]="stats" />
+          }
+        } @else {
+          <p class="muted">{{ 'measurements.nothingInPeriod' | transloco }}</p>
+        }
+      </section>
+
+      @if (shown().length) {
+        <section aria-labelledby="readings-title">
+          <h2 class="section-title list-title" id="readings-title">
+            {{ 'measurements.recent' | transloco }}
+          </h2>
+          <hh-reading-list
+            [kind]="data.kind"
+            [readings]="shown()"
+            [deletable]="true"
+            (remove)="remove($event)"
+          />
+          @if (hidden() > 0) {
+            <button
+              class="btn btn-quiet btn-sm more"
+              type="button"
+              (click)="more()"
+            >
+              {{ 'measurements.more' | transloco: { count: hidden() } }}
+            </button>
+          }
+        </section>
+      }
+    } @else {
+      <div class="ways">
+        <section class="panel panel-pad way">
+          <span class="ico"
+            ><svg lucideSmartphone aria-hidden="true"></svg
+          ></span>
+          <h2 class="section-title">
+            {{ 'measurements.ways.phone.title' | transloco }}
+          </h2>
+          <p class="muted">
+            {{ 'measurements.ways.phone.text' | transloco }}
+          </p>
+          <a class="btn btn-primary" routerLink="/devices">{{
+            'measurements.ways.phone.action' | transloco
+          }}</a>
+        </section>
+        <section class="panel panel-pad way">
+          <span class="ico"><svg lucideUpload aria-hidden="true"></svg></span>
+          <h2 class="section-title">
+            {{ 'measurements.ways.file.title' | transloco }}
+          </h2>
+          <p class="muted">{{ 'measurements.ways.file.text' | transloco }}</p>
+          <button
+            class="btn btn-secondary"
+            type="button"
+            (click)="importFile()"
+          >
+            {{ 'measurements.ways.file.action' | transloco }}
+          </button>
+        </section>
+        <section class="panel panel-pad way">
+          <span class="ico"><svg lucidePencil aria-hidden="true"></svg></span>
+          <h2 class="section-title">
+            {{ 'measurements.ways.manual.title' | transloco }}
+          </h2>
+          <p class="muted">
+            {{ 'measurements.ways.manual.text' | transloco }}
+          </p>
+          <button class="btn btn-secondary" type="button" (click)="add()">
+            {{ 'measurements.add' | transloco }}
+          </button>
+        </section>
+      </div>
+    }
+  } @else if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'measurements.error.title' | transloco"
+      [text]="'measurements.error.text' | transloco"
+      (retry)="reload()"
+    />
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

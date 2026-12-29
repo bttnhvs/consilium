@@ -1,0 +1,122 @@
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.small {
+  font-size: var(--hh-text-sm);
+}
+
+a.link {
+  justify-self: start;
+}
+
+.sum,
+.sum ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sum ul {
+  margin-top: 4px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.sum > li {
+  display: flex;
+  gap: 8px;
+}
+
+.sum svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--hh-accent);
+}
+
+.sum .warn svg {
+  color: var(--hh-warn);
+}
+
+legend {
+  float: left;
+  padding: 0;
+  font-weight: var(--hh-weight-bold);
+  line-height: 1.25;
+}
+
+.order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.order input {
+  accent-color: var(--hh-accent);
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.column label {
+  font-size: var(--hh-text-sm);
+  font-weight: var(--hh-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+select.input {
+  appearance: auto;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--hh-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  padding: 0 10px 8px 0;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-xs);
+  text-align: left;
+}
+
+td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--hh-line);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,12 +1,9 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   input,
-  signal,
 } from '@angular/core';
 import { LineChart } from 'echarts/charts';
 import {
@@ -20,7 +17,7 @@ import { LabelLayout } from 'echarts/features';
 import { SVGRenderer } from 'echarts/renderers';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { ThemeService } from '../../../core/theme/theme.service';
+import { injectTokens } from './chart-colors';
 import {
   type TrendColors,
   trendOptions,
@@ -75,17 +72,11 @@ export class TrendChartComponent {
   readonly unit = input('');
   readonly ariaSummary = input.required<string>();
 
-  private readonly document = inject(DOCUMENT);
-  private readonly theme = inject(ThemeService);
+  private readonly tokens = injectTokens();
   private readonly language = inject(LanguageService);
-  private readonly systemDark = signal(false);
 
-  /** Read again when the theme changes, so the chart is recoloured. */
   private readonly colors = computed((): TrendColors => {
-    this.theme.preference();
-    this.systemDark();
-    const style = getComputedStyle(this.document.documentElement);
-    const token = (name: string) => style.getPropertyValue(name).trim();
+    const token = this.tokens();
     return {
       series: token('--hh-sp-lab'),
       warn: token('--hh-warn'),
@@ -108,18 +99,4 @@ export class TrendChartComponent {
       this.language.locale(),
     ),
   );
-
-  constructor() {
-    const media = this.document.defaultView?.matchMedia?.(
-      '(prefers-color-scheme: dark)',
-    );
-    if (media) {
-      this.systemDark.set(media.matches);
-      const update = () => this.systemDark.set(media.matches);
-      media.addEventListener('change', update);
-      inject(DestroyRef).onDestroy(() =>
-        media.removeEventListener('change', update),
-      );
-    }
-  }
 }

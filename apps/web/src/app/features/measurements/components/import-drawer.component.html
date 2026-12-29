@@ -1,0 +1,211 @@
+<header>
+  <h2 id="drawer-title">
+    {{
+      'measurements.import.' + (preview() ? 'checkTitle' : 'title') | transloco
+    }}
+  </h2>
+  <button
+    class="icon-btn"
+    type="button"
+    [attr.aria-label]="'shell.close' | transloco"
+    (click)="ref.close()"
+  >
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+</header>
+<div class="body" [attr.aria-busy]="busy()">
+  @if (error(); as key) {
+    <p class="alert alert-critical" role="alert">
+      <svg lucideTriangleExclamationPoint aria-hidden="true"></svg>
+      <span>{{ key | transloco }}</span>
+    </p>
+  }
+  @if (preview(); as result) {
+    <section class="panel">
+      <h3 class="section-title name">{{ file()?.name }}</h3>
+      <ul class="sum" role="status">
+        <li>
+          <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+          <b>{{
+            'measurements.import.fresh' | transloco: { count: result.fresh }
+          }}</b>
+        </li>
+        @if (result.known) {
+          <li>
+            <svg lucideCopyCheck [size]="16" aria-hidden="true"></svg>
+            {{
+              'measurements.import.known' | transloco: { count: result.known }
+            }}
+          </li>
+        }
+        @if (result.problemCount) {
+          <li class="warn">
+            <svg
+              lucideTriangleExclamationPoint
+              [size]="16"
+              aria-hidden="true"
+            ></svg>
+            <div>
+              {{
+                'measurements.import.problems'
+                  | transloco: { count: result.problemCount }
+              }}
+              <ul>
+                @for (problem of result.problems; track problem.line) {
+                  <li>
+                    {{
+                      'measurements.import.line'
+                        | transloco: { line: problem.line }
+                    }}
+                    {{
+                      'measurements.import.reason.' + problem.reason | transloco
+                    }}
+                  </li>
+                }
+                @if (result.problemCount > result.problems.length) {
+                  <li>
+                    {{
+                      'measurements.import.moreProblems'
+                        | transloco
+                          : {
+                              count:
+                                result.problemCount - result.problems.length,
+                            }
+                    }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
+      @if (!hasDate()) {
+        <p class="hint">{{ 'measurements.import.noDate' | transloco }}</p>
+      }
+    </section>
+
+    @if (result.dateOrderNeeded) {
+      <fieldset class="panel">
+        <legend class="section-title">
+          {{ 'measurements.import.order.title' | transloco }}
+        </legend>
+        <p class="muted">{{ 'measurements.import.order.text' | transloco }}</p>
+        @for (order of orders; track order) {
+          <label class="order">
+            <input
+              type="radio"
+              name="order"
+              [value]="order"
+              [checked]="order === result.dateOrder"
+              (change)="setOrder(order)"
+            />
+            {{ 'measurements.import.order.' + order | transloco }}
+          </label>
+        }
+      </fieldset>
+    }
+
+    <section class="panel">
+      <h3 class="section-title">
+        {{ 'measurements.import.columns' | transloco }}
+      </h3>
+      @for (column of result.columns; track $index) {
+        <div class="column">
+          <label [for]="'column-' + $index">{{
+            column.name || ('measurements.import.noName' | transloco)
+          }}</label>
+          <select
+            class="input"
+            [id]="'column-' + $index"
+            [name]="'column-' + $index"
+            [ngModel]="column.role"
+            (ngModelChange)="setRole($index, $event)"
+          >
+            @for (role of roles; track role) {
+              <option [ngValue]="role">
+                {{ 'measurements.import.role.' + role | transloco }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </section>
+
+    @if (sample().length && !orderMissing()) {
+      <section class="panel">
+        <h3 class="section-title">
+          {{ 'measurements.import.sample' | transloco }}
+        </h3>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">
+                  {{ 'measurements.import.role.when' | transloco }}
+                </th>
+                @for (kind of sampleKinds(); track kind) {
+                  <th scope="col">
+                    {{ 'measurements.kind.' + kind | transloco }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of sample(); track $index) {
+                <tr>
+                  <td>{{ row.at | when }}</td>
+                  @for (cell of row.cells; track $index) {
+                    <td>
+                      <b>{{ cell }}</b>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    <div class="actions">
+      <button class="btn btn-quiet" type="button" (click)="ref.close()">
+        {{ 'states.cancel' | transloco }}
+      </button>
+      <button
+        class="btn btn-primary"
+        type="button"
+        [disabled]="!canSave()"
+        (click)="save()"
+      >
+        {{ 'measurements.import.save' | transloco: { count: result.fresh } }}
+      </button>
+    </div>
+  } @else {
+    <section class="panel">
+      <p>{{ 'measurements.import.text' | transloco }}</p>
+      <input
+        #picker
+        class="sr-only"
+        type="file"
+        tabindex="-1"
+        aria-hidden="true"
+        accept=".csv,.txt,text/csv,text/plain"
+        (change)="choose(picker)"
+      />
+      <button
+        class="btn btn-primary"
+        type="button"
+        cdkFocusInitial
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        (click)="picker.click()"
+      >
+        <svg lucideUpload aria-hidden="true"></svg>
+        {{ 'measurements.import.choose' | transloco }}
+      </button>
+      <a class="link small" href="/minta-meresek.csv" download>{{
+        'measurements.import.sampleFile' | transloco
+      }}</a>
+      <p class="muted small">{{ 'measurements.import.note' | transloco }}</p>
+    </section>
+  }
+</div>

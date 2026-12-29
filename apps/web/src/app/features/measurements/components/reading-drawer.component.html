@@ -1,0 +1,123 @@
+<header>
+  <h2 id="drawer-title">{{ 'measurements.add' | transloco }}</h2>
+  <button
+    class="icon-btn"
+    type="button"
+    [attr.aria-label]="'shell.close' | transloco"
+    (click)="ref.close()"
+  >
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+</header>
+<div class="body">
+  @if (veryHigh(); as values) {
+    <div class="after">
+      <hh-very-high-notice />
+      <p class="muted">
+        {{
+          'measurements.form.savedValue'
+            | transloco
+              : { value: values.bp_systolic + '/' + values.bp_diastolic }
+        }}
+      </p>
+      <button class="btn btn-secondary" type="button" (click)="again()">
+        {{ 'measurements.form.again' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <form class="panel" (ngSubmit)="submit()" novalidate>
+      <div
+        class="segmented wide"
+        role="group"
+        [attr.aria-label]="'measurements.form.what' | transloco"
+      >
+        @for (option of kinds; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="option === kind()"
+            (click)="choose(option)"
+          >
+            {{ 'measurements.kind.' + option | transloco }}
+          </button>
+        }
+      </div>
+      <div class="fields">
+        @for (field of fields(); track field.metric) {
+          <div class="field" [class.half]="field.metric.startsWith('bp_')">
+            <label [for]="'reading-' + field.metric"
+              >{{ 'measurements.metric.' + field.metric | transloco }} ({{
+                'measurements.unit.' + field.metric | transloco
+              }}{{
+                field.optional
+                  ? ('measurements.form.optional' | transloco)
+                  : ''
+              }})</label
+            >
+            <input
+              class="input"
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="'reading-' + field.metric"
+              [name]="field.metric"
+              [(ngModel)]="typed[field.metric]"
+              [attr.aria-invalid]="!!errors()[field.metric]"
+              [attr.aria-describedby]="
+                errors()[field.metric] ? 'error-' + field.metric : null
+              "
+            />
+            @if (errors()[field.metric]; as error) {
+              <p class="error" [id]="'error-' + field.metric">
+                <svg
+                  lucideCircleExclamationPoint
+                  [size]="16"
+                  aria-hidden="true"
+                ></svg>
+                <span>{{
+                  'measurements.form.error.' + error
+                    | transloco
+                      : {
+                          min: limits[field.metric].min,
+                          max: limits[field.metric].max,
+                        }
+                }}</span>
+              </p>
+            }
+          </div>
+        }
+        <div class="field">
+          <label for="reading-when">{{
+            'measurements.form.when' | transloco
+          }}</label>
+          <input
+            id="reading-when"
+            class="input"
+            name="when"
+            type="datetime-local"
+            [max]="now"
+            [(ngModel)]="when"
+            [attr.aria-invalid]="timeError()"
+            [attr.aria-describedby]="timeError() ? 'error-when' : null"
+          />
+          @if (timeError()) {
+            <p class="error" id="error-when">
+              <svg
+                lucideCircleExclamationPoint
+                [size]="16"
+                aria-hidden="true"
+              ></svg>
+              <span>{{ 'measurements.form.error.time' | transloco }}</span>
+            </p>
+          }
+        </div>
+      </div>
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving()"
+      >
+        {{ 'measurements.form.save' | transloco }}
+      </button>
+    </form>
+  }
+</div>

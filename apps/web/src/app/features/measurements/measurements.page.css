@@ -1,0 +1,132 @@
+/* docs/ux/prototype/src/app.css: Measurements */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+  text-decoration: none;
+}
+
+.sync:hover {
+  text-decoration: underline;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hh-accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.controls > * {
+  min-width: 0;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.small {
+  font-size: var(--hh-text-sm);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  flex: none;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend i.dots {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+hh-measurement-stats {
+  padding-top: 12px;
+  border-top: 1px solid var(--hh-line);
+}
+
+.list-title {
+  margin-bottom: 12px;
+}
+
+.more {
+  margin-top: 8px;
+}
+
+.ways {
+  display: grid;
+  gap: 16px;
+}
+
+.way {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+  gap: 10px;
+}
+
+.ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--hh-radius-md);
+  background: var(--hh-accent-soft);
+  color: var(--hh-accent);
+}
+
+@container app (min-width: 900px) {
+  .ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

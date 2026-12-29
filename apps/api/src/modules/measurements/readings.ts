@@ -32,7 +32,7 @@ type ReadingRow = Pick<
   'id' | 'metric' | 'value' | 'measuredAt' | 'source' | 'device' | 'externalId'
 >;
 
-/** Puts the rows of a reading together again. Newest first. */
+/** Puts the rows of a reading together again. Newest first; ties keep their order. */
 export function toReadings(rows: readonly ReadingRow[]): ReadingDto[] {
   const readings = new Map<string, ReadingDto>();
   for (const row of rows) {
@@ -50,9 +50,8 @@ export function toReadings(rows: readonly ReadingRow[]): ReadingDto[] {
     if (row.id < reading.id) reading.id = row.id;
     readings.set(key, reading);
   }
-  return [...readings.values()].sort(
-    (a, b) =>
-      b.measuredAt.localeCompare(a.measuredAt) || a.id.localeCompare(b.id),
+  return [...readings.values()].sort((a, b) =>
+    b.measuredAt.localeCompare(a.measuredAt),
   );
 }
 

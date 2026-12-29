@@ -1,0 +1,167 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.devices' | transloco }}</h1>
+    <p>{{ 'devices.lead' | transloco }}</p>
+  </header>
+
+  @if (devices(); as data) {
+    <div class="layout">
+      <div class="column">
+        <section class="panel" aria-labelledby="phone-title">
+          @if (data.phone; as phone) {
+            <div class="panel-pad head">
+              <div>
+                <h2 class="section-title" id="phone-title">
+                  {{ 'devices.phone.title' | transloco }}
+                </h2>
+                <p class="small muted">
+                  {{ 'devices.phone.syncsOnPhone' | transloco }}
+                </p>
+              </div>
+              <span class="tag tag-neutral">{{
+                'devices.phone.connected' | transloco
+              }}</span>
+            </div>
+            <ul class="rows types">
+              @for (row of phoneRows(); track row.kind) {
+                <li>
+                  @switch (row.kind) {
+                    @case ('blood_pressure') {
+                      <svg lucideHeart aria-hidden="true"></svg>
+                    }
+                    @case ('pulse') {
+                      <svg lucideActivity aria-hidden="true"></svg>
+                    }
+                    @default {
+                      <svg lucideScale aria-hidden="true"></svg>
+                    }
+                  }
+                  <span class="type">
+                    <b>{{ 'measurements.kind.' + row.kind | transloco }}</b>
+                    <span class="small muted">{{
+                      row.device ??
+                        ((row.measuredAt
+                          ? 'measurements.source.health_connect'
+                          : 'devices.phone.nothingYet'
+                        ) | transloco)
+                    }}</span>
+                  </span>
+                  <span class="small faint">{{ row.measuredAt | when }}</span>
+                </li>
+              }
+            </ul>
+            <div class="foot">
+              <p class="small muted">
+                {{
+                  'measurements.lastSync'
+                    | transloco: { when: (phone.lastSyncAt | when) }
+                }}
+              </p>
+              <button
+                class="btn btn-quiet btn-sm"
+                type="button"
+                (click)="disconnect(phone.id)"
+              >
+                {{ 'devices.phone.disconnect' | transloco }}
+              </button>
+            </div>
+          } @else {
+            <div class="panel-pad connect">
+              <h2 class="section-title" id="phone-title">
+                {{ 'devices.phone.connectTitle' | transloco }}
+              </h2>
+              <p class="muted">{{ 'devices.phone.browserText' | transloco }}</p>
+              <ol>
+                <li>{{ 'devices.phone.step1' | transloco }}</li>
+                <li>{{ 'devices.phone.step2' | transloco }}</li>
+                <li>{{ 'devices.phone.step3' | transloco }}</li>
+              </ol>
+            </div>
+          }
+        </section>
+
+        <details class="panel help">
+          <summary>
+            <b>{{ 'devices.help.title' | transloco }}</b>
+            <svg lucideChevronDown aria-hidden="true"></svg>
+          </summary>
+          <ol>
+            <li>{{ 'devices.help.step1' | transloco }}</li>
+            <li>{{ 'devices.help.step2' | transloco }}</li>
+            <li>{{ 'devices.help.step3' | transloco }}</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="column">
+        <section class="panel" aria-labelledby="file-title">
+          <div class="panel-pad connect">
+            <h2 class="section-title" id="file-title">
+              {{ 'measurements.ways.file.title' | transloco }}
+            </h2>
+            <p class="muted">{{ 'devices.file.text' | transloco }}</p>
+          </div>
+          @if (data.imports.length) {
+            <ul class="rows types">
+              @for (item of data.imports; track item.id) {
+                <li>
+                  <span class="type">
+                    <b>{{ item.fileName }}</b>
+                    <span class="small muted"
+                      >{{
+                        'devices.file.count' | transloco: { count: item.count }
+                      }}, {{ item.createdAt | huDate }}</span
+                    >
+                  </span>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    [attr.aria-label]="
+                      'devices.file.delete' | transloco: { name: item.fileName }
+                    "
+                    (click)="removeImport(item)"
+                  >
+                    <svg lucideX aria-hidden="true"></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <div class="foot">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="importFile()"
+            >
+              <svg lucideUpload aria-hidden="true"></svg>
+              {{ 'measurements.ways.file.action' | transloco }}
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-pad connect" aria-labelledby="manual-title">
+          <h2 class="section-title" id="manual-title">
+            {{ 'measurements.ways.manual.title' | transloco }}
+          </h2>
+          <p class="muted">{{ 'devices.manual' | transloco }}</p>
+          <button class="btn btn-secondary" type="button" (click)="add()">
+            <svg lucidePlus aria-hidden="true"></svg>
+            {{ 'measurements.add' | transloco }}
+          </button>
+        </section>
+      </div>
+    </div>
+    <p class="small muted privacy">
+      <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+      <span>{{ 'devices.privacy' | transloco }}</span>
+    </p>
+  } @else if (failed()) {
+    <hh-error-state
+      [heading]="'devices.error.title' | transloco"
+      [text]="'devices.error.text' | transloco"
+      (retry)="load()"
+    />
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

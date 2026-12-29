@@ -48,32 +48,39 @@ export class MeasurementsRepository {
     to: Date,
   ): Promise<MeasurementRow[]> {
     const main = alias(measurements, 'main');
-    return this.db
-      .select()
-      .from(measurements)
-      .where(
-        and(
-          eq(measurements.userId, userId),
-          isNotNull(measurements.value),
-          gte(measurements.measuredAt, from),
-          lte(measurements.measuredAt, to),
-          exists(
-            this.db
-              .select({ one: sql`1` })
-              .from(main)
-              .where(
-                and(
-                  eq(main.userId, userId),
-                  eq(main.metric, metric),
-                  isNotNull(main.value),
-                  eq(main.source, measurements.source),
-                  eq(main.externalId, measurements.externalId),
+    return (
+      this.db
+        .select()
+        .from(measurements)
+        .where(
+          and(
+            eq(measurements.userId, userId),
+            isNotNull(measurements.value),
+            gte(measurements.measuredAt, from),
+            lte(measurements.measuredAt, to),
+            exists(
+              this.db
+                .select({ one: sql`1` })
+                .from(main)
+                .where(
+                  and(
+                    eq(main.userId, userId),
+                    eq(main.metric, metric),
+                    isNotNull(main.value),
+                    eq(main.source, measurements.source),
+                    eq(main.externalId, measurements.externalId),
+                  ),
                 ),
-              ),
+            ),
           ),
-        ),
-      )
-      .orderBy(desc(measurements.measuredAt));
+        )
+        // Two readings within a minute: the one entered later is the newer.
+        .orderBy(
+          desc(measurements.measuredAt),
+          desc(measurements.createdAt),
+          measurements.externalId,
+        )
+    );
   }
 
   /** The newest row of each metric, optionally from one source. */
@@ -91,7 +98,11 @@ export class MeasurementsRepository {
           source && eq(measurements.source, source),
         ),
       )
-      .orderBy(measurements.metric, desc(measurements.measuredAt));
+      .orderBy(
+        measurements.metric,
+        desc(measurements.measuredAt),
+        desc(measurements.createdAt),
+      );
   }
 
   /** Values stored in a period, to tell what an import would repeat. */

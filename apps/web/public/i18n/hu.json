@@ -99,6 +99,13 @@
       "title": "Még nincs adatod",
       "text": "Tölts fel egy leletet vagy kösd össze a telefonodat, és itt látod a friss méréseidet és észrevételeidet.",
       "action": "Első lelet feltöltése"
+    },
+    "measurements": {
+      "title": "Friss mérések",
+      "all": "Összes mérés",
+      "average": "30 napos átlag: {{value}}",
+      "change": "{{value}} {{unit}} 30 nap alatt",
+      "unchanged": "30 nap alatt nem változott"
     }
   },
   "comingSoon": {
@@ -689,6 +696,198 @@
       "single": "Egy szakértő",
       "choose": "Szakértő választása",
       "teamNote": "A kérdéseidhez a rendszer választ szakértőket."
+    }
+  },
+  "measurements": {
+    "add": "Mérés hozzáadása",
+    "lead": {
+      "none": "Még nincs mérésed. Háromféleképpen kerülhet ide.",
+      "synced": "A telefonod a Health Connectből olvassa a méréseidet.",
+      "plain": "Így változnak az értékeid, mérésről mérésre."
+    },
+    "lastSync": "Utolsó szinkron: {{when}}, Android app",
+    "pickKind": "Mérés típusa",
+    "pickPeriod": "Időszak",
+    "days": "{{count}} nap",
+    "kind": {
+      "weight": "Testsúly",
+      "body_fat": "Testzsír",
+      "blood_pressure": "Vérnyomás",
+      "pulse": "Pulzus"
+    },
+    "metric": {
+      "weight_kg": "Testsúly",
+      "body_fat_pct": "Testzsír",
+      "bp_systolic": "Szisztolés",
+      "bp_diastolic": "Diasztolés",
+      "heart_rate": "Pulzus"
+    },
+    "unit": {
+      "weight_kg": "kg",
+      "body_fat_pct": "%",
+      "bp_systolic": "Hgmm",
+      "bp_diastolic": "Hgmm",
+      "heart_rate": "/perc"
+    },
+    "series": {
+      "systolic": "Szisztolés",
+      "diastolic": "Diasztolés",
+      "reading": "Mérés",
+      "weekly": "7 napos átlag",
+      "weight": "Testsúly",
+      "body_fat": "Testzsír",
+      "pulse": "Pulzus"
+    },
+    "chartTitle": "{{kind}}, utolsó {{days}} nap",
+    "chartAria": "{{kind}} az elmúlt {{days}} napban, {{count}} mérés. Átlag {{average}} {{unit}}, a legutóbbi {{latest}} {{unit}}.",
+    "references": "Szaggatott vonal: 120/80 Hgmm, az optimális tartomány felső határa (ESH 2023)",
+    "nothingInPeriod": "Ebben az időszakban nincs ilyen mérésed. Válassz hosszabb időszakot vagy másik típust.",
+    "stats": {
+      "average": "Átlag",
+      "count": "Mérések",
+      "lowest": "Legalacsonyabb",
+      "highest": "Legmagasabb"
+    },
+    "recent": "Legutóbbi mérések",
+    "more": "Továbbiak ({{count}})",
+    "withPulse": "pulzus {{n}}",
+    "higher": "Magasabb",
+    "source": {
+      "manual": "Kézi bevitel",
+      "import": "Fájlból",
+      "health_connect": "Health Connect"
+    },
+    "delete": {
+      "label": "{{when}}, mérés törlése",
+      "title": "Törlöd ezt a mérést?",
+      "text": "Kikerül a grafikonból és az átlagból. Ezt nem lehet visszavonni.",
+      "textAll": "A vele együtt mért többi érték is törlődik, például a vérnyomás mellől a pulzus. Ezt nem lehet visszavonni.",
+      "confirm": "Törlés"
+    },
+    "deleted": "Mérés törölve.",
+    "veryHigh": {
+      "title": "Ez nagyon magas érték. Ülj le, pihenj 5 percet, és mérd meg újra.",
+      "text": "Ha másodszor is ilyen magas, még ma beszélj orvossal. Ha mellkasi fájdalmat, légszomjat, gyengeséget, beszéd- vagy látászavart érzel, ne mérj újra, hívd a 112-t."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a méréseidet",
+      "text": "A méréseid biztonságban vannak. Próbáld újra."
+    },
+    "ways": {
+      "phone": {
+        "title": "Magától, a telefonodról",
+        "text": "Nyisd meg az appot az androidos telefonodon. A mérések onnan érkeznek, és itt is látod őket.",
+        "action": "Hogyan működik?"
+      },
+      "file": {
+        "title": "Fájlból",
+        "text": "Ha egy app CSV-fájlba tudja menteni a méréseidet, egyszerre mindet felveheted.",
+        "action": "Fájl importálása"
+      },
+      "manual": {
+        "title": "Kézzel",
+        "text": "Vérnyomás, testsúly, testzsír vagy pulzus, egyesével beírva."
+      }
+    },
+    "form": {
+      "what": "Mit mértél?",
+      "optional": ", elhagyható",
+      "when": "Mikor mérted?",
+      "save": "Mérés mentése",
+      "saved": "Mérés mentve, forrás: kézi bevitel.",
+      "savedValue": "A mérést elmentettük: {{value}} Hgmm.",
+      "again": "Új mérés beírása",
+      "error": {
+        "required": "Írd be a mért értéket.",
+        "range": "{{min}} és {{max}} közötti számot írj be.",
+        "swapped": "A diasztolés a kisebb szám. Nem cserélted fel a kettőt?",
+        "time": "Adj meg egy időpontot, ami nem a jövőben van."
+      }
+    },
+    "import": {
+      "open": "Importálás",
+      "title": "Mérések importálása",
+      "checkTitle": "Ellenőrizd importálás előtt",
+      "text": "Válassz egy CSV-fájlt. Kell benne lennie egy dátumnak és legalább egy ezek közül: vérnyomás, pulzus, testsúly, testzsír.",
+      "choose": "Fájl kiválasztása",
+      "sampleFile": "Mintafájl letöltése",
+      "note": "Legfeljebb 2 MB. A fájlt nem tároljuk, csak a mérések kerülnek a fiókodba.",
+      "fresh": "{{count}} új mérés",
+      "known": "{{count}} már megvan, kimarad",
+      "problems": "{{count}} sort nem értünk:",
+      "line": "{{line}}. sor:",
+      "moreProblems": "és még {{count}}",
+      "reason": {
+        "missing_date": "hiányzik a dátum",
+        "unknown_date": "nem ismerjük fel a dátumot",
+        "future": "a dátum a jövőben van",
+        "no_value": "nincs benne mért érték",
+        "out_of_range": "ilyen értéket otthoni eszköz nem mér",
+        "incomplete_pressure": "hiányzik a vérnyomás egyik száma",
+        "swapped_pressure": "a diasztolés nagyobb, mint a szisztolés"
+      },
+      "noDate": "Nem találtunk dátumot. Jelöld meg lent, melyik oszlopban van.",
+      "order": {
+        "title": "Melyik a nap és melyik a hónap?",
+        "text": "A fájlban lévő dátumok kétféleképpen is olvashatók, például 03/04.",
+        "dmy": "Előbb a nap: 03/04 = április 3.",
+        "mdy": "Előbb a hónap: 03/04 = március 4."
+      },
+      "columns": "Mi van az oszlopokban?",
+      "noName": "Névtelen oszlop",
+      "role": {
+        "when": "Dátum és idő",
+        "time": "Csak az idő",
+        "bp_systolic": "Szisztolés (Hgmm)",
+        "bp_diastolic": "Diasztolés (Hgmm)",
+        "heart_rate": "Pulzus (/perc)",
+        "weight_kg": "Testsúly (kg)",
+        "body_fat_pct": "Testzsír (%)",
+        "skip": "Kihagyom"
+      },
+      "sample": "Az első mérések",
+      "save": "{{count}} mérés importálása",
+      "done": "{{count}} mérés importálva.",
+      "tooLarge": "A fájl túl nagy: legfeljebb 2 MB lehet.",
+      "unsupported": "Ezt a fájlt nem tudjuk elolvasni. CSV-fájl kell; Excelből „Mentés másként” alatt tudsz ilyet készíteni."
+    }
+  },
+  "devices": {
+    "lead": "Innen érkeznek a méréseid.",
+    "phone": {
+      "title": "Android telefon",
+      "syncsOnPhone": "Health Connect. A szinkron a telefonodon fut, amikor megnyitod az appot.",
+      "connected": "Összekötve",
+      "nothingYet": "Innen még nem jött mérés",
+      "disconnect": "Leválasztás",
+      "disconnectTitle": "Leválasztod a telefonodat?",
+      "disconnectText": "Új mérés nem érkezik róla. Az eddigi méréseid megmaradnak, és bármikor újra összekötheted.",
+      "disconnected": "Telefon leválasztva.",
+      "connectTitle": "Telefon",
+      "browserText": "Még nincs összekötve. A böngésző nem fér hozzá a telefonod méréseihez, ehhez az androidos app kell.",
+      "step1": "Telepítsd a Consilium appot az androidos telefonodra, és jelentkezz be.",
+      "step2": "Az appban nyisd meg az Eszközök oldalt.",
+      "step3": "Add meg az engedélyeket. A méréseid ezután itt is megjelennek."
+    },
+    "help": {
+      "title": "Nem érkezik meg egy mérés?",
+      "step1": "Nézd meg a gyári appban: az OMRON connectben vagy a Zepp Life-ban látszik a mérés?",
+      "step2": "Kapcsold be ott a megosztást: a beállításokban keresd a Health Connect nevet. Nem minden app és nem minden verzió tudja.",
+      "step3": "Ha nem találod, mentsd ki a méréseidet fájlba, és importáld, vagy írd be kézzel."
+    },
+    "file": {
+      "text": "CSV-fájl egy másik appból vagy táblázatból. Mentés előtt megmutatjuk, mit olvastunk ki belőle.",
+      "count": "{{count}} mérés",
+      "delete": "{{name}}, import törlése",
+      "deleteTitle": "Törlöd ezt az importot?",
+      "deleteText": "{{name}}: a belőle származó {{count}} mérés törlődik. Ezt nem lehet visszavonni.",
+      "deleted": "Import törölve."
+    },
+    "manual": "Egy-egy mérést bármikor beírhatsz.",
+    "privacy": "A méréseidet csak te látod. AI-szolgáltatóhoz akkor kerülnek, amikor a szakértőktől kérdezel, és a válaszhoz kellenek.",
+    "error": {
+      "title": "Nem sikerült betölteni az eszközeidet",
+      "text": "Próbáld újra."
     }
   }
 }

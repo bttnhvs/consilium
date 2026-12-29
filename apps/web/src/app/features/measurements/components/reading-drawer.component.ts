@@ -1,0 +1,125 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+  isVeryHighPressure,
+  type MeasurementKind,
+  type MeasurementMetric,
+  type MeasurementValues,
+  METRIC_LIMITS,
+} from '@consilium/shared';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LucideCircleExclamationPoint, LucideX } from '@lucide/angular';
+import { toClientError } from '../../../core/api/api-error';
+import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { MeasurementsApi } from '../measurements.api';
+import {
+  type FieldErrors,
+  FORM_FIELDS,
+  type FormKind,
+  formKinds,
+  localDateTime,
+  readForm,
+} from './reading-form';
+import { VeryHighNoticeComponent } from './very-high-notice.component';
+
+/** Filled in by the drawer, so closing it any way tells what was saved. */
+export interface ReadingDrawerResult {
+  kind: MeasurementKind | undefined;
+}
+
+export interface ReadingDrawerData {
+  kind: MeasurementKind;
+  saved: ReadingDrawerResult;
+}
+
+/** Adds one reading by hand (docs/ux/05-screens.md, screen 5). */
+@Component({
+  selector: 'hh-reading-drawer',
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    VeryHighNoticeComponent,
+    LucideCircleExclamationPoint,
+    LucideX,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './reading-drawer.component.html',
+  styleUrls: [
+    './reading-drawer.component.css',
+    '../segmented.css',
+    '../../../shared/ui/drawer/drawer.css',
+  ],
+})
+export class ReadingDrawerComponent {
+  private readonly data = inject<ReadingDrawerData>(MAT_DIALOG_DATA);
+  protected readonly ref = inject(MatDialogRef);
+  private readonly api = inject(MeasurementsApi);
+  private readonly toasts = inject(ToastService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly kinds = formKinds;
+  protected readonly limits = METRIC_LIMITS;
+  protected readonly kind = signal<FormKind>(
+    this.data.kind === 'body_fat' ? 'weight' : this.data.kind,
+  );
+  protected readonly fields = computed(() => FORM_FIELDS[this.kind()]);
+  protected readonly errors = signal<FieldErrors>({});
+  protected readonly timeError = signal(false);
+  protected readonly saving = signal(false);
+  /** Set after saving a very high pressure: the notice takes the form's place. */
+  protected readonly veryHigh = signal<MeasurementValues | null>(null);
+
+  protected typed: Partial<Record<MeasurementMetric, string>> = {};
+  protected readonly now = localDateTime(new Date());
+  protected when = this.now;
+
+  protected choose(kind: FormKind): void {
+    this.kind.set(kind);
+    this.errors.set({});
+  }
+
+  protected again(): void {
+    this.typed = {};
+    this.when = localDateTime(new Date());
+    this.veryHigh.set(null);
+  }
+
+  protected async submit(): Promise<void> {
+    const { values, errors } = readForm(this.fields(), this.typed);
+    const at = new Date(this.when);
+    this.errors.set(errors);
+    this.timeError.set(!(at.getTime() <= Date.now() + 60_000));
+    const wrong = this.fields().find(({ metric }) => errors[metric])?.metric;
+    if (wrong || this.timeError()) {
+      this.host.nativeElement
+        .querySelector<HTMLElement>(`#reading-${wrong ?? 'when'}`)
+        ?.focus();
+      return;
+    }
+    if (this.saving()) return;
+    this.saving.set(true);
+    try {
+      await this.api.add({ measuredAt: at.toISOString(), values });
+    } catch (error) {
+      this.toasts.show(`errors.${toClientError(error).code}`);
+      return;
+    } finally {
+      this.saving.set(false);
+    }
+    this.data.saved.kind = this.kind();
+    if (isVeryHighPressure(values)) {
+      this.veryHigh.set(values);
+      return;
+    }
+    this.toasts.show('measurements.form.saved');
+    this.ref.close();
+  }
+}

@@ -120,7 +120,7 @@ Every state is in the prototype under "Példa".
 
 | Block | Content |
 | --- | --- |
-| Header | Title, one line on the data path, "Mérés hozzáadása", and next to it "Szinkronizálás" in the Android app or "Importálás" in the browser |
+| Header | Title, one line on the data path (from the phone, or none yet), "Mérés hozzáadása", and next to it "Szinkronizálás" in the Android app or "Importálás" in the browser |
 | Sync status | "Utolsó szinkron: ma 7:21, Android app" |
 | Controls | Metric chips (Testsúly, Testzsír, Vérnyomás, Pulzus) and period (7 / 30 / 90 nap) |
 | Chart | Weight and body fat: faint daily dots + 7-day average. Blood pressure: systolic and diastolic lines with dashed 120 and 80 reference lines (ESH 2023 optimal range). Pulse: single line |
@@ -135,7 +135,7 @@ Every state is in the prototype under "Példa".
 
 **Deleting.** Any reading can be deleted (someone else stood on the scale). A deleted synced reading does not come back with the next sync.
 
-**Import (drawer).** 1. Choose a CSV file, or download a sample. 2. Check: how many readings are new, already stored or not understood (with line number and reason), what each column holds (recognised from its name, can be changed), the first three readings. An ambiguous date (03/04) asks for the date order. 3. "42 mérés importálása". Nothing is stored before that, and the file itself is never stored.
+**Import (drawer).** 1. Choose a CSV file, or download a sample. 2. Check: how many readings are new, already stored or not understood (with line number and reason), what each column holds (recognised from its name, can be changed), the first three readings. An ambiguous date (03/04) asks for the date order. 3. "42 mérés importálása". Nothing is stored before that, and the file itself is never stored. The time may be in a column of its own; a date without a time counts as noon.
 
 Content to confirm before release: the blood-pressure reference lines and their source label.
 
