@@ -46,6 +46,15 @@ describe('weeklyAverage', () => {
     );
     expect(points.map((p) => p.value)).toEqual([62, 65]);
   });
+
+  it('counts two readings of the same moment in both averages', () => {
+    const points = weeklyAverage(
+      'weight',
+      [reading(5, { weight_kg: 64 }), reading(5, { weight_kg: 66 })],
+      new Date(Date.UTC(2026, 9, 4)),
+    );
+    expect(points.map((p) => p.value)).toEqual([65, 65]);
+  });
 });
 
 describe('toReadings', () => {

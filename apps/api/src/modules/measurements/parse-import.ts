@@ -13,6 +13,8 @@ import { orderHint, parseDateTime } from './parse-date';
 import { readCsv } from './read-csv';
 import { type NewReading, roundValues } from './readings';
 
+const MAX_COLUMNS = 100;
+
 export interface ParsedImport {
   columns: { name: string; role: ImportRole }[];
   dateOrderNeeded: boolean;
@@ -66,7 +68,8 @@ export function parseImport(
   now: Date,
 ): ParsedImport {
   const [header, ...rows] = readCsv(text);
-  const names = header?.cells ?? [];
+  // Nobody maps more columns than this; the rest is ignored.
+  const names = header?.cells.slice(0, MAX_COLUMNS) ?? [];
   const guessed = guessRoles(names);
   const roles = names.map((_, i) => options.roles?.[i] ?? guessed[i] ?? 'skip');
   const columns = names.map((name, i) => ({ name, role: roles[i] ?? 'skip' }));

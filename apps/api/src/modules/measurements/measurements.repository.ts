@@ -308,7 +308,20 @@ export class MeasurementsRepository {
     return row;
   }
 
+  /** Only a connection that still exists: a disconnect stays. */
   async markSynced(userId: string, at: Date): Promise<void> {
+    await this.db
+      .update(deviceConnections)
+      .set({ lastSyncAt: at, updatedAt: at })
+      .where(
+        and(
+          eq(deviceConnections.userId, userId),
+          eq(deviceConnections.provider, 'health_connect'),
+        ),
+      );
+  }
+
+  async connectPhone(userId: string, at: Date): Promise<void> {
     await this.db
       .insert(deviceConnections)
       .values({ userId, provider: 'health_connect', lastSyncAt: at })

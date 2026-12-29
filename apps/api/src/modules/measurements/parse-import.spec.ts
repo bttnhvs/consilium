@@ -135,6 +135,17 @@ describe('parseImport', () => {
     expect(readings[0]?.values).toEqual({ weight_kg: 63 });
   });
 
+  it('is not slowed down by a file made for that', () => {
+    const spaces = ' '.repeat(5000);
+    const started = performance.now();
+    expect(
+      parse(`date,weight\n2026-01-01 10:00${spaces}x,63`).problems[0]?.reason,
+    ).toBe('unknown_date');
+    const wide = parse(`date${';'.repeat(200_000)}\n${'1\n'.repeat(19_000)}`);
+    expect(wide.columns).toHaveLength(100);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it('survives an empty file', () => {
     expect(parse('')).toMatchObject({ columns: [], readings: [] });
   });

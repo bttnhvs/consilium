@@ -79,17 +79,26 @@ export function weeklyAverage(
       value: mainValue(kind, r),
     }))
     .sort((a, b) => a.time - b.time);
-  return points
-    .filter(({ time }) => time >= from.getTime())
-    .map(({ at, time }) => ({
-      at,
-      value: round(
-        KIND_METRIC[kind],
-        mean(
-          points
-            .filter((p) => p.time <= time && p.time > time - 7 * DAY_MS)
-            .map((p) => p.value),
-        ),
-      ),
-    }));
+  // One pass with a moving window: an import can hold thousands of points.
+  const averages: { at: string; value: number }[] = [];
+  let first = 0;
+  let end = 0;
+  let sum = 0;
+  for (const { at, time } of points) {
+    // Points of the same minute belong to each other's average.
+    for (let p = points[end]; p && p.time <= time; p = points[++end]) {
+      sum += p.value;
+    }
+    for (let p = points[first]; p && p.time <= time - 7 * DAY_MS;) {
+      sum -= p.value;
+      p = points[++first];
+    }
+    if (time >= from.getTime()) {
+      averages.push({
+        at,
+        value: round(KIND_METRIC[kind], sum / (end - first)),
+      });
+    }
+  }
+  return averages;
 }

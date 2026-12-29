@@ -10,9 +10,11 @@ import {
   Post,
   Query,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import {
   type BatchResultDto,
   type DevicesDto,
@@ -44,6 +46,9 @@ const importInterceptor = FileInterceptor('file', {
   limits: { fileSize: MAX_IMPORT_BYTES, files: 1 },
   defParamCharset: 'utf8',
 });
+
+/** Every change of a column asks for a new preview. */
+const IMPORT_RATE = { default: { limit: 60, ttl: 60_000 } };
 
 @Controller()
 export class MeasurementsController {
@@ -97,6 +102,8 @@ export class MeasurementsController {
 
   @Post('measurements/import/preview')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle(IMPORT_RATE)
   @UseInterceptors(importInterceptor)
   previewImport(
     @CurrentAuth() auth: RequestAuth,
@@ -112,6 +119,8 @@ export class MeasurementsController {
 
   @Post('measurements/import')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle(IMPORT_RATE)
   @UseInterceptors(importInterceptor)
   import(
     @CurrentAuth() auth: RequestAuth,

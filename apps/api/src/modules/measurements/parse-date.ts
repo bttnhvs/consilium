@@ -36,6 +36,10 @@ const MONTH_FIRST_NAMED =
 const TIME =
   /(\d{1,2})[:.](\d{2})(?:[:.](\d{2})(?:[.,]\d+)?)?\s*(am|pm|de|du)?\.?\s*(z|[+-]\d{2}:?\d{2})?\s*$/;
 
+/** Longer cells are no dates, and would keep the patterns busy. */
+const MAX_LENGTH = 64;
+const tidy = (cell: string) => cell.trim().replace(/\s+/g, ' ');
+
 /** Does it decide, or leave open, whether the day or the month comes first? */
 export function orderHint(text: string): DateOrder | 'either' | null {
   const match = YEAR_LAST.exec(text.trim());
@@ -87,10 +91,11 @@ export function parseDateTime(
   time: string,
   order: DateOrder,
 ): ParsedTime | null {
-  const parsed = parseDay(fold(date.trim()), order);
+  if (date.length > MAX_LENGTH || time.length > MAX_LENGTH) return null;
+  const parsed = parseDay(fold(tidy(date)), order);
   if (!parsed) return null;
   const [day, rest] = parsed;
-  const clock = fold(`${rest} ${time}`).replace(/^[\s.,t]+/, '');
+  const clock = fold(tidy(`${rest} ${time}`)).replace(/^[\s.,t]+/, '');
   if (clock.trim() === '') {
     return { ...day, hour: 12, minute: 0, second: 0, offset: null };
   }

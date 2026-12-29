@@ -8,6 +8,7 @@ import {
   type ImportResultDto,
   isVeryHighPressure,
   KIND_METRIC,
+  MAX_IMPORT_LINES,
   type MeasurementBatch,
   type MeasurementKind,
   measurementKinds,
@@ -173,6 +174,13 @@ export class MeasurementsService {
   }
 
   async sync(userId: string, batch: MeasurementBatch): Promise<BatchResultDto> {
+    if (!batch.connect && !(await this.repository.phone(userId))) {
+      throw new ApiException(
+        HttpStatus.CONFLICT,
+        'conflict',
+        'The phone is not connected',
+      );
+    }
     const added = await this.repository.add(
       userId,
       'health_connect',
@@ -182,7 +190,9 @@ export class MeasurementsService {
         values: roundValues(reading.values),
       })),
     );
-    await this.repository.markSynced(userId, this.clock.now());
+    const now = this.clock.now();
+    if (batch.connect) await this.repository.connectPhone(userId, now);
+    else await this.repository.markSynced(userId, now);
     return { added };
   }
 
@@ -274,7 +284,16 @@ export class MeasurementsService {
   }
 
   private parse(file: ImportFile, options: ImportOptions): ParsedImport {
-    return parseImport(decodeText(file.buffer), options, this.clock.now());
+    const text = decodeText(file.buffer);
+    // Reading runs on the thread that serves everyone else.
+    if (text.split('\n', MAX_IMPORT_LINES + 1).length > MAX_IMPORT_LINES) {
+      throw new ApiException(
+        HttpStatus.PAYLOAD_TOO_LARGE,
+        'payload_too_large',
+        'The file has too many lines',
+      );
+    }
+    return parseImport(text, options, this.clock.now());
   }
 
   /** Leaves out what is stored already, by any source, or repeated. */

@@ -203,6 +203,8 @@ export interface MeasurementsOverviewDto {
 // ---------------------------------------------------------------------------
 
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+/** Three readings a day for 18 years. */
+export const MAX_IMPORT_LINES = 20_000;
 
 export const importRoles = [
   'when',
@@ -276,6 +278,11 @@ export const MAX_BATCH_READINGS = 200;
 
 /** POST /measurements/batch: what the Android app read from Health Connect. */
 export const measurementBatchSchema = z.object({
+  /**
+   * The user just connected this phone. Without it a batch is only taken
+   * while a connection exists, so a sync cannot undo a disconnect.
+   */
+  connect: z.optional(z.boolean()),
   readings: z
     .array(
       z.object({
