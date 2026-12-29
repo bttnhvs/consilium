@@ -33,7 +33,7 @@ import {
   ExtractedFieldsComponent,
   type FieldSave,
 } from './components/extracted-fields.component';
-import { PdfViewerComponent } from './components/pdf-viewer.component';
+import { PdfViewerComponent } from '../../shared/ui/pdf-viewer/pdf-viewer.component';
 import {
   rowProgress,
   specialtyColor,

@@ -13,6 +13,7 @@ const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
         'labs',
         'timeline',
         'profile',
+        'consult',
       ].includes(item.id),
   )
   .map((item) => ({
@@ -102,6 +103,12 @@ export const appRoutes: Route[] = [
         data: { titleKey: 'nav.profile' },
         loadComponent: () =>
           import('./features/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'consult',
+        data: { titleKey: 'nav.consult' },
+        loadComponent: () =>
+          import('./features/consult/consult.page').then((m) => m.ConsultPage),
       },
       ...comingSoonRoutes,
     ],

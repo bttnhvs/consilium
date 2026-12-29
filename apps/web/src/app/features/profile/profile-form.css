@@ -66,3 +66,7 @@ legend {
 select.input {
   appearance: auto;
 }
+
+.item-form {
+  padding: 16px;
+}

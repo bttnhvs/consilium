@@ -1,0 +1,156 @@
+<div class="screen consult-screen">
+  <header class="screen-head">
+    <div>
+      <h1 tabindex="-1">{{ 'nav.consult' | transloco }}</h1>
+      <p>{{ 'consult.lead' | transloco }}</p>
+    </div>
+    <div class="actions">
+      @if (!isNew()) {
+        <button
+          class="btn btn-secondary btn-sm"
+          type="button"
+          (click)="startNew()"
+        >
+          <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+          {{ 'consult.new' | transloco }}
+        </button>
+      }
+      <button
+        class="btn btn-quiet btn-sm narrow"
+        type="button"
+        (click)="openHistory()"
+      >
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+        {{ 'consult.history.short' | transloco }}
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="thread">
+      @switch (store.status()) {
+        @case ('loading') {
+          <hh-skeleton [blocks]="skeleton" />
+        }
+        @case ('error') {
+          <hh-error-state
+            [heading]="'consult.error.title' | transloco"
+            [text]="'consult.error.text' | transloco"
+            (retry)="store.reload()"
+          />
+        }
+        @default {
+          @for (turn of store.turns(); track $index) {
+            <h2 class="question">
+              <span class="sr-only">{{
+                'consult.yourQuestion' | transloco
+              }}</span>
+              {{ turn.question }}
+            </h2>
+            @if (turn.urgent; as kind) {
+              <hh-urgent-notice [kind]="kind" />
+            }
+            @if (turn.status === 'failed') {
+              <div class="failed" role="alert">
+                <svg lucideTriangleExclamationPoint aria-hidden="true"></svg>
+                <div>
+                  <b>{{ 'consult.failed.title' | transloco }}</b>
+                  <p>{{ 'consult.failed.text' | transloco }}</p>
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    type="button"
+                    [disabled]="blocked() || store.limitReached()"
+                    (click)="retry(turn.id)"
+                  >
+                    <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg>
+                    {{ 'states.retry' | transloco }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <hh-activity
+                [answer]="turn.answer"
+                [liveSteps]="store.live()?.steps ?? []"
+                [checking]="store.live()?.checking ?? false"
+              />
+              <section
+                class="panel answer"
+                [attr.aria-label]="'consult.answer.label' | transloco"
+              >
+                @if (turn.answer; as answer) {
+                  <hh-answer [answer]="answer" (opened)="openSource($event)" />
+                } @else {
+                  <p class="waiting">{{ 'consult.waiting' | transloco }}</p>
+                }
+              </section>
+            }
+          } @empty {
+            <hh-empty-state
+              [icon]="emptyIcon"
+              [heading]="'consult.empty.title' | transloco"
+              [text]="'consult.empty.text' | transloco"
+            >
+              @if (!store.limitReached()) {
+                <div hhStateAction class="suggestions">
+                  @for (id of suggestions; track id) {
+                    <button
+                      type="button"
+                      [disabled]="blocked()"
+                      (click)="suggest(id)"
+                    >
+                      {{ 'consult.empty.suggestion.' + id | transloco }}
+                    </button>
+                  }
+                </div>
+              }
+            </hh-empty-state>
+          }
+        }
+      }
+    </div>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="history-title">
+        <h2 id="history-title">{{ 'consult.history.title' | transloco }}</h2>
+        <hh-conversation-list
+          [status]="store.listStatus()"
+          [items]="store.items()"
+          [current]="store.conversationId()"
+          (opened)="openConversation($event)"
+          (removed)="remove($event)"
+          (retry)="store.loadList()"
+        />
+      </section>
+    </aside>
+  </div>
+
+  <p class="sr-only" role="status">
+    @if (announcement(); as key) {
+      {{ key | transloco }}
+    }
+  </p>
+
+  <div class="dock">
+    @if (store.limitReached()) {
+      <div class="limit" role="status">
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+        <span>
+          <b>{{
+            'consult.limit.title' | transloco: { count: store.dailyLimit() }
+          }}</b>
+          {{ 'consult.limit.text' | transloco }}
+        </span>
+      </div>
+    } @else {
+      <hh-composer
+        [(text)]="draft"
+        [disabled]="blocked()"
+        (send)="ask($event)"
+      />
+    }
+    <div class="disclaimer">
+      <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+      <span>{{ 'consult.disclaimer' | transloco }}</span>
+    </div>
+  </div>
+</div>

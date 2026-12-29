@@ -32,7 +32,7 @@ export type ProfileItemData =
   imports: [FormsModule, TranslocoPipe, LucideCircleExclamationPoint, LucideX],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-item-drawer.component.html',
-  styleUrls: ['./profile-form.css', './profile-item-drawer.component.css'],
+  styleUrls: ['./profile-form.css', '../../shared/ui/drawer/drawer.css'],
 })
 export class ProfileItemDrawerComponent {
   protected readonly data = inject<ProfileItemData>(MAT_DIALOG_DATA);

@@ -182,6 +182,7 @@ export class ConversationsService {
         }),
         RUN_TIMEOUT_MS,
       );
+      emit({ type: 'agent_finished', runId, agentId, data: null });
       const { urgent, ...answer } = result;
       await this.repository.finish(user.id, message, {
         ...answer,
@@ -189,7 +190,6 @@ export class ConversationsService {
         urgent: message.urgent ?? (urgent ? 'physical' : null),
         durationMs: this.clock.now().getTime() - started,
       });
-      emit({ type: 'agent_finished', runId, agentId, data: null });
     } catch (error) {
       failed = true;
       this.logger.warn(

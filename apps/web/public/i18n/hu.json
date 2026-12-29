@@ -235,7 +235,7 @@
     },
     "delete": {
       "title": "Törlöd a dokumentumot?",
-      "text": "A fájl, az átírt szöveg és a kinyert adatok véglegesen törlődnek. Ezt nem lehet visszavonni.",
+      "text": "A fájl, az átírt szöveg és a kinyert adatok véglegesen törlődnek. A Konzultáció korábbi válaszaiból az innen vett idézetek is eltűnnek, a válasz szövege megmarad. Ezt nem lehet visszavonni.",
       "confirm": "Végleges törlés"
     },
     "range": {
@@ -492,6 +492,107 @@
       "uploadText": "Fotó vagy PDF. Kiolvassuk belőle a fontos adatokat.",
       "look": "Előbb körülnézek",
       "lookText": "Az áttekintésre viszünk."
+    }
+  },
+  "agents": {
+    "gp": {
+      "name": "Háziorvos",
+      "short": "HO"
+    }
+  },
+  "consult": {
+    "lead": "A háziorvos ágens a leleteidből válaszol, és minden állítás mellé odateszi a forrást.",
+    "new": "Új beszélgetés",
+    "yourQuestion": "A kérdésed:",
+    "busy": "Még készül a válasz egy másik kérdésedre. Várd meg, aztán küldd el ezt is.",
+    "waiting": "A válasz akkor jelenik meg, amikor a forrásait is ellenőriztük. Ez általában 10–30 másodperc.",
+    "disclaimer": "Ez nem orvosi tanács. A döntést beszéld meg az orvosoddal.",
+    "announce": {
+      "answered": "Megérkezett a válasz.",
+      "failed": "Most nem érkezett válasz."
+    },
+    "empty": {
+      "title": "Kérdezz a leleteidről",
+      "text": "Kérdezhetsz egy leletről, egy laborérték alakulásáról, vagy arról, mit érdemes megbeszélned az orvosoddal.",
+      "suggestion": {
+        "labs": "Mit mutat a legutóbbi laborom?",
+        "doctor": "Mit kérdezzek az orvosomtól?"
+      }
+    },
+    "error": {
+      "title": "Nem sikerült megnyitni a beszélgetést",
+      "text": "Lehet, hogy törölted, vagy a szerver nem válaszolt. Próbáld újra, vagy kezdj új beszélgetést."
+    },
+    "composer": {
+      "label": "Kérdés a háziorvosnak",
+      "placeholder": "Kérdezz a leleteidről…",
+      "send": "Küldés"
+    },
+    "limit": {
+      "title": "Elérted a mai {{count}} kérdést.",
+      "text": "Holnap újra kérdezhetsz. A korábbi válaszaidat addig is megnézheted."
+    },
+    "failed": {
+      "title": "Most nem érkezett válasz",
+      "text": "Az AI-szolgáltatás nem válaszolt, vagy a választ nem tudtuk ellenőrizni. A kérdésedet megőriztük, és nem számít bele a napi keretbe."
+    },
+    "urgent": {
+      "physical": {
+        "title": "Ha most mellkasi fájdalmat, hirtelen gyengeséget vagy beszédzavart érzel, hívd a 112-t.",
+        "text": "Ne várj a válaszra vagy az időpontodra. Ha bizonytalan vagy, akkor is hívd."
+      },
+      "crisis": {
+        "title": "Ha közvetlen veszélyben érzed magad, hívd a 112-t.",
+        "text": "A 116-123-as lelkisegély-vonal éjjel-nappal, ingyen hívható. Nem kell ezzel egyedül maradnod."
+      }
+    },
+    "activity": {
+      "label": "Hogyan készült a válasz",
+      "running": "A háziorvos dolgozik",
+      "done": "{{steps}} lépés, {{quotes}} ellenőrzött forrás",
+      "seconds": "{{n}} mp",
+      "check": "Források ellenőrzése",
+      "checking": "Minden idézetet megkeresünk a leletben",
+      "checked": "{{n}} idézet szó szerint szerepel a leletekben",
+      "wait": "Vár",
+      "work": "Dolgozik",
+      "finished": "Kész"
+    },
+    "tool": {
+      "context": "Profil és a dokumentumok listája",
+      "search_documents": "Keresés a leletekben: {{detail}}",
+      "get_document": "Lelet adatai: {{detail}}",
+      "get_document_pages": "Lelet szövege: {{detail}}",
+      "get_lab_trend": "Labortrend: {{detail}}"
+    },
+    "answer": {
+      "label": "Válasz",
+      "role": "AI-ágens, a leleteid alapján",
+      "general": "Általános ismeret, nem a leleteidből",
+      "profile": "A profilodból",
+      "questions": "Kérdések az orvosodhoz",
+      "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg a leletekben."
+    },
+    "source": {
+      "open": "Forrás: {{title}}, {{date}}, {{n}}. oldal. Megnyitás",
+      "deleted": "A forrást törölted",
+      "quote": "A leletben ez áll",
+      "document": "Teljes dokumentum",
+      "fileError": "Az idézetet így is látod. Próbáld újra pár perc múlva."
+    },
+    "history": {
+      "title": "Korábbi beszélgetések",
+      "short": "Korábbiak",
+      "empty": "Még nincs korábbi beszélgetésed.",
+      "error": "Nem sikerült betölteni.",
+      "delete": "Törlés: {{title}}"
+    },
+    "delete": {
+      "title": "Törlöd a beszélgetést?",
+      "text": "„{{title}}” – a kérdések és a válaszok véglegesen törlődnek. A leleteid megmaradnak.",
+      "confirm": "Törlés",
+      "done": "Beszélgetés törölve.",
+      "failed": "Nem sikerült törölni a beszélgetést. Próbáld újra."
     }
   }
 }

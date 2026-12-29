@@ -25,6 +25,7 @@ import {
   LucideX,
 } from '@lucide/angular';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
+import { drawerLayout } from '../../shared/ui/drawer/drawer-layout';
 import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
 import { SourceLinkComponent } from '../../shared/ui/source-link/source-link.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
@@ -36,9 +37,6 @@ import {
 } from './profile-item-drawer.component';
 import { ProfileStore } from './profile.store';
 import { ageOn, localToday } from './profile-rules';
-
-/** Same width where the shell shows its sidebar (--hh-bp-desktop). */
-const DESKTOP = '(min-width: 900px)';
 
 /** docs/ux/05-screens.md, screen 10. */
 @Component({
@@ -136,7 +134,6 @@ export class ProfilePage implements OnInit {
 
   /** A drawer on the right on desktop, a bottom sheet on phones. */
   private open(data: ProfileItemData): void {
-    const desktop = this.window?.matchMedia(DESKTOP).matches ?? true;
     this.dialog.open<ProfileItemDrawerComponent, ProfileItemData>(
       ProfileItemDrawerComponent,
       {
@@ -146,21 +143,7 @@ export class ProfilePage implements OnInit {
         // The drawer uses this page's store.
         viewContainerRef: this.container,
         injector: this.injector,
-        maxWidth: '100vw',
-        ...(desktop
-          ? {
-              position: { right: '0', top: '0' },
-              width: '520px',
-              height: '100%',
-              maxHeight: '100%',
-              panelClass: 'hh-drawer',
-            }
-          : {
-              position: { bottom: '0' },
-              width: '100%',
-              maxHeight: '88dvh',
-              panelClass: ['hh-drawer', 'hh-drawer-bottom'],
-            }),
+        ...drawerLayout(this.window),
       },
     );
   }

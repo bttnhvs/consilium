@@ -235,7 +235,7 @@
     },
     "delete": {
       "title": "Delete this document?",
-      "text": "The file, the transcribed text and the extracted data are deleted for good. This cannot be undone.",
+      "text": "The file, the transcribed text and the extracted data are deleted for good. Quotes from it also disappear from earlier Consult answers; the text of the answers stays. This cannot be undone.",
       "confirm": "Delete for good"
     },
     "range": {
@@ -492,6 +492,107 @@
       "uploadText": "Photo or PDF. We read the important data from it.",
       "look": "Look around first",
       "lookText": "We take you to the overview."
+    }
+  },
+  "agents": {
+    "gp": {
+      "name": "General practitioner",
+      "short": "GP"
+    }
+  },
+  "consult": {
+    "lead": "The GP agent answers from your documents and shows the source of every statement.",
+    "new": "New conversation",
+    "yourQuestion": "Your question:",
+    "busy": "Another question of yours is still being answered. Wait for it, then send this one.",
+    "waiting": "The answer appears once its sources have been checked. This usually takes 10–30 seconds.",
+    "disclaimer": "This is not medical advice. Discuss decisions with your doctor.",
+    "announce": {
+      "answered": "The answer has arrived.",
+      "failed": "There was no answer this time."
+    },
+    "empty": {
+      "title": "Ask about your documents",
+      "text": "You can ask about a document, how a lab value changed, or what is worth discussing with your doctor.",
+      "suggestion": {
+        "labs": "What does my latest lab report show?",
+        "doctor": "What should I ask my doctor?"
+      }
+    },
+    "error": {
+      "title": "We could not open the conversation",
+      "text": "You may have deleted it, or the server did not respond. Try again, or start a new conversation."
+    },
+    "composer": {
+      "label": "Question to the general practitioner",
+      "placeholder": "Ask about your documents…",
+      "send": "Send"
+    },
+    "limit": {
+      "title": "You have used today’s {{count}} questions.",
+      "text": "You can ask again tomorrow. Until then you can still read your earlier answers."
+    },
+    "failed": {
+      "title": "There was no answer this time",
+      "text": "The AI service did not respond, or we could not verify the answer. Your question is kept and does not count towards the daily limit."
+    },
+    "urgent": {
+      "physical": {
+        "title": "If you feel chest pain, sudden weakness or trouble speaking right now, call 112.",
+        "text": "Do not wait for the answer or for your appointment. Call even if you are not sure."
+      },
+      "crisis": {
+        "title": "If you feel you are in immediate danger, call 112.",
+        "text": "In Hungary the 116-123 helpline is free, day and night. You do not have to face this alone."
+      }
+    },
+    "activity": {
+      "label": "How the answer was made",
+      "running": "The GP is working",
+      "done": "{{steps}} steps, {{quotes}} verified sources",
+      "seconds": "{{n}} s",
+      "check": "Checking sources",
+      "checking": "We look up every quote in the document",
+      "checked": "{{n}} quotes are in the documents word for word",
+      "wait": "Waiting",
+      "work": "Working",
+      "finished": "Done"
+    },
+    "tool": {
+      "context": "Profile and list of documents",
+      "search_documents": "Searching the documents: {{detail}}",
+      "get_document": "Document data: {{detail}}",
+      "get_document_pages": "Document text: {{detail}}",
+      "get_lab_trend": "Lab trend: {{detail}}"
+    },
+    "answer": {
+      "label": "Answer",
+      "role": "AI agent, from your documents",
+      "general": "General knowledge, not from your documents",
+      "profile": "From your profile",
+      "questions": "Questions for your doctor",
+      "omitted": "Statements left out because we could not find their source in your documents: {{count}}."
+    },
+    "source": {
+      "open": "Source: {{title}}, {{date}}, page {{n}}. Open",
+      "deleted": "You deleted the source",
+      "quote": "The document says",
+      "document": "Whole document",
+      "fileError": "You can still see the quote. Try again in a few minutes."
+    },
+    "history": {
+      "title": "Previous conversations",
+      "short": "Previous",
+      "empty": "You have no previous conversations.",
+      "error": "Could not load.",
+      "delete": "Delete: {{title}}"
+    },
+    "delete": {
+      "title": "Delete this conversation?",
+      "text": "“{{title}}” – the questions and answers are deleted for good. Your documents stay.",
+      "confirm": "Delete",
+      "done": "Conversation deleted.",
+      "failed": "We could not delete the conversation. Try again."
     }
   }
 }

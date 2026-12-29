@@ -35,8 +35,8 @@ function loadPdfJs(): Promise<PdfJs> {
 
 /**
  * hh-document-viewer (docs/ux/04-components.md): the original page next to
- * the extracted data, with page navigation. Highlighting a cited line comes
- * with citations (Phase 4).
+ * the extracted data or a cited quote, with page navigation. Lines are not
+ * marked on the image: the transcription has no coordinates.
  */
 @Component({
   selector: 'hh-pdf-viewer',

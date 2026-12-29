@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const PASSWORD = 'correct horse battery';
 
@@ -87,7 +87,7 @@ export async function uploadFirstDocument(page: Page): Promise<void> {
 
   // First upload asks for consent to send content to the AI provider.
   const consent = page.getByRole('dialog', {
-    name: 'Mielőtt feldolgozzuk a leleteidet',
+    name: 'Mielőtt az AI a leleteiddel dolgozik',
   });
   await expect(consent.getByText('Fejlesztői mód')).toBeVisible();
   await consent.getByRole('button', { name: 'Elfogadom' }).click();
@@ -95,4 +95,14 @@ export async function uploadFirstDocument(page: Page): Promise<void> {
   await expect(
     page.getByText('Feltöltve. A feldolgozás elindult.'),
   ).toBeVisible();
+}
+
+/** The list of conversations: a side panel, or a sheet on narrow screens. */
+export async function openConversations(page: Page): Promise<Locator> {
+  const open = page.getByRole('button', { name: 'Korábbiak' });
+  if (await open.isVisible()) {
+    await open.click();
+    return page.getByRole('dialog', { name: 'Korábbi beszélgetések' });
+  }
+  return page.getByRole('region', { name: 'Korábbi beszélgetések' });
 }

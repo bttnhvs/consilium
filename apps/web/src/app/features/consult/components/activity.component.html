@@ -1,0 +1,91 @@
+<section class="panel" [attr.aria-label]="'consult.activity.label' | transloco">
+  <button
+    class="toggle"
+    type="button"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    <span>
+      @if (answer()) {
+        <b>{{
+          'consult.activity.done'
+            | transloco: { steps: steps().length, quotes: quotes() }
+        }}</b>
+        <span class="time">{{
+          'consult.activity.seconds'
+            | transloco: { n: (seconds() | huNumber: 1) }
+        }}</span>
+      } @else {
+        <b>{{ 'consult.activity.running' | transloco }}</b>
+      }
+    </span>
+    @if (open()) {
+      <svg lucideChevronUp aria-hidden="true"></svg>
+    } @else {
+      <svg lucideChevronDown aria-hidden="true"></svg>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="rows">
+      <div class="row">
+        <hh-specialist-cap [agentId]="agentId()" />
+        <b>{{ 'agents.' + agentId() + '.name' | transloco }}</b>
+        <ng-container
+          [ngTemplateOutlet]="status"
+          [ngTemplateOutletContext]="{ $implicit: rows().agent }"
+        />
+        @if (steps().length) {
+          <ul class="tools">
+            @for (step of steps(); track $index) {
+              <li>
+                {{
+                  'consult.tool.' + step.tool
+                    | transloco: { detail: step.detail }
+                }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <div class="row">
+        <span class="check-icon" aria-hidden="true"
+          ><svg lucideShieldCheck [size]="18"></svg
+        ></span>
+        <span>
+          <b>{{ 'consult.activity.check' | transloco }}</b>
+          <span class="note">
+            @if (answer()) {
+              {{ 'consult.activity.checked' | transloco: { n: quotes() } }}
+            } @else {
+              {{ 'consult.activity.checking' | transloco }}
+            }
+          </span>
+        </span>
+        <ng-container
+          [ngTemplateOutlet]="status"
+          [ngTemplateOutletContext]="{ $implicit: rows().check }"
+        />
+      </div>
+    </div>
+  }
+</section>
+
+<ng-template #status let-phase>
+  <span class="status" [class]="phase">
+    @switch (phase) {
+      @case ('done') {
+        <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+      }
+      @case ('work') {
+        <span class="spinner" aria-hidden="true"></span>
+      }
+      @default {
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+      }
+    }
+    {{
+      'consult.activity.' + (phase === 'done' ? 'finished' : phase) | transloco
+    }}
+  </span>
+</ng-template>
