@@ -352,9 +352,9 @@ async function main(): Promise<boolean> {
         app.get(DocumentIndexer).complete({ userId, documentId }),
       ),
     );
-    await app.get(MeasurementsService).sync(userId, {
-      readings: homeReadings(new Date()),
-    });
+    await app
+      .get(MeasurementsService)
+      .sync(userId, { connect: true, readings: homeReadings(new Date()) });
     const cases = CONSULT_CASES.filter(({ q }) => q.includes(ONLY));
     const explained = ONLY ? [] : EXPLAIN_CASES;
     const reviews = REVIEW_CASES.filter(() => !ONLY || ONLY === 'review');
