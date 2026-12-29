@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Consilium</string>
+    <!-- Opened by Health Connect from its permission window. -->
+    <string name="health_connect_privacy_policy_url">file:///android_asset/public/privacy-en.html</string>
+</resources>

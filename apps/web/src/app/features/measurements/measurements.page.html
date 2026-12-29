@@ -15,9 +15,25 @@
     </div>
     @if (store.data()?.hasAny) {
       <div class="head-actions">
-        <button class="btn btn-secondary" type="button" (click)="importFile()">
-          {{ 'measurements.import.open' | transloco }}
-        </button>
+        @if (phone.state() === 'connected') {
+          <button
+            class="btn btn-secondary"
+            type="button"
+            [disabled]="phone.syncing()"
+            (click)="phone.syncAndTell()"
+          >
+            <svg lucideRefreshCw aria-hidden="true"></svg>
+            {{ 'devices.phone.sync' | transloco }}
+          </button>
+        } @else if (!phone.inApp) {
+          <button
+            class="btn btn-secondary"
+            type="button"
+            (click)="importFile()"
+          >
+            {{ 'measurements.import.open' | transloco }}
+          </button>
+        }
         <button class="btn btn-primary" type="button" (click)="add()">
           <svg lucidePlus aria-hidden="true"></svg>
           {{ 'measurements.add' | transloco }}
@@ -28,13 +44,17 @@
 
   @if (store.data(); as data) {
     @if (data.hasAny) {
-      @if (data.lastSyncAt) {
+      @if (phone.denied()) {
+        <hh-phone-denied />
+      } @else if (data.lastSyncAt) {
         <a class="sync" routerLink="/devices">
           <span class="dot"></span>
-          {{
-            'measurements.lastSync'
-              | transloco: { when: (data.lastSyncAt | when) }
-          }}
+          <span role="status">{{
+            phone.syncing()
+              ? ('devices.phone.syncing' | transloco)
+              : ('measurements.lastSync'
+                | transloco: { when: (data.lastSyncAt | when) })
+          }}</span>
         </a>
       }
       @if (data.veryHigh) {
@@ -160,10 +180,14 @@
             {{ 'measurements.ways.phone.title' | transloco }}
           </h2>
           <p class="muted">
-            {{ 'measurements.ways.phone.text' | transloco }}
+            {{
+              'measurements.ways.phone.' + (phone.inApp ? 'appText' : 'text')
+                | transloco
+            }}
           </p>
           <a class="btn btn-primary" routerLink="/devices">{{
-            'measurements.ways.phone.action' | transloco
+            'measurements.ways.phone.' + (phone.inApp ? 'appAction' : 'action')
+              | transloco
           }}</a>
         </section>
         <section class="panel panel-pad way">

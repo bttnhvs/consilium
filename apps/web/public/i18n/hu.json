@@ -786,7 +786,9 @@
       "phone": {
         "title": "Magától, a telefonodról",
         "text": "Nyisd meg az appot az androidos telefonodon. A mérések onnan érkeznek, és itt is látod őket.",
-        "action": "Hogyan működik?"
+        "action": "Hogyan működik?",
+        "appText": "Az Omron és a Xiaomi méréseit a Health Connectből olvassuk ki, amikor megnyitod az appot.",
+        "appAction": "Telefon összekötése"
       },
       "file": {
         "title": "Fájlból",
@@ -857,7 +859,7 @@
       "sample": "Az első mérések",
       "save": "{{count}} mérés importálása",
       "done": "{{count}} mérés importálva.",
-      "tooLarge": "A fájl túl nagy: legfeljebb 2 MB lehet.",
+      "tooLarge": "A fájl túl nagy: legfeljebb 2 MB és 20 000 sor lehet.",
       "unsupported": "Ezt a fájlt nem tudjuk elolvasni. CSV-fájl kell; Excelből „Mentés másként” alatt tudsz ilyet készíteni."
     }
   },
@@ -876,7 +878,33 @@
       "browserText": "Még nincs összekötve. A böngésző nem fér hozzá a telefonod méréseihez, ehhez az androidos app kell.",
       "step1": "Telepítsd a Consilium appot az androidos telefonodra, és jelentkezz be.",
       "step2": "Az appban nyisd meg az Eszközök oldalt.",
-      "step3": "Add meg az engedélyeket. A méréseid ezután itt is megjelennek."
+      "step3": "Add meg az engedélyeket. A méréseid ezután itt is megjelennek.",
+      "firstTitle": "Kösd össze a telefonoddal",
+      "firstText": "Az Omron és a Xiaomi appja a telefonod Health Connect tárába írhatja a méréseidet. Innen csak olvasunk, és csak ezt a négyet:",
+      "why": {
+        "blood_pressure": "A vérnyomásgrafikonhoz és a kardiológus válaszaihoz.",
+        "pulse": "A vérnyomással együtt mért pulzusodhoz.",
+        "weight": "A testsúlygrafikonhoz és a dietetikus válaszaihoz.",
+        "body_fat": "Ha a mérleged ezt is méri."
+      },
+      "grantNote": "A következő ablakban az Android kérdez rá, egyenként. Amelyiket nem engedélyezed, az kimarad.",
+      "grant": "Engedélyek megadása",
+      "refused": "Nem kaptunk engedélyt. Ha az Android már nem kérdez rá, a Health Connect beállításaiban adhatod meg.",
+      "connectedNow": "Telefon összekötve.",
+      "missingTitle": "Hiányzik a Health Connect",
+      "missingText": "A Health Connect a Google ingyenes tára, ide írják a mérőeszközök appjai a méréseidet. Telepítsd vagy frissítsd, aztán gyere vissza ide.",
+      "install": "Health Connect telepítése",
+      "inApp": "Health Connect",
+      "noPermission": "Nincs engedély",
+      "sync": "Szinkronizálás",
+      "syncing": "Szinkronizálás…",
+      "synced": "{{count}} új mérés érkezett.",
+      "nothingNew": "Nincs új mérés.",
+      "syncFailed": "Nem sikerült a szinkron. Próbáld újra.",
+      "deniedTitle": "A telefonod most nem adja át a méréseidet",
+      "deniedText": "A Health Connectben nincs engedélyünk az olvasásra. Az eddigi méréseid megvannak, új nem érkezik.",
+      "openSettings": "Beállítások megnyitása",
+      "account": "A mérések ebbe a fiókba kerülnek: {{email}}"
     },
     "help": {
       "title": "Nem érkezik meg egy mérés?",
@@ -897,6 +925,25 @@
     "error": {
       "title": "Nem sikerült betölteni az eszközeidet",
       "text": "Próbáld újra."
+    },
+    "privacyPage": {
+      "title": "Mi történik a méréseimmel?",
+      "what": {
+        "title": "Mit olvasunk?",
+        "text": "Vérnyomást, pulzust, testsúlyt és testzsírt. A Health Connectbe nem írunk, és mást nem kérünk."
+      },
+      "where": {
+        "title": "Hova kerül?",
+        "text": "A Consilium fiókodba. Csak te látod."
+      },
+      "who": {
+        "title": "Ki kapja meg?",
+        "text": "Ha a szakértőktől kérdezel, a válaszhoz szükséges mérések az AI-szolgáltatóhoz kerülnek, ha ehhez hozzájárultál. Másnak nem adjuk át, és nem hirdetünk belőle."
+      },
+      "back": {
+        "title": "Hogyan vonod vissza?",
+        "text": "Az Eszközök oldalon leválaszthatod a telefont, vagy a Health Connectben kikapcsolhatod az engedélyt. A már elmentett méréseket a Mérések oldalon törölheted."
+      }
     }
   }
 }

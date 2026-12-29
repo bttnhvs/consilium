@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consilium</title>
+    <style>
+      /* Values of docs/ux/design-tokens/tokens.css; these pages load without the app. */
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f5f3;
+        --ink: #17201c;
+        --ink-2: #46524d;
+        --accent: #2b6a5c;
+        --accent-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1412;
+          --ink: #e3eae7;
+          --ink-2: #b0bcb7;
+          --accent: #72c2ab;
+          --accent-ink: #0b2620;
+        }
+      }
+      body {
+        max-width: 62ch;
+        margin: 0 auto;
+        padding: 48px 20px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.25;
+      }
+      h2 {
+        margin: 24px 0 4px;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+      button {
+        min-height: 48px;
+        margin-top: 20px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Shown when the server cannot be reached, so before any translation loads. -->
+    <section lang="hu">
+      <h1>Nem érjük el a Consiliumot</h1>
+      <p>
+        Az adataid biztonságban vannak. Nézd meg, van-e internetkapcsolatod,
+        majd próbáld újra.
+      </p>
+      <button type="button">Újrapróbálás</button>
+    </section>
+    <section lang="en" hidden>
+      <h1>We cannot reach Consilium</h1>
+      <p>Your data is safe. Check your internet connection, then try again.</p>
+      <button type="button">Try again</button>
+    </section>
+    <script>
+      const lang = navigator.language.startsWith('hu') ? 'hu' : 'en';
+      document.documentElement.lang = lang;
+      for (const part of document.querySelectorAll('section')) {
+        part.hidden = part.lang !== lang;
+        // The page that failed is the one before this in the history.
+        part.querySelector('button').onclick = () => history.back();
+      }
+    </script>
+  </body>
+</html>

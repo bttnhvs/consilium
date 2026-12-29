@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mi történik a méréseimmel?</title>
+    <style>
+      /* Values of docs/ux/design-tokens/tokens.css; these pages load without the app. */
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f5f3;
+        --ink: #17201c;
+        --ink-2: #46524d;
+        --accent: #2b6a5c;
+        --accent-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1412;
+          --ink: #e3eae7;
+          --ink-2: #b0bcb7;
+          --accent: #72c2ab;
+          --accent-ink: #0b2620;
+        }
+      }
+      body {
+        max-width: 62ch;
+        margin: 0 auto;
+        padding: 48px 20px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.25;
+      }
+      h2 {
+        margin: 24px 0 4px;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mi történik a méréseimmel?</h1>
+    <h2>Mit olvasunk?</h2>
+    <p>
+      Vérnyomást, pulzust, testsúlyt és testzsírt. A Health Connectbe nem írunk,
+      és mást nem kérünk.
+    </p>
+    <h2>Hova kerül?</h2>
+    <p>A Consilium fiókodba. Csak te látod.</p>
+    <h2>Ki kapja meg?</h2>
+    <p>
+      Ha a szakértőktől kérdezel, a válaszhoz szükséges mérések az
+      AI-szolgáltatóhoz kerülnek, ha ehhez hozzájárultál. Másnak nem adjuk át,
+      és nem hirdetünk belőle.
+    </p>
+    <h2>Hogyan vonod vissza?</h2>
+    <p>
+      Az Eszközök oldalon leválaszthatod a telefont, vagy a Health Connectben
+      kikapcsolhatod az engedélyt. A már elmentett méréseket a Mérések oldalon
+      törölheted.
+    </p>
+  </body>
+</html>

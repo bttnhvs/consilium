@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From docs/ux/design-tokens/tokens.css (light): surface, accent, accent ink. -->
+<resources>
+    <color name="surface">#ffffff</color>
+    <color name="accent">#2b6a5c</color>
+    <color name="accent_ink">#ffffff</color>
+    <!-- The icon looks the same in both themes. -->
+    <color name="ic_background">#2b6a5c</color>
+</resources>

@@ -4,7 +4,7 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 5 (the consilium) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab values become trends across laboratories, documents line up on a timeline, and a short health profile holds the basics, conditions, allergies and medicines. Questions go to a consilium: a router picks up to three of nine specialists, they read the documents in parallel, one answer sums them up with a source behind every claim about your data, and a safety reviewer reads it before you do. You can also ask one specialist, or have a document explained in plain words. Device sync and measurements come in the next phase (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+> **Status: Phase 6 (measurements and devices) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab values become trends across laboratories, documents line up on a timeline, and a short health profile holds the basics, conditions, allergies and medicines. Questions go to a consilium: a router picks up to three of nine specialists, they read the documents in parallel, one answer sums them up with a source behind every claim about your data, and a safety reviewer reads it before you do. You can also ask one specialist, or have a document explained in plain words. Blood pressure, pulse, weight and body fat can be typed in, imported from a CSV file or read from Health Connect by the Android app; they become charts, and the specialists see them. The Android app is built and tested against a simulated Health Connect, and has not been tried on a real phone yet. Next come proactive insights (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
 
 | Desktop                                                       | Mobile, dark theme                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -49,7 +49,7 @@ flowchart LR
   O --> LLM
 ```
 
-Built so far: the web app, the API with auth and documents, hybrid search, lab trends, timeline and profile, nine specialist agents with their tools, router, source check, synthesiser and safety review, the worker's transcription, extraction, lab normalisation and indexing steps, PostgreSQL, encrypted file storage, and the LLM and embedding providers. The Android app is the plan; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
+Built so far: the web app, the Android app, the API with auth and documents, measurements, hybrid search, lab trends, timeline and profile, nine specialist agents with their tools, router, source check, synthesiser and safety review, the worker's transcription, extraction, lab normalisation and indexing steps, PostgreSQL, encrypted file storage, and the LLM and embedding providers. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the data model, API and agent design.
 
 ## Stack
 
@@ -57,6 +57,7 @@ Built so far: the web app, the API with auth and documents, hybrid search, lab t
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Monorepo | Nx 24, pnpm                                                                                                                                                         |
 | Web      | Angular 22 (standalone, zoneless, signals), NgRx Signal Store, Angular Material themed from design tokens, Tailwind CSS 4, ECharts, Transloco (hu/en), Lucide icons |
+| Android  | Capacitor 9 around the web app, Health Connect (read only)                                                                                                          |
 | API      | NestJS 12, REST + SSE, Zod validation shared with the web app                                                                                                       |
 | Data     | PostgreSQL 18 with pgvector, Drizzle ORM and migrations                                                                                                             |
 | Storage  | S3-compatible (RustFS locally, Cloudflare R2 planned)                                                                                                               |
@@ -90,6 +91,26 @@ pnpm e2e                  # Playwright; needs Chromium system libraries
 
 If your machine lacks the browser libraries (for example a fresh WSL), start the servers with `AUTH_RATE_LIMIT=1000 LLM_PROVIDER=fake pnpm nx run web:serve:e2e` (production web build) and run `pnpm e2e:docker`, which runs the same tests in the official Playwright image.
 
+## Android app
+
+The app is a native frame around the running web app that adds Health Connect. It needs Android 8 or newer.
+
+Requirements: JDK 21 and the Android SDK (platform 37, build tools 36 and platform-tools). `JAVA_HOME` and `ANDROID_HOME` are used when set, otherwise `~/.jdks/temurin-21` and `~/Android/Sdk`.
+
+```bash
+pnpm android build                    # the APK only
+```
+
+On the phone turn on developer options and wireless debugging, then with the web app running:
+
+```bash
+pnpm android pair <address:port>      # once; asks for the code the phone shows
+pnpm android connect <address:port>   # the address on the wireless debugging screen
+pnpm android install                  # builds, installs, links the phone to this machine
+```
+
+The phone reaches `localhost:4320` through the encrypted adb connection, so the server stays closed to the network. After the connection is lost, `pnpm android connect` restores it. For a deployed server build with `CAPACITOR_SERVER_URL=https://… pnpm android build`.
+
 ## Key design decisions
 
 - **The document is the source of truth.** Every agent claim about the user's data must cite a document page, and code, not a model, checks it: the quote has to be on that page and every measured value in the claim has to be in the quote. What fails goes back to the model once, then it is left out. The answer is shown only after this check, so nothing unverified appears while it is being written. The UI opens the quote next to the page. Uncited statements are marked as general knowledge.
@@ -99,6 +120,9 @@ If your machine lacks the browser libraries (for example a fresh WSL), start the
 - **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Hungarian endings defeat a stemmer alone ("ferritin" and "ferritint" get different stems), so words also match by unaccented prefix. A similarity threshold, measured with `pnpm eval:search`, keeps unrelated questions at zero results. Without consent or quota the search falls back to words and says so. Agents will use the same search function as the UI.
 - **Lab values are joined by a dictionary, not by a model.** Laboratories print different names and units for the same test ("D3-vitamin (25-OH)" in nmol/l, "25-OH-D-vitamin" in ng/ml). A versioned dictionary in code maps the names and holds the conversions, so the result is free, repeatable and tested. When it is not sure (unknown name, no known conversion, urine instead of blood) it keeps two trends rather than one wrong one. Each value is judged by the range its own laboratory printed. A newer dictionary re-normalises old documents at start, without any model call.
 - **Diagnoses and medicines are suggested, never recorded.** One read from a document is offered for the profile with its source; the user decides, and a refused one stays refused.
+- **Home measurements are calculated by code.** Averages, extremes and the change over a period are computed on the server and handed to the specialist as finished sentences; an answer cites the period, and the source opens the readings behind it.
+- **The phone only reads, and only four things.** The Android app asks for blood pressure, pulse, weight and body fat. The health plugin declares some fifty permissions; the manifest removes the rest and the build fails if one comes back. Health Connect record ids make the sync repeatable, a deleted reading does not return, and a sync that broke off starts over.
+- **One origin for the browser and the app.** The Android app opens the web app from its server instead of carrying a copy, so the session cookie, the CSRF check and streaming work unchanged and no token is stored in JavaScript. The price is that it needs a connection, which reading from the account needs anyway.
 - **Server-side sessions.** A 256-bit random token in an httpOnly, SameSite=Lax cookie; the database keeps only its SHA-256 hash, so a leak yields no usable cookies and any session can be revoked at once. CSRF protection checks the browser's `Sec-Fetch-Site` and `Origin` headers. Passwords use argon2id, and unknown emails cost the same time as wrong passwords.
 - **One error shape.** Every API error is `{ code, message, details? }`; the web app translates the code, never the message. Framework messages that could echo a URL or query are replaced.
 - **Privacy in the logs.** Logs carry request ids, paths without query strings, status and timing. No bodies, headers, document text, prompts or model output.
@@ -108,7 +132,7 @@ If your machine lacks the browser libraries (for example a fresh WSL), start the
 ## Repository
 
 ```
-apps/web        Angular app (core/, shared/ui/, features/)
+apps/web        Angular app (core/, shared/ui/, features/), Android project (android/, shell/)
 apps/api        NestJS API (modules/, db/, config/, common/)
 apps/web-e2e    Playwright flows
 libs/shared     Zod schemas and types used by both apps

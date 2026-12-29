@@ -306,10 +306,10 @@ Ha a mérleg appja nem ír a Health Connectbe, három lehetőség marad, ebben a
 
 ### A megvalósítás lépései
 
-1. **Capacitor hozzáadása** az `apps/web` projekthez, Android platformmal; a webes és az androidos változat ugyanabból a kódból épül.
-2. **Health plugin.** Több Capacitor plugin olvas Health Connectből testsúlyt és vérnyomást, például a [@capgo/capacitor-health](https://github.com/cap-go/capacitor-health); a választás előtt az Opus nézze meg, melyik karbantartott és támogatja a testzsírt is.
-3. **Engedélykérés.** Az app adattípusonként kér olvasási engedélyt (testsúly, testzsír, vérnyomás, pulzus), és elmagyarázza, mire használja. Lépést és alvást akkor kér, amikor lesz hozzá képernyő: amit nem mutatunk, azt nem olvassuk.
-4. **Szinkron.** Megnyitáskor és a „Szinkronizálás” gombra az app kiolvassa az utolsó szinkron óta keletkezett rekordokat, és kötegben elküldi a `POST /measurements/batch` végpontra.
+1. **Capacitor.** Az androidos projekt az `apps/web/android` mappában van, a beállítása a gyökérben (`capacitor.config.ts`). Az app nem viszi magával a webes felületet, hanem a futó szerverről nyitja meg (`CAPACITOR_SERVER_URL`), és a Health Connect-elérést adja hozzá. Így a felület és az API egy originen van: a munkamenet-süti, a CSRF-ellenőrzés és az SSE változtatás nélkül működik, JavaScriptben tárolt token nem kell. Ára: kapcsolat nélkül csak egy hibaoldal látszik. A Capacitor a `server.url` beállítást éles használatra nem ajánlja, ezért a 8. fázisban, az élesítéskor ezt újra el kell dönteni. Kiadott változat csak `https` címmel építhető.
+2. **Fejlesztés közben** a telefon `adb reverse` kapcsolaton éri el a gép 4320-as portját, így a szerver nem nyílik ki a hálózat felé. Titkosítatlan HTTP csak a telefon saját `localhost` címére engedélyezett.
+3. **Health plugin és engedélyek.** A [@capgo/capacitor-health](https://github.com/cap-go/capacitor-health) olvassa a négy adattípust: vérnyomás, pulzus, testsúly, testzsír. A plugin minden általa ismert típusra kér írási és olvasási jogot, ezeket az app manifestje eltávolítja, és a build hibával leáll, ha új jelenik meg. Lépést és alvást akkor kér az app, amikor lesz hozzá képernyő.
+4. **Szinkron.** Megnyitáskor és a „Szinkronizálás” gombra, legfeljebb 200-as kötegekben a `POST /measurements/batch` végpontra. Elsőre az utolsó 30 nap (a Health Connect külön engedély nélkül ennyit ad), később az utolsó szinkron előtti 7 naptól, mert a gyártói app késve is átadhat mérést. Megszakadt szinkron vagy új engedély után újra 30 nap. Pulzust csak a vérnyomásmérés körüli 2 percből olvas, ugyanattól az apptól. Leválasztott telefont csak a felhasználó köthet össze újra. Az app azt is megjegyzi, melyik fiókot kötötték össze ezen a telefonon: ha más lép be rajta, a telefon mérései nem kerülnek a másik fiókba.
 5. **Duplikátumszűrés.** A Health Connect rekordazonosítója lesz az `external_id`, a forrás `health_connect`; az ismételt feltöltés nem duplikál. A törölt mérés azonosítója megmarad érték nélkül, így a következő szinkron nem hozza vissza.
 6. **Weben.** A böngészős változat ugyanazokat a grafikonokat mutatja, az Eszközök oldal pedig jelzi, hogy a szinkron az androidos appból történik.
 
@@ -344,8 +344,8 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
 |  | `GET /measurements/overview` | A legutóbbi érték fajtánként, az irányítópultnak. |
 |  | `POST /measurements`, `DELETE /measurements/:id` | Kézi bevitel. |
-|  | `POST /measurements/import/preview`, `POST /measurements/import`, `DELETE /measurements/imports/:id` | CSV-import (`multipart`, legfeljebb 2 MB): az előnézet nem ment semmit, a fájlt egyik sem tárolja. |
-|  | `POST /measurements/batch` | Az androidos app Health Connect szinkronja, kérésenként legfeljebb 200 mérés. |
+|  | `POST /measurements/import/preview`, `POST /measurements/import`, `DELETE /measurements/imports/:id` | CSV-import (`multipart`, legfeljebb 2 MB és 20 000 sor, percenként 60 kérés): az előnézet nem ment semmit, a fájlt egyik sem tárolja. |
+|  | `POST /measurements/batch` | Az androidos app Health Connect szinkronja, kérésenként legfeljebb 200 mérés. A `connect: true` köti össze a telefont a fiókkal; enélkül, ha nincs kapcsolat, 409 `conflict`, így egy futó szinkron nem csinálja vissza a leválasztást. |
 | Eszközök | `GET /devices`, `DELETE /devices/:id` | A telefon utolsó szinkronja és a korábbi importok; leválasztás (a mérések megmaradnak). OAuth-folyamat csak felhő-API-s gyártóhoz kell majd. |
 |  | `POST /webhooks/:provider` | Gyártói értesítés fogadása, aláírás-ellenőrzéssel. |
 | Ágensek | `GET /agents` | Szakértők listája a registryből. |

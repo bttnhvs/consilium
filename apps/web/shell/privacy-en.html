@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What happens to my readings?</title>
+    <style>
+      /* Values of docs/ux/design-tokens/tokens.css; these pages load without the app. */
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f5f3;
+        --ink: #17201c;
+        --ink-2: #46524d;
+        --accent: #2b6a5c;
+        --accent-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1412;
+          --ink: #e3eae7;
+          --ink-2: #b0bcb7;
+          --accent: #72c2ab;
+          --accent-ink: #0b2620;
+        }
+      }
+      body {
+        max-width: 62ch;
+        margin: 0 auto;
+        padding: 48px 20px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.25;
+      }
+      h2 {
+        margin: 24px 0 4px;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>What happens to my readings?</h1>
+    <h2>What do we read?</h2>
+    <p>
+      Blood pressure, pulse, weight and body fat. We do not write to Health
+      Connect and ask for nothing else.
+    </p>
+    <h2>Where does it go?</h2>
+    <p>To your Consilium account. Only you see it.</p>
+    <h2>Who receives it?</h2>
+    <p>
+      When you ask the specialists, the readings the answer needs go to the AI
+      provider, if you agreed to that. Nobody else gets them, and we do not use
+      them for ads.
+    </p>
+    <h2>How do you take it back?</h2>
+    <p>
+      You can disconnect the phone on the Devices page, or turn off the
+      permission in Health Connect. Saved readings can be deleted on the
+      Measurements page.
+    </p>
+  </body>
+</html>

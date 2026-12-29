@@ -97,7 +97,7 @@ A panel under the summary. "Magyarázd el közérthetően" asks for it once; the
 - The emergency check runs in code on the question, so its notice shows at once, before the answer.
 - **Source panel:** "A leletben ez áll" with the quote, then the page image, then "Teljes dokumentum". The line is not marked on the image, because the transcription has no coordinates.
 - "Kérdezz erről" (document), "Kérdezd a laborértelmezőt" (lab trends) and "Kérdezd a gyógyszerészt" (profile) open a new conversation with the mode chosen and the question filled in, but not sent.
-- Before the first question the specialist says what they cannot see yet: measurements (Phase 6), photos and images (Phase 7), and that the pharmacist has no interaction database.
+- Before the first question the specialist says what they cannot see yet: photos and images (Phase 7), and that the pharmacist has no interaction database.
 
 **States**
 - Running: Vár → Dolgozik → Kész; "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy-két perc is lehet." (the free tier's calls per minute)
@@ -295,11 +295,12 @@ The sentence about questions names the medication list: "…és amikor kérdezel
 | Kézzel | "Mérés hozzáadása" |
 
 **States**
-- **App, first start:** "Kösd össze a telefonoddal": the four types with the reason for each, then "Engedélyek megadása" opens the Android window. A type that is not allowed is left out, the others work. The first sync reads the last 30 days.
+- **App, first start:** "Kösd össze a telefonoddal": the four types with the reason for each, then "Engedélyek megadása" opens the Android window. A type that is not allowed is left out, the others work. The card names the account the readings go to. The first sync reads the last 30 days. Another account signing in on the same phone sees this card too, also when it is connected from its own phone.
 - **App, permission revoked:** the banner of the Measurements screen, and "Nincs engedély" on the types concerned.
 - **App, Health Connect missing or outdated:** the same card with "Health Connect telepítése".
 - **Browser, never connected:** the three steps to connect the phone; the browser cannot read Health Connect.
-- **Disconnecting** keeps the readings.
+- **App, no permission given in the Android window:** a note in the first-start card says where to give it later, with "Beállítások megnyitása"; Android stops asking after two refusals.
+- **Disconnecting** keeps the readings, and stops the phone until the user connects it again.
 
 "Mi történik a méréseimmel?" is also the page Health Connect opens from its permission window: what is read, where it goes, who gets it, how to take it back.
 

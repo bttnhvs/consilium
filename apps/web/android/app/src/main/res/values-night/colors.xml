@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From docs/ux/design-tokens/tokens.css (dark): surface, accent, accent ink. -->
+<resources>
+    <color name="surface">#161d1a</color>
+    <color name="accent">#72c2ab</color>
+    <color name="accent_ink">#0b2620</color>
+</resources>

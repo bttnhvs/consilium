@@ -1,11 +1,14 @@
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
-  type OnInit,
   signal,
+  untracked,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import type { DevicesDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -14,20 +17,26 @@ import {
   LucideChevronDown,
   LucideHeart,
   LucidePlus,
+  LucideRefreshCw,
   LucideScale,
   LucideShieldCheck,
   LucideUpload,
   LucideX,
 } from '@lucide/angular';
+import { AuthStore } from '../../core/auth/auth.store';
 import { toClientError } from '../../core/api/api-error';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
 import { WhenPipe } from '../../shared/ui/format/when.pipe';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { drawerLayout } from '../../shared/ui/drawer/drawer-layout';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { MeasurementDialogs } from '../measurements/measurement-dialogs.service';
 import { MeasurementsApi } from '../measurements/measurements.api';
+import { PhoneDeniedComponent } from './components/phone-denied.component';
+import { PrivacyDrawerComponent } from './components/privacy-drawer.component';
+import { PhoneSync } from './phone-sync.service';
 
 /** The order of the permission rows in the design. */
 const KINDS = ['blood_pressure', 'pulse', 'weight', 'body_fat'] as const;
@@ -36,15 +45,18 @@ const KINDS = ['blood_pressure', 'pulse', 'weight', 'body_fat'] as const;
 @Component({
   selector: 'hh-devices-page',
   imports: [
+    NgTemplateOutlet,
     TranslocoPipe,
     HuDatePipe,
     WhenPipe,
     ErrorStateComponent,
+    PhoneDeniedComponent,
     SkeletonComponent,
     LucideActivity,
     LucideChevronDown,
     LucideHeart,
     LucidePlus,
+    LucideRefreshCw,
     LucideScale,
     LucideShieldCheck,
     LucideUpload,
@@ -54,12 +66,21 @@ const KINDS = ['blood_pressure', 'pulse', 'weight', 'body_fat'] as const;
   templateUrl: './devices.page.html',
   styleUrl: './devices.page.css',
 })
-export class DevicesPage implements OnInit {
+export class DevicesPage {
   private readonly api = inject(MeasurementsApi);
   private readonly dialogs = inject(MeasurementDialogs);
   private readonly confirm = inject(ConfirmDialogService);
   private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly window = inject(DOCUMENT).defaultView;
+
+  protected readonly auth = inject(AuthStore);
+  protected readonly phone = inject(PhoneSync);
+  protected readonly kinds = KINDS;
+  protected readonly connecting = signal(false);
+  /** Asked for the permissions and got none. */
+  protected readonly refused = signal(false);
 
   protected readonly skeleton = [{ height: 320 }, { height: 160 }];
   protected readonly devices = signal<DevicesDto | null>(null);
@@ -72,12 +93,18 @@ export class DevicesPage implements OnInit {
         kind,
         device: last?.device ?? null,
         measuredAt: last?.measuredAt ?? null,
+        noPermission: this.phone.inApp && !this.phone.granted().includes(kind),
       };
     });
   });
 
-  ngOnInit(): void {
-    void this.load();
+  constructor() {
+    if (this.phone.inApp) void this.phone.refresh();
+    // Now, and again whenever a sync brought something.
+    effect(() => {
+      this.phone.finished();
+      untracked(() => void this.load());
+    });
   }
 
   protected async load(): Promise<void> {
@@ -88,6 +115,31 @@ export class DevicesPage implements OnInit {
       this.devices.set(null);
       this.failed.set(true);
     }
+  }
+
+  protected async connect(): Promise<void> {
+    this.connecting.set(true);
+    try {
+      this.refused.set(!(await this.phone.connect()));
+      if (!this.refused()) this.toasts.show('devices.phone.connectedNow');
+    } catch {
+      this.toasts.show('devices.phone.syncFailed');
+      await this.phone.refresh();
+    } finally {
+      this.connecting.set(false);
+    }
+  }
+
+  protected async sync(): Promise<void> {
+    await this.phone.syncAndTell();
+  }
+
+  protected openPrivacy(): void {
+    this.dialog.open(PrivacyDrawerComponent, {
+      ariaLabelledBy: 'drawer-title',
+      restoreFocus: true,
+      ...drawerLayout(this.window),
+    });
   }
 
   protected async importFile(): Promise<void> {
@@ -131,6 +183,7 @@ export class DevicesPage implements OnInit {
         () => this.api.removeDevice(id),
         'devices.phone.disconnected',
       );
+      await this.phone.refresh();
     }
   }
 

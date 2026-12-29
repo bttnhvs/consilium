@@ -8,34 +8,122 @@
     <div class="layout">
       <div class="column">
         <section class="panel" aria-labelledby="phone-title">
-          @if (data.phone; as phone) {
+          @if (phone.state() === 'missing') {
+            <div class="panel-pad connect">
+              <h2 class="section-title" id="phone-title">
+                {{ 'devices.phone.missingTitle' | transloco }}
+              </h2>
+              <p class="muted">{{ 'devices.phone.missingText' | transloco }}</p>
+              <a
+                class="btn btn-primary"
+                target="_blank"
+                rel="noopener"
+                href="https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata"
+                >{{ 'devices.phone.install' | transloco }}</a
+              >
+            </div>
+          } @else if (
+            phone.state() === 'not_connected' || (phone.inApp && !data.phone)
+          ) {
+            <div class="panel-pad connect">
+              <h2 class="section-title" id="phone-title">
+                {{ 'devices.phone.firstTitle' | transloco }}
+              </h2>
+              <p class="muted">{{ 'devices.phone.firstText' | transloco }}</p>
+            </div>
+            <ul class="rows types">
+              @for (kind of kinds; track kind) {
+                <li>
+                  <ng-container
+                    [ngTemplateOutlet]="kindIcon"
+                    [ngTemplateOutletContext]="{ $implicit: kind }"
+                  />
+                  <span class="type">
+                    <b>{{ 'measurements.kind.' + kind | transloco }}</b>
+                    <span class="small muted">{{
+                      'devices.phone.why.' + kind | transloco
+                    }}</span>
+                  </span>
+                </li>
+              }
+            </ul>
+            <div class="foot">
+              @if (refused()) {
+                <div class="alert refused" role="alert">
+                  <p>{{ 'devices.phone.refused' | transloco }}</p>
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    type="button"
+                    (click)="phone.openSettings()"
+                  >
+                    {{ 'devices.phone.openSettings' | transloco }}
+                  </button>
+                </div>
+              }
+              <p class="small muted">
+                {{ 'devices.phone.grantNote' | transloco }}
+              </p>
+              <p class="small account">
+                {{
+                  'devices.phone.account'
+                    | transloco: { email: auth.user()?.email }
+                }}
+              </p>
+              <button
+                class="btn btn-primary"
+                type="button"
+                [disabled]="connecting()"
+                (click)="connect()"
+              >
+                {{
+                  (connecting()
+                    ? 'devices.phone.syncing'
+                    : 'devices.phone.grant'
+                  ) | transloco
+                }}
+              </button>
+              <button
+                class="btn btn-quiet btn-sm"
+                type="button"
+                (click)="openPrivacy()"
+              >
+                {{ 'devices.privacyPage.title' | transloco }}
+              </button>
+            </div>
+          } @else if (data.phone; as connection) {
             <div class="panel-pad head">
               <div>
                 <h2 class="section-title" id="phone-title">
                   {{ 'devices.phone.title' | transloco }}
                 </h2>
                 <p class="small muted">
-                  {{ 'devices.phone.syncsOnPhone' | transloco }}
+                  {{
+                    (phone.inApp
+                      ? 'devices.phone.inApp'
+                      : 'devices.phone.syncsOnPhone'
+                    ) | transloco
+                  }}
                 </p>
               </div>
-              <span class="tag tag-neutral">{{
-                'devices.phone.connected' | transloco
-              }}</span>
+              @if (!phone.denied()) {
+                <span class="tag tag-neutral" role="status">{{
+                  (phone.syncing()
+                    ? 'devices.phone.syncing'
+                    : 'devices.phone.connected'
+                  ) | transloco
+                }}</span>
+              }
             </div>
+            @if (phone.denied()) {
+              <hh-phone-denied class="denied" />
+            }
             <ul class="rows types">
               @for (row of phoneRows(); track row.kind) {
                 <li>
-                  @switch (row.kind) {
-                    @case ('blood_pressure') {
-                      <svg lucideHeart aria-hidden="true"></svg>
-                    }
-                    @case ('pulse') {
-                      <svg lucideActivity aria-hidden="true"></svg>
-                    }
-                    @default {
-                      <svg lucideScale aria-hidden="true"></svg>
-                    }
-                  }
+                  <ng-container
+                    [ngTemplateOutlet]="kindIcon"
+                    [ngTemplateOutletContext]="{ $implicit: row.kind }"
+                  />
                   <span class="type">
                     <b>{{ 'measurements.kind.' + row.kind | transloco }}</b>
                     <span class="small muted">{{
@@ -46,7 +134,13 @@
                         ) | transloco)
                     }}</span>
                   </span>
-                  <span class="small faint">{{ row.measuredAt | when }}</span>
+                  @if (phone.state() !== 'unknown' && row.noPermission) {
+                    <span class="tag tag-warn">{{
+                      'devices.phone.noPermission' | transloco
+                    }}</span>
+                  } @else {
+                    <span class="small faint">{{ row.measuredAt | when }}</span>
+                  }
                 </li>
               }
             </ul>
@@ -54,16 +148,29 @@
               <p class="small muted">
                 {{
                   'measurements.lastSync'
-                    | transloco: { when: (phone.lastSyncAt | when) }
+                    | transloco: { when: (connection.lastSyncAt | when) }
                 }}
               </p>
-              <button
-                class="btn btn-quiet btn-sm"
-                type="button"
-                (click)="disconnect(phone.id)"
-              >
-                {{ 'devices.phone.disconnect' | transloco }}
-              </button>
+              <div class="buttons">
+                @if (phone.inApp && !phone.denied()) {
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    type="button"
+                    [disabled]="phone.syncing()"
+                    (click)="sync()"
+                  >
+                    <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg>
+                    {{ 'devices.phone.sync' | transloco }}
+                  </button>
+                }
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  (click)="disconnect(connection.id)"
+                >
+                  {{ 'devices.phone.disconnect' | transloco }}
+                </button>
+              </div>
             </div>
           } @else {
             <div class="panel-pad connect">
@@ -165,3 +272,17 @@
     <hh-skeleton [blocks]="skeleton" />
   }
 </div>
+
+<ng-template #kindIcon let-kind>
+  @switch (kind) {
+    @case ('blood_pressure') {
+      <svg lucideHeart aria-hidden="true"></svg>
+    }
+    @case ('pulse') {
+      <svg lucideActivity aria-hidden="true"></svg>
+    }
+    @default {
+      <svg lucideScale aria-hidden="true"></svg>
+    }
+  }
+</ng-template>

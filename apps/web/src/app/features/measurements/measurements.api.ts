@@ -51,9 +51,10 @@ export class MeasurementsApi {
     return firstValueFrom(this.http.delete(`${URL}/${id}`));
   }
 
-  sync(readings: BatchReading[]): Promise<BatchResultDto> {
+  /** `connect`: the user just connected the phone, not a later sync. */
+  sync(readings: BatchReading[], connect = false): Promise<BatchResultDto> {
     return firstValueFrom(
-      this.http.post<BatchResultDto>(`${URL}/batch`, { readings }),
+      this.http.post<BatchResultDto>(`${URL}/batch`, { readings, connect }),
     );
   }
 

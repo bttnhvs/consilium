@@ -2,9 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
-  type OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { MeasurementCardDto } from '@consilium/shared';
@@ -13,6 +14,7 @@ import { LucideFileText, LucidePlus } from '@lucide/angular';
 import { LanguageService } from '../../core/i18n/language.service';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { PhoneSync } from '../devices/phone-sync.service';
 import { MeasurementsApi } from '../measurements/measurements.api';
 import { greetingKey, longDate } from './greeting';
 import { MeasurementCardsComponent } from './measurement-cards.component';
@@ -70,8 +72,9 @@ import { MeasurementCardsComponent } from './measurement-cards.component';
     }
   `,
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage {
   private readonly measurements = inject(MeasurementsApi);
+  private readonly phone = inject(PhoneSync);
   private readonly language = inject(LanguageService);
   private readonly now = new Date();
 
@@ -84,12 +87,20 @@ export class DashboardPage implements OnInit {
     longDate(this.now, this.language.locale()),
   );
 
-  async ngOnInit(): Promise<void> {
+  constructor() {
+    // Now, and again whenever the phone brought something.
+    effect(() => {
+      this.phone.finished();
+      untracked(() => void this.load());
+    });
+  }
+
+  private async load(): Promise<void> {
     try {
       this.cards.set((await this.measurements.overview()).cards);
     } catch {
       // The rest of the page works without the cards.
-      this.cards.set([]);
+      if (!this.cards()) this.cards.set([]);
     }
   }
 }

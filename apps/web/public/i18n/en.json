@@ -786,7 +786,9 @@
       "phone": {
         "title": "Automatically, from your phone",
         "text": "Open the app on your Android phone. Readings arrive from there and show up here too.",
-        "action": "How does it work?"
+        "action": "How does it work?",
+        "appText": "We read your Omron and Xiaomi readings from Health Connect when you open the app.",
+        "appAction": "Connect the phone"
       },
       "file": {
         "title": "From a file",
@@ -857,7 +859,7 @@
       "sample": "The first readings",
       "save": "Import {{count}} readings",
       "done": "{{count}} readings imported.",
-      "tooLarge": "The file is too large: at most 2 MB.",
+      "tooLarge": "The file is too large: at most 2 MB and 20,000 lines.",
       "unsupported": "This file cannot be read. It has to be a CSV file; in Excel you can make one with “Save as”."
     }
   },
@@ -876,7 +878,33 @@
       "browserText": "Not connected yet. The browser cannot reach the measurements on your phone; that takes the Android app.",
       "step1": "Install the Consilium app on your Android phone and sign in.",
       "step2": "In the app, open the Devices page.",
-      "step3": "Give the permissions. Your readings then show up here too."
+      "step3": "Give the permissions. Your readings then show up here too.",
+      "firstTitle": "Connect your phone",
+      "firstText": "The Omron and Xiaomi apps can write your readings to Health Connect on your phone. We only read from it, and only these four:",
+      "why": {
+        "blood_pressure": "For the blood pressure chart and the cardiologist’s answers.",
+        "pulse": "For the pulse measured with your blood pressure.",
+        "weight": "For the weight chart and the dietitian’s answers.",
+        "body_fat": "If your scale measures it too."
+      },
+      "grantNote": "In the next window Android asks about each one. What you do not allow is left out.",
+      "grant": "Give permissions",
+      "refused": "We did not get permission. If Android no longer asks, you can give it in the Health Connect settings.",
+      "connectedNow": "Phone connected.",
+      "missingTitle": "Health Connect is missing",
+      "missingText": "Health Connect is Google’s free store where the apps of measuring devices write your readings. Install or update it, then come back here.",
+      "install": "Install Health Connect",
+      "inApp": "Health Connect",
+      "noPermission": "No permission",
+      "sync": "Sync now",
+      "syncing": "Syncing…",
+      "synced": "New readings: {{count}}.",
+      "nothingNew": "No new readings.",
+      "syncFailed": "The sync did not work. Try again.",
+      "deniedTitle": "Your phone is not sharing your readings",
+      "deniedText": "We have no permission to read from Health Connect. The readings you have stay, new ones do not arrive.",
+      "openSettings": "Open settings",
+      "account": "The readings go to this account: {{email}}"
     },
     "help": {
       "title": "Is a reading missing?",
@@ -897,6 +925,25 @@
     "error": {
       "title": "Could not load your devices",
       "text": "Try again."
+    },
+    "privacyPage": {
+      "title": "What happens to my readings?",
+      "what": {
+        "title": "What do we read?",
+        "text": "Blood pressure, pulse, weight and body fat. We do not write to Health Connect and ask for nothing else."
+      },
+      "where": {
+        "title": "Where does it go?",
+        "text": "To your Consilium account. Only you see it."
+      },
+      "who": {
+        "title": "Who receives it?",
+        "text": "When you ask the specialists, the readings the answer needs go to the AI provider, if you agreed to that. Nobody else gets them, and we do not use them for ads."
+      },
+      "back": {
+        "title": "How do you take it back?",
+        "text": "You can disconnect the phone on the Devices page, or turn off the permission in Health Connect. Saved readings can be deleted on the Measurements page."
+      }
     }
   }
 }

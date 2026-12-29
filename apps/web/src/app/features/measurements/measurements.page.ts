@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   type OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -20,6 +22,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucidePencil,
   LucidePlus,
+  LucideRefreshCw,
   LucideSmartphone,
   LucideUpload,
 } from '@lucide/angular';
@@ -29,6 +32,8 @@ import { WhenPipe } from '../../shared/ui/format/when.pipe';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
 import { SeriesChartComponent } from '../../shared/ui/trend-chart/series-chart.component';
+import { PhoneDeniedComponent } from '../devices/components/phone-denied.component';
+import { PhoneSync } from '../devices/phone-sync.service';
 import { ReadingListComponent } from './components/reading-list.component';
 import { MeasurementStatsComponent } from './components/stats.component';
 import { VeryHighNoticeComponent } from './components/very-high-notice.component';
@@ -54,12 +59,14 @@ const DAY_MS = 86_400_000;
     WhenPipe,
     ErrorStateComponent,
     MeasurementStatsComponent,
+    PhoneDeniedComponent,
     ReadingListComponent,
     SeriesChartComponent,
     SkeletonComponent,
     VeryHighNoticeComponent,
     LucidePencil,
     LucidePlus,
+    LucideRefreshCw,
     LucideSmartphone,
     LucideUpload,
   ],
@@ -74,6 +81,7 @@ export class MeasurementsPage implements OnInit {
   readonly days = input<string>();
 
   protected readonly store = inject(MeasurementsStore);
+  protected readonly phone = inject(PhoneSync);
   private readonly dialogs = inject(MeasurementDialogs);
   private readonly confirm = inject(ConfirmDialogService);
   private readonly router = inject(Router);
@@ -131,6 +139,13 @@ export class MeasurementsPage implements OnInit {
       }),
     };
   });
+
+  constructor() {
+    effect(() => {
+      // Zero before the first sync: the first load is in ngOnInit.
+      if (this.phone.finished()) untracked(() => this.reload());
+    });
+  }
 
   ngOnInit(): void {
     this.store.load(this.query);

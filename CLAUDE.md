@@ -145,6 +145,9 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - pnpm e2e:docker             (Playwright in Docker against running servers;
                                start them with AUTH_RATE_LIMIT=1000
                                LLM_PROVIDER=fake pnpm nx run web:serve:e2e)
+- pnpm android build          (Android APK; needs JDK 21 and the Android SDK.
+                               pair / connect <address:port> and install put it
+                               on a phone, see README)
 - pnpm db:seed:demo           (Phase 8, not yet available)
 Keep this list correct when scripts change.
 

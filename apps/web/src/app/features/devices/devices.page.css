@@ -69,6 +69,30 @@ ol {
   border-top: 1px solid var(--hh-line);
 }
 
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.account {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.refused {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  background: var(--hh-warn-soft);
+  color: var(--hh-ink);
+}
+
+.denied {
+  display: block;
+  padding: 0 16px 16px;
+}
+
 .help summary {
   display: flex;
   align-items: center;
@@ -100,6 +124,7 @@ ol {
 @container app (min-width: 900px) {
   .types li,
   .foot,
+  .denied,
   .help summary {
     padding-left: 24px;
     padding-right: 24px;
