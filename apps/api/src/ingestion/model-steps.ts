@@ -6,10 +6,10 @@ import {
   LlmRefusalError,
   LlmUnavailableError,
 } from '../providers/llm/llm.types';
+import { pagesAsDocument, SUMMARY_LANGUAGE } from './prompts/document-text';
 import {
   EXTRACT_SYSTEM,
   extractionOutputSchema,
-  SUMMARY_LANGUAGE,
 } from './prompts/extract.prompt';
 import {
   TRANSCRIBE_SYSTEM,
@@ -148,13 +148,6 @@ export function sanitizePages(
     labValues: fixList(extraction.labValues),
     followUps: fixList(extraction.followUps),
   };
-}
-
-/** Page texts in tags, so the model can cite pages and tell data from rules. */
-export function pagesAsDocument(pages: TranscribedPage[]): string {
-  return pages
-    .map((page) => `<page number="${page.pageNo}">\n${page.text}\n</page>`)
-    .join('\n');
 }
 
 @Injectable()

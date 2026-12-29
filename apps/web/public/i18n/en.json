@@ -77,7 +77,8 @@
     "network_error": "We could not reach the server. Check your internet connection, then try again.",
     "unsupported_file": "We cannot process this file. Use PDF, JPG, PNG or HEIC.",
     "too_many_pages": "Too many pages: a document can have at most 40.",
-    "consent_required": "This needs your consent for the AI provider. Try again and we will ask."
+    "consent_required": "This needs your consent for the AI provider. Try again and we will ask.",
+    "ai_unavailable": "The AI service did not respond. Try again in a few minutes."
   },
   "shell": {
     "skip": "Skip to content",
@@ -291,6 +292,17 @@
         "title": "The original file is not available right now",
         "text": "You can still see the extracted data. Try again in a few minutes."
       }
+    },
+    "explain": {
+      "title": "In plain words",
+      "intro": "We explain in everyday language what this document says and what the Latin and technical terms mean.",
+      "action": "Explain in plain words",
+      "working": "Writing the explanation. This usually takes less than half a minute.",
+      "terms": "Technical terms in this document",
+      "note": "Machine explanation, not a medical opinion. The meaning of terms is general knowledge.",
+      "ask": "Ask about this",
+      "draft": "What should I know about this document: “{{title}}”?",
+      "draftDated": "What should I know about this document: “{{title}}” ({{date}})?"
     }
   },
   "search": {

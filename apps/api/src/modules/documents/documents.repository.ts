@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { DocType } from '@consilium/shared';
-import { and, count, desc, eq, min, sql } from 'drizzle-orm';
+import type { DocType, DocumentExplanation } from '@consilium/shared';
+import { and, count, desc, eq, isNull, min, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import {
   type DocumentRow,
@@ -87,6 +87,33 @@ export class DocumentsRepository {
       .update(documents)
       .set({ ...values, updatedAt: new Date() })
       .where(and(eq(documents.userId, userId), eq(documents.id, id)))
+      .returning();
+    return row;
+  }
+
+  /**
+   * Keeps an explanation unless the document was read again since; then it
+   * would describe the previous reading.
+   */
+  async setExplanation(
+    userId: string,
+    id: string,
+    processedAt: Date | null,
+    explanation: DocumentExplanation,
+  ): Promise<DocumentRow | undefined> {
+    const [row] = await this.db
+      .update(documents)
+      .set({ explanation })
+      .where(
+        and(
+          eq(documents.userId, userId),
+          eq(documents.id, id),
+          eq(documents.status, 'ready'),
+          processedAt
+            ? eq(documents.processedAt, processedAt)
+            : isNull(documents.processedAt),
+        ),
+      )
       .returning();
     return row;
   }

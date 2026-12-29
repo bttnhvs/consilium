@@ -69,4 +69,17 @@ Diagnózis: Vashiány (E61.1)
 Javaslat: kontroll vérvétel 3 hónap múlva.`,
   },
   'ingestion.extract': { isMedicalDocument: true, extraction },
+  'document.explain': {
+    paragraphs: [
+      'MINTAADAT: ez egy kitalált laborlelet magyarázata. A vizsgálat a véred néhány összetevőjét mérte meg.',
+      'A ferritin a leleten megadott tartomány alatt, az LDL-koleszterin felette van. Hogy ez nálad mit jelent, azt az orvosod tudja megítélni.',
+    ],
+    terms: [
+      { term: 'Ferritin', meaning: 'A vasat raktározó fehérje.' },
+      {
+        term: 'LDL-koleszterin',
+        meaning: 'A koleszterin egyik fajtája, amely az érfalban lerakódhat.',
+      },
+    ],
+  },
 };

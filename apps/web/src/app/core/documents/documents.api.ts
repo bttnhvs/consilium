@@ -44,6 +44,16 @@ export class DocumentsApi {
     );
   }
 
+  /** Plain-language explanation; made on the first request, then stored. */
+  explain(id: string): Promise<DocumentDetailDto> {
+    return firstValueFrom(
+      this.http.post<DocumentDetailDto>(
+        `${API_BASE}/documents/${id}/explanation`,
+        null,
+      ),
+    );
+  }
+
   /** One PDF or photos in page order; reports upload progress. */
   upload(files: File[]): Observable<UploadEvent> {
     const body = new FormData();

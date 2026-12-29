@@ -21,6 +21,7 @@ export const apiErrorCodes = [
   'consent_required',
   'rate_limited',
   'question_limit',
+  'ai_unavailable',
   'internal_error',
 ] as const;
 

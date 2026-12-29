@@ -77,7 +77,8 @@
     "network_error": "Nem értük el a szervert. Ellenőrizd az internetkapcsolatot, majd próbáld újra.",
     "unsupported_file": "Ezt a fájlt nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
     "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
-    "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Próbáld újra, és megkérdezzük."
+    "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Próbáld újra, és megkérdezzük.",
+    "ai_unavailable": "Az AI-szolgáltatás most nem válaszolt. Próbáld újra pár perc múlva."
   },
   "shell": {
     "skip": "Ugrás a tartalomra",
@@ -291,6 +292,17 @@
         "title": "Az eredeti fájl most nem érhető el",
         "text": "A kinyert adatokat így is látod. Próbáld újra pár perc múlva."
       }
+    },
+    "explain": {
+      "title": "Közérthetően",
+      "intro": "Elmagyarázzuk hétköznapi nyelven, mi áll ebben a leletben, és mit jelentenek a latin és szakkifejezések.",
+      "action": "Magyarázd el közérthetően",
+      "working": "Készül a magyarázat. Ez általában fél percen belül megvan.",
+      "terms": "Szakkifejezések ebben a leletben",
+      "note": "Gépi magyarázat, nem orvosi vélemény. A szakkifejezések jelentése általános ismeret.",
+      "ask": "Kérdezz erről",
+      "draft": "Mit érdemes tudnom erről a leletről: „{{title}}”?",
+      "draftDated": "Mit érdemes tudnom erről a leletről: „{{title}}” ({{date}})?"
     }
   },
   "search": {

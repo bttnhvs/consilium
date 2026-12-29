@@ -39,6 +39,7 @@ const messageByCode: Record<ApiErrorCode, string> = {
   consent_required: 'AI consent required',
   rate_limited: 'Too many requests',
   question_limit: 'Daily question limit reached',
+  ai_unavailable: 'AI service unavailable',
   internal_error: 'Internal server error',
 };
 

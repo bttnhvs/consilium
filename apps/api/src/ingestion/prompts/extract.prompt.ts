@@ -32,8 +32,3 @@ export const extractionOutputSchema = z.object({
   isMedicalDocument: z.boolean(),
   extraction: extractionSchema,
 });
-
-export const SUMMARY_LANGUAGE: Record<string, string> = {
-  hu: 'Hungarian',
-  en: 'English',
-};

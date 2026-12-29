@@ -114,6 +114,12 @@
             }
 
             @if (doc.status === 'ready') {
+              <hh-explanation
+                [explanation]="doc.explanation"
+                [state]="explaining()"
+                (explain)="explain()"
+                (ask)="askAbout(doc)"
+              />
               <hh-extracted-fields
                 [fields]="doc.fields"
                 [saving]="saving()"

@@ -10,10 +10,10 @@ import { structuredOutput } from '../providers/llm/output-format';
 import {
   ModelExtraction,
   ModelTranscription,
-  pagesAsDocument,
   sanitizePages,
   splitPdf,
 } from './model-steps';
+import { pagesAsDocument } from './prompts/document-text';
 import { extractionOutputSchema } from './prompts/extract.prompt';
 import { AiUnavailableError, PermanentProcessingError } from './steps';
 

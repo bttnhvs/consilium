@@ -17,7 +17,7 @@ export class FakeProvider extends LlmProvider {
   private readonly agent = new FakeAgent();
 
   async generate(request: LlmRequest): Promise<LlmResponse> {
-    if (request.tools) {
+    if (request.tools?.length) {
       const answer = this.agent.respond(request);
       return { model: 'fake', usage: NO_USAGE, failure: null, ...answer };
     }

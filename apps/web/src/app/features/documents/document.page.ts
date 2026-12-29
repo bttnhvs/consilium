@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { DocumentDetailDto } from '@consilium/shared';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideChevronLeft,
   LucideFileText,
@@ -20,10 +20,16 @@ import {
 } from '@lucide/angular';
 import { filter } from 'rxjs';
 import { toClientError } from '../../core/api/api-error';
+import { AuthStore } from '../../core/auth/auth.store';
+import { LanguageService } from '../../core/i18n/language.service';
 import { DocumentEventsService } from '../../core/documents/document-events.service';
 import { DocumentsApi } from '../../core/documents/documents.api';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
-import { HuDatePipe, HuNumberPipe } from '../../shared/ui/format/hu-date.pipe';
+import {
+  formatDate,
+  HuDatePipe,
+  HuNumberPipe,
+} from '../../shared/ui/format/hu-date.pipe';
 import { RangeBarComponent } from '../../shared/ui/range-bar/range-bar.component';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
@@ -33,11 +39,16 @@ import {
   ExtractedFieldsComponent,
   type FieldSave,
 } from './components/extracted-fields.component';
+import {
+  ExplanationComponent,
+  type ExplainState,
+} from './components/explanation.component';
 import { PdfViewerComponent } from '../../shared/ui/pdf-viewer/pdf-viewer.component';
 import {
   rowProgress,
   specialtyColor,
 } from '../../core/documents/document-labels';
+import { ConsentService } from './consent.service';
 import { DocumentsStore } from './documents.store';
 import { startPage } from './start-page';
 
@@ -52,6 +63,7 @@ type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
     HuDatePipe,
     HuNumberPipe,
     PdfViewerComponent,
+    ExplanationComponent,
     ExtractedFieldsComponent,
     RangeBarComponent,
     EmptyStateComponent,
@@ -76,6 +88,10 @@ export class DocumentPage implements OnInit {
   private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthStore);
+  private readonly consent = inject(ConsentService);
+  private readonly language = inject(LanguageService);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly doc = signal<DocumentDetailDto | null>(null);
@@ -89,6 +105,7 @@ export class DocumentPage implements OnInit {
   protected readonly editDate =
     inject(ActivatedRoute).snapshot.queryParamMap.get('edit') === 'date';
   protected readonly saving = signal(false);
+  protected readonly explaining = signal<ExplainState>('idle');
   protected readonly missingIcon = LucideFileText;
 
   protected readonly processing = computed(() => {
@@ -182,6 +199,35 @@ export class DocumentPage implements OnInit {
       });
     }
     this.toasts.show('documents.toast.reprocessing');
+  }
+
+  protected async explain(): Promise<void> {
+    if (this.explaining() === 'working' || !(await this.consent.ensure())) {
+      return;
+    }
+    this.explaining.set('working');
+    try {
+      const { explanation } = await this.api.explain(this.id());
+      this.doc.update((doc) => doc && { ...doc, explanation });
+      this.explaining.set('idle');
+    } catch (error) {
+      const { code } = toClientError(error);
+      if (code === 'consent_required') this.auth.consentExpired();
+      this.explaining.set('failed');
+      if (code !== 'ai_unavailable') this.toasts.show(`errors.${code}`);
+    }
+  }
+
+  /** The question goes along as router state: titles stay out of the URL. */
+  protected askAbout({ title, documentDate }: DocumentDetailDto): void {
+    const date = documentDate
+      ? formatDate(documentDate, this.language.locale(), 'short')
+      : null;
+    const draft: string = this.transloco.translate(
+      `documents.explain.${date ? 'draftDated' : 'draft'}`,
+      { title, date },
+    );
+    void this.router.navigate(['/consult'], { state: { draft } });
   }
 
   protected async remove(): Promise<void> {

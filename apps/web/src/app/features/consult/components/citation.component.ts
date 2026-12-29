@@ -32,10 +32,8 @@ import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
       >
         <svg lucideFileText [size]="16" aria-hidden="true"></svg>
         <span class="t">
-          {{ 'documents.type.' + (c.docType ?? 'unknown') | transloco }}
-          @if (c.documentDate; as date) {
-            <span class="date">{{ date | huDate }}</span>
-          }
+          {{ 'documents.type.' + (c.docType ?? 'unknown') | transloco
+          }}{{ c.documentDate ? ', ' : '' }}{{ c.documentDate | huDate }}
         </span>
         <span class="pg">{{ 'sources.page' | transloco: { n: c.page } }}</span>
       </button>

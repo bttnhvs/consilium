@@ -42,3 +42,26 @@ test('upload a PDF, open it in the viewer, then delete it', async ({
     page.getByRole('heading', { name: 'Még nincs feltöltött dokumentumod' }),
   ).toBeVisible();
 });
+
+test('explain a document in plain words and ask about it', async ({ page }) => {
+  await register(page, uniqueEmail());
+  await page.goto('/documents');
+  await uploadFirstDocument(page);
+  await page
+    .getByRole('link', { name: /MINTAADAT/ })
+    .click({ timeout: 20_000 });
+
+  await page.getByRole('button', { name: 'Magyarázd el közérthetően' }).click();
+  await expect(page.getByText('A vasat raktározó fehérje.')).toBeVisible();
+  await expect(page.getByText('nem orvosi vélemény')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('A vasat raktározó fehérje.')).toBeVisible();
+
+  // Fills the question in, but does not send it.
+  await page.getByRole('button', { name: 'Kérdezz erről' }).click();
+  await expect(page).toHaveURL('/consult');
+  await expect(page.getByLabel('Kérdés a háziorvosnak')).toHaveValue(
+    /MINTAADAT – laborlelet/,
+  );
+  await expect(page.getByText('Kérdezz a leleteidről')).toBeVisible();
+});
