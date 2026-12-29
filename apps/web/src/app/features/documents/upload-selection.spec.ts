@@ -1,7 +1,8 @@
 import { classifySelection, move } from './upload-selection';
 
 const file = (name: string, type: string, size = 1000) =>
-  new File([new Uint8Array(size)], name, { type });
+  // Only says how big it is: 26 real megabytes time out on a slow machine.
+  Object.defineProperty(new File([], name, { type }), 'size', { value: size });
 
 describe('classifySelection', () => {
   it('accepts one PDF', () => {
