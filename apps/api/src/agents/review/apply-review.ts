@@ -126,6 +126,10 @@ export function applyReview<T extends Reviewable>(
       return item;
     }
     const next = reworded(item, issue);
+    if (next && next.text === item.text && next.title === item.title) {
+      // Small models report fine items with the wording they had.
+      return item;
+    }
     changes.push({ rule: issue.rule, action: next ? 'reworded' : 'removed' });
     return next;
   });

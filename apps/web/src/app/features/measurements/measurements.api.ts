@@ -8,6 +8,8 @@ import type {
   ImportPreviewDto,
   ImportResultDto,
   MeasurementsDto,
+  MeasurementSeriesDto,
+  MeasurementSeriesQuery,
   MeasurementsOverviewDto,
   MeasurementsQuery,
   ReadingInput,
@@ -24,6 +26,15 @@ export class MeasurementsApi {
   /** An observable, so another choice cancels the request. */
   list({ kind, days }: MeasurementsQuery): Observable<MeasurementsDto> {
     return this.http.get<MeasurementsDto>(URL, { params: { kind, days } });
+  }
+
+  /** The readings an answer was based on. */
+  series(query: MeasurementSeriesQuery): Promise<MeasurementSeriesDto> {
+    return firstValueFrom(
+      this.http.get<MeasurementSeriesDto>(`${URL}/series`, {
+        params: { ...query },
+      }),
+    );
   }
 
   overview(): Promise<MeasurementsOverviewDto> {

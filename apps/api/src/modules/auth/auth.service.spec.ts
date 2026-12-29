@@ -268,6 +268,7 @@ describe('AuthService', () => {
     row.aiConsentVersion = AI_CONSENT_VERSION - 1;
     const resolved = await service.resolve(session.token);
     expect(resolved?.auth.user.aiConsentAt).toBeNull();
+    expect(resolved?.auth.user.aiConsentOutdated).toBe(true);
 
     // A page opened earlier still shows the old text.
     await expectApiError(

@@ -131,7 +131,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `symptom_entries` | entry\_date, text, tags, severity |  |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
 | `messages` | conversation\_id, role, status, failure, started\_at, urgent, question\_id, content, agent\_id, answer (jsonb), steps (jsonb), parts (jsonb), review (jsonb), duration\_ms | A kérdés sora hordozza az állapotot (running, answered, failed), a válasz a `question_id`-val mutat rá, kérdésenként legfeljebb egy. A `parts` a konzílium szakértőinek saját válasza (a sikertelené üres), a `review` az, amit a biztonsági ellenőr kivett vagy átírt, a `failure` pedig, hogy a szolgáltatás nem válaszolt (`unavailable`) vagy az ellenőrzés nem futott le (`unreviewed`). |
-| `message_citations` | message\_id, ref, document\_id, page\_no, quote | A válasz számozott forrásai. Külön tábla, nem jsonb: a dokumentum törlésekor az idézetek idegen kulccsal, minden válaszból törlődnek; a hiányzó számú forrás a felületen „A forrást törölted”. |
+| `message_citations` | message\_id, ref, document\_id, page\_no, quote, measurement\_kind, period\_from, period\_to | A válasz számozott forrásai. Egy forrás vagy dokumentum idézettel, vagy otthoni mérések egy időszaka; az utóbbinál csak az időszakot tároljuk, az értékeket nem, így a törölt mérés a forrásból is eltűnik. Külön tábla, nem jsonb: a dokumentum törlésekor az idézetek idegen kulccsal, minden válaszból törlődnek; a hiányzó számú forrás a felületen „A forrást törölted”. |
 | `daily_usage` | user\_id, day, questions | Napi kérdésszám (`DAILY_QUESTION_LIMIT`); külön tábla, így a beszélgetés törlése nem ad vissza keretet. |
 | `agent_runs` | user\_id, conversation\_id, message\_id, document\_id, agent\_id, model, status, input\_tokens, output\_tokens, cache\_read\_tokens, cache\_write\_tokens, duration\_ms, tool\_calls (jsonb), error | Megfigyelhetőség és költségkövetés; az 1. fázistól (a feldolgozás is hív modellt, pl. `ingestion.transcribe`). Promptot, dokumentumszöveget és modellkimenetet nem tárol. |
 | `insights` | kind, severity, title, body, refs (jsonb), status (new, seen, dismissed) | Proaktív észrevételek. |
@@ -226,7 +226,7 @@ A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, ki
 
 A radiológus és a bőrgyógyász elsősorban az írott leletből dolgozik. A 7. fázisig csak az írott leletet kapják, képet nem; onnantól a képről is csak leíró megfigyelést tehetnek (méret, szín, változás a korábbi fotóhoz képest), elváltozást nem minősítenek.
 
-Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik. A mérések (6. fázis), a fotónapló és a rehabilitációs terv (7. fázis) eszközei később jönnek; addig a szakértő kimondja, ha ezek hiányoznak. A gyógyszerész kölcsönhatásról csak általános ismeretként beszél, mert nincs mögötte gyógyszer-adatbázis.
+Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik. A 6. fázistól a háziorvos, a dietetikus, a kardiológus és a gyógytornász az otthoni méréseket is látja. A fotónapló és a rehabilitációs terv (7. fázis) eszközei később jönnek; addig a szakértő kimondja, ha ezek hiányoznak. A gyógyszerész kölcsönhatásról csak általános ismeretként beszél, mert nincs mögötte gyógyszer-adatbázis.
 
 ### Szerepkör-definíció
 
@@ -250,7 +250,7 @@ Minden eszköz csak olvas, és a szerver a hívó felhasználó `user_id`-jét t
 | `get_document_pages` | document\_id, oldalak | átírt szöveg, kérésre az oldal képe |
 | `list_documents` | szűrők | dokumentumlista dátum szerint |
 | `get_lab_trend` | analyte\_key, időszak | értékek időrendben referenciatartománnyal |
-| `get_measurements` | metric, időszak, bontás | nyers vagy napi/heti átlagolt sor |
+| `get_measurements` | kind, days (1–365) | kész szövegsorok a felhasználó nyelvén: átlag, heti átlag az időszak elején és végén, legmagasabb, legalacsonyabb, változás, heti átlagok, a 14 legfrissebb mérés; és egy azonosító (`M1`), amellyel hivatkozni lehet rá. Minden számot a program számol, és a modell csak e sorokból idézhet. |
 | `get_medications` | nincs | a felhasználó gyógyszer- és vitaminlistája (a korábban szedettek is), és a leletekben említett gyógyszerek |
 | `get_profile` | nincs | profil, állapotok, allergiák |
 | `get_photos` | body\_area, series\_id | fotók dátummal, kérésre a kép |
@@ -340,7 +340,8 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások: `document.status` esemény `{ documentId, status, processingStep, processedPages, pageCount, failureCode }`, 25 másodpercenként `ping`. Csak azonosítók és állapot, dokumentumtartalom soha. |
 | Keresés | `GET /search?q=&type=&specialty=&from=&to=` | Hibrid keresés. Dokumentumonként egy találat a legjobb részlettel: `{ mode, items, countsByType }`; a részlet `{ text, match }` darabokból áll, nem HTML-ből. |
 | Labor | `GET /labs/analytes`, `GET /labs/trend?analyte=` | Elérhető laborelemek és egy elem idősora. |
-| Mérések | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
+| Mérések | `GET /measurements/series?kind=&from=&to=` | Egy válasz forrása: az időszak végéig felvett mérések, a törölteket kivéve, összesítéssel. |
+|  | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
 |  | `GET /measurements/overview` | A legutóbbi érték fajtánként, az irányítópultnak. |
 |  | `POST /measurements`, `DELETE /measurements/:id` | Kézi bevitel. |
 |  | `POST /measurements/import/preview`, `POST /measurements/import`, `DELETE /measurements/imports/:id` | CSV-import (`multipart`, legfeljebb 2 MB): az előnézet nem ment semmit, a fájlt egyik sem tárolja. |

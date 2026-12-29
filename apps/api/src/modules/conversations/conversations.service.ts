@@ -18,7 +18,14 @@ import { ApiException } from '../../common/errors/api.exception';
 import { withTimeout } from '../../common/with-timeout';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import type { ConversationRow, MessageRow } from '../../db/schema';
-import { historyBefore, titleFrom, toTurns } from './conversations.mapper';
+import { MeasurementsService } from '../measurements/measurements.service';
+import {
+  citedSeries,
+  historyBefore,
+  seriesKey,
+  titleFrom,
+  toTurns,
+} from './conversations.mapper';
 import {
   ConversationsRepository,
   type Refusal,
@@ -38,6 +45,7 @@ export class ConversationsService {
   constructor(
     private readonly repository: ConversationsRepository,
     private readonly pipeline: ConsultPipeline,
+    private readonly measurements: MeasurementsService,
     private readonly clock: Clock,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -228,7 +236,15 @@ export class ConversationsService {
       userId,
       rows.filter((row) => row.role === 'assistant').map((row) => row.id),
     );
-    return toTurns(rows, citations);
+    const counts = new Map(
+      await Promise.all(
+        citedSeries(citations).map(async (series) => {
+          const { readings } = await this.measurements.series(userId, series);
+          return [seriesKey(series), readings.length] as const;
+        }),
+      ),
+    );
+    return toTurns(rows, citations, counts);
   }
 
   private async giveUpStale(userId: string): Promise<void> {

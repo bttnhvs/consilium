@@ -119,7 +119,7 @@ test('a failed question can be tried again', async ({ page }) => {
 
   // The first question asks for the consent that covers questions too.
   const consent = page.getByRole('dialog', {
-    name: 'Mielőtt az AI a leleteiddel dolgozik',
+    name: 'Mielőtt az AI az adataiddal dolgozik',
   });
   await consent.getByRole('button', { name: 'Elfogadom' }).click();
 

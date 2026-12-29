@@ -230,16 +230,18 @@
       "cancel": "Cancel"
     },
     "consent": {
-      "title": "Before AI works with your documents",
+      "title": "Before the AI works with your data",
       "body1": {
-        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents needed for the answer.",
-        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents needed for the answer. Searching sends nothing out, so it only finds exact words.",
+        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents and the measurements needed for the answer.",
+        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents and the measurements needed for the answer. Searching sends nothing out, so it only finds exact words.",
         "fake": "Development mode: nothing is sent to any outside provider, and the extracted data and answers will be pre-written sample data."
       },
       "body2": "Your files are stored encrypted and only you can see them. The provider receives only what each task needs.",
       "body3": "Without your consent we cannot accept uploads or answer questions. If the provider or what we send changes, we will ask again.",
       "accept": "I agree",
-      "decline": "Not now"
+      "decline": "Not now",
+      "why": "Why are we asking again?",
+      "whatsNew": "The specialists can now see your measurements too."
     },
     "delete": {
       "title": "Delete this document?",
@@ -553,7 +555,7 @@
     }
   },
   "consult": {
-    "lead": "AI specialists answer from your documents and show the source of every statement.",
+    "lead": "The AI specialists answer from your documents and measurements, and put the source next to every statement.",
     "new": "New conversation",
     "yourQuestion": "Your question:",
     "busy": "Another question of yours is still being answered. Wait for it, then send this one.",
@@ -655,15 +657,16 @@
       "get_document": "Document data: {{detail}}",
       "get_document_pages": "Document text: {{detail}}",
       "get_lab_trend": "Lab trend: {{detail}}",
-      "get_medications": "List of medicines"
+      "get_medications": "List of medicines",
+      "get_measurements": "Measurements: {{detail}}"
     },
     "answer": {
       "label": "Answer",
-      "role": "AI agent, from your documents",
-      "general": "General knowledge, not from your documents",
+      "role": "AI agent, based on your own data",
+      "general": "General knowledge, not from your own data",
       "profile": "From your profile",
       "questions": "Questions for your doctor",
-      "omitted": "Statements left out because we could not find their source in your documents: {{count}}.",
+      "omitted": "Statements left out because we could not find their source in your data: {{count}}.",
       "basedOn": "Based on the answers of: {{names}}",
       "parts": "What the specialists said",
       "partNote": "Findings: {{findings}}, sources: {{sources}}",
@@ -674,7 +677,13 @@
       "deleted": "You deleted the source",
       "quote": "The document says",
       "document": "Whole document",
-      "fileError": "You can still see the quote. Try again in a few minutes."
+      "fileError": "You can still see the quote. Try again in a few minutes.",
+      "openSeries": "Source: {{kind}}, last {{days}} days. Open",
+      "seriesDeleted": "You deleted these readings",
+      "series": "Your own measurements",
+      "seriesNote": "The specialist worked from these readings:",
+      "calculated": "The average is calculated by the program, not by the AI.",
+      "chart": "Chart"
     },
     "history": {
       "title": "Previous conversations",

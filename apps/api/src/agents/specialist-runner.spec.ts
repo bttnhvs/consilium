@@ -1,10 +1,17 @@
-import type { AnswerStep, LabPointDto } from '@consilium/shared';
+import type {
+  AnswerStep,
+  LabPointDto,
+  MeasurementKind,
+  ReadingDto,
+} from '@consilium/shared';
 import type { Clock } from '../common/clock';
 import type { AppConfig } from '../config/config.module';
 import type { DocumentRow } from '../db/schema';
 import type { DocumentPagesRepository } from '../modules/documents/document-pages.repository';
 import type { DocumentsRepository } from '../modules/documents/documents.repository';
 import type { LabsService } from '../modules/labs/labs.service';
+import type { MeasurementsService } from '../modules/measurements/measurements.service';
+import { summarize } from '../modules/measurements/summary';
 import type { ProfileService } from '../modules/profile/profile.service';
 import type { SearchService } from '../modules/search/search.service';
 import type { AgentRunsRepository } from '../providers/llm/agent-runs.repository';
@@ -18,12 +25,21 @@ import {
 } from './review/safety-reviewer';
 import { Router } from './router/router';
 import { SpecialistRunner } from './specialist-runner';
+import { cardiologist } from './specialists/cardiologist';
 import { gp } from './specialists/gp';
 import { Synthesizer } from './synthesis/synthesizer';
 import { AgentTools, lineOf } from './tools/agent-tools';
 
 const LINE = '| Ferritin | 11 L | µg/l | 15–150 |';
 const row = { id: 'doc-1', title: 'Labor', status: 'ready' } as DocumentRow;
+
+const reading = (measuredAt: string, sys: number, dia: number): ReadingDto => ({
+  id: measuredAt,
+  measuredAt,
+  source: 'manual',
+  device: null,
+  values: { bp_systolic: sys, bp_diastolic: dia },
+});
 
 function setup(rows: DocumentRow[] = [row]) {
   const passages = vi
@@ -38,10 +54,21 @@ function setup(rows: DocumentRow[] = [row]) {
     analytes: async () => ({ items: [] }),
   } as unknown as LabsService;
   const clock = { now: () => new Date('2026-12-28T10:00:00Z') } as Clock;
+  const measurements = {
+    newest: async () => [],
+    series: async (_: string, { kind }: { kind: MeasurementKind }) => {
+      const readings = [
+        reading('2026-12-27T07:00:00.000Z', 124, 80),
+        reading('2026-12-20T07:00:00.000Z', 130, 86),
+      ];
+      return { readings, stats: summarize(kind, readings) };
+    },
+  } as unknown as MeasurementsService;
   const tools = new AgentTools(
     { passages } as unknown as SearchService,
     labs,
     pages,
+    measurements,
   );
   const runner = new SpecialistRunner(
     new LlmService(
@@ -65,6 +92,8 @@ function setup(rows: DocumentRow[] = [row]) {
         medications: [],
       }),
     } as unknown as ProfileService,
+    measurements,
+    clock,
   );
   const llm = runner['llm'];
   const pipeline = new ConsultPipeline(
@@ -111,6 +140,27 @@ describe('SpecialistRunner', () => {
     expect(seen).toEqual(result.steps);
     // The user id comes from the server, never from the model.
     expect(passages.mock.calls[0]?.[0]).toBe('user-1');
+  });
+
+  it('answers from home measurements and cites the period, not a copy', async () => {
+    const { runner, caseFiles } = setup([]);
+    const { body, citations, steps } = await runner.run(cardiologist, {
+      ...run,
+      question: 'Hogyan alakult a vérnyomásom?',
+      caseFile: await caseFiles.load(run.userId),
+      onStep: () => undefined,
+    });
+    expect(body.findings[0]).toMatchObject({ refs: [1] });
+    expect(body.findings[0]?.text).toContain('127/83');
+    expect(citations[0]?.series).toEqual({
+      kind: 'blood_pressure',
+      from: new Date('2026-11-28T10:00:00Z'),
+      to: new Date('2026-12-28T10:00:00Z'),
+    });
+    expect(steps.at(-1)).toEqual({
+      tool: 'get_measurements',
+      detail: 'blood_pressure',
+    });
   });
 
   it('says what is missing when there is no document', async () => {
@@ -194,6 +244,8 @@ describe('AgentTools', () => {
     locale: 'hu' as const,
     documents: new Map([['D1', row]]),
     medications: [],
+    now: new Date('2026-12-28T10:00:00Z'),
+    series: new Map(),
     onStep: () => undefined,
   };
 

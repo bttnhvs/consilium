@@ -12,6 +12,7 @@ import {
   type MeasurementKind,
   measurementKinds,
   type MeasurementsDto,
+  type MeasurementSeriesDto,
   type MeasurementsOverviewDto,
   type ReadingDto,
   type ReadingInput,
@@ -32,6 +33,18 @@ import { DAY_MS, mainValue, summarize, weeklyAverage } from './summary';
 const OVERVIEW_DAYS = 30;
 const SHOWN_PROBLEMS = 5;
 const SAMPLE = 3;
+
+/** Readings of a kind in a period, as they were at its end. */
+export interface MeasurementSeries {
+  kind: MeasurementKind;
+  from: Date;
+  to: Date;
+}
+
+export interface NewestReading {
+  kind: MeasurementKind;
+  measuredAt: Date;
+}
 
 export interface ImportFile {
   buffer: Buffer;
@@ -83,6 +96,29 @@ export class MeasurementsService {
     return toReadings(
       await this.repository.list(userId, KIND_METRIC[kind], from, to),
     );
+  }
+
+  /**
+   * What an agent answers from, and later the source shown with the answer:
+   * the same readings, except the ones deleted since.
+   */
+  async series(
+    userId: string,
+    { kind, from, to }: MeasurementSeries,
+  ): Promise<MeasurementSeriesDto> {
+    const readings = toReadings(
+      await this.repository.list(userId, KIND_METRIC[kind], from, to, to),
+    );
+    return { readings, stats: summarize(kind, readings) };
+  }
+
+  /** The kinds that have a reading, with the time of the newest one. */
+  async newest(userId: string): Promise<NewestReading[]> {
+    const latest = await this.repository.latest(userId);
+    return measurementKinds.flatMap((kind) => {
+      const row = latest.find((r) => r.metric === KIND_METRIC[kind]);
+      return row ? [{ kind, measuredAt: row.measuredAt }] : [];
+    });
   }
 
   async overview(userId: string): Promise<MeasurementsOverviewDto> {

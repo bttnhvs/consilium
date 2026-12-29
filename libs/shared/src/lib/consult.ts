@@ -1,5 +1,6 @@
 import * as z from 'zod/mini';
 import type { DocType } from './documents';
+import type { MeasurementKind } from './measurements';
 
 export const QUESTION_MAX_LENGTH = 1000;
 
@@ -31,7 +32,8 @@ export const conversationInputSchema = z
 export type ConversationInput = z.infer<typeof conversationInputSchema>;
 
 /**
- * Where a statement comes from. `documents` always has citations, `profile`
+ * Where a statement comes from. `documents` (documents and home
+ * measurements) always has citations, `profile`
  * is what the user entered, `general` is general medical knowledge.
  */
 export const findingBases = ['documents', 'profile', 'general'] as const;
@@ -63,7 +65,8 @@ export interface AnswerBody {
   omitted: number;
 }
 
-export interface AnswerCitationDto {
+export interface DocumentCitationDto {
+  type: 'document';
   ref: number;
   documentId: string;
   title: string;
@@ -75,6 +78,20 @@ export interface AnswerCitationDto {
   quote: string;
 }
 
+/** Home measurements of a period; GET /measurements/series has them. */
+export interface MeasurementCitationDto {
+  type: 'measurements';
+  ref: number;
+  kind: MeasurementKind;
+  days: number;
+  from: string;
+  to: string;
+  /** Readings the user has not deleted since. */
+  count: number;
+}
+
+export type AnswerCitationDto = DocumentCitationDto | MeasurementCitationDto;
+
 /** What the agent looked at. `context`: profile and list of documents. */
 export const consultTools = [
   'context',
@@ -83,12 +100,13 @@ export const consultTools = [
   'get_document_pages',
   'get_lab_trend',
   'get_medications',
+  'get_measurements',
 ] as const;
 export type ConsultTool = (typeof consultTools)[number];
 
 export interface AnswerStep {
   tool: ConsultTool;
-  /** Search words, document title or analyte name. */
+  /** Search words, document title, analyte name or MeasurementKind. */
   detail: string | null;
 }
 

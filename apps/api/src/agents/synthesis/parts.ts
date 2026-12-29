@@ -1,6 +1,6 @@
 import type { AnswerBody, AnswerFinding } from '@consilium/shared';
 import * as z from 'zod/mini';
-import type { VerifiedCitation } from '../answer/check-answer';
+import { refOf, type VerifiedCitation } from '../answer/citations';
 import { valuesAreQuoted } from '../answer/measured-values';
 import { hasMedicationAdvice } from '../safety/medication-advice';
 
@@ -40,17 +40,7 @@ export function joinCitations<T extends CheckedPart>(
   const joined = parts.map((part) => {
     const refs = new Map(
       part.citations.map((citation) => {
-        let same = citations.find(
-          (c) =>
-            c.documentId === citation.documentId &&
-            c.pageNo === citation.pageNo &&
-            c.quote === citation.quote,
-        );
-        if (!same) {
-          same = { ...citation, ref: citations.length + 1 };
-          citations.push(same);
-        }
-        return [citation.ref, same.ref];
+        return [citation.ref, refOf(citations, citation)];
       }),
     );
     const findings = part.body.findings.map((finding) => ({

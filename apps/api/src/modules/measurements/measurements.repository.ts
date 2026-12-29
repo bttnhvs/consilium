@@ -39,13 +39,14 @@ export class MeasurementsRepository {
 
   /**
    * Whole readings (all their rows) that have the metric and were measured
-   * in the period.
+   * in the period; with `storedBy` only what was known at that time.
    */
   async list(
     userId: string,
     metric: MeasurementMetric,
     from: Date,
     to: Date,
+    storedBy?: Date,
   ): Promise<MeasurementRow[]> {
     const main = alias(measurements, 'main');
     return (
@@ -58,6 +59,7 @@ export class MeasurementsRepository {
             isNotNull(measurements.value),
             gte(measurements.measuredAt, from),
             lte(measurements.measuredAt, to),
+            storedBy && lte(measurements.createdAt, storedBy),
             exists(
               this.db
                 .select({ one: sql`1` })

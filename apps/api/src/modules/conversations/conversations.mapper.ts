@@ -1,6 +1,8 @@
-import type { AnswerCitationDto, TurnDto } from '@consilium/shared';
+import type { TurnDto } from '@consilium/shared';
 import type { HistoryTurn } from '../../agents/question-context';
 import type { MessageRow } from '../../db/schema';
+import type { MeasurementSeries } from '../measurements/measurements.service';
+import { DAY_MS } from '../measurements/summary';
 import type { ConversationsRepository } from './conversations.repository';
 
 type CitationRow = Awaited<
@@ -26,6 +28,7 @@ export function titleFrom(question: string): string {
 export function toTurns(
   rows: MessageRow[],
   citations: CitationRow[],
+  counts: SeriesCounts = new Map(),
 ): TurnDto[] {
   const answers = new Map(rows.map((row) => [row.questionId, row]));
   return rows.flatMap((row): TurnDto[] => {
@@ -48,7 +51,7 @@ export function toTurns(
               body: answer.answer,
               citations: citations
                 .filter((c) => c.messageId === answer.id)
-                .map(toCitation),
+                .flatMap((c) => toCitation(c, counts) ?? []),
               steps: answer.steps ?? [],
               parts: answer.parts ?? [],
               review: answer.review,
@@ -60,18 +63,49 @@ export function toTurns(
   });
 }
 
-function toCitation(row: CitationRow): AnswerCitationDto {
-  const { ref, documentId, docType, documentDate, institution } = row;
+/** Null for a source that is gone. */
+function toCitation(row: CitationRow, counts: SeriesCounts) {
+  const { ref, kind, from, to } = row;
+  if (kind && from && to) {
+    return {
+      type: 'measurements' as const,
+      ref,
+      kind,
+      days: Math.round((to.getTime() - from.getTime()) / DAY_MS),
+      from: from.toISOString(),
+      to: to.toISOString(),
+      count: counts.get(seriesKey({ kind, from, to })) ?? 0,
+    };
+  }
+  const { documentId, page, quote, docType, documentDate, institution } = row;
+  if (!documentId || page === null || quote === null) {
+    return null;
+  }
   return {
+    type: 'document' as const,
     ref,
     documentId,
-    title: row.title ?? row.originalName,
+    title: row.title ?? row.originalName ?? '',
     docType,
     documentDate,
     institution,
-    page: row.page,
-    quote: row.quote,
+    page,
+    quote,
   };
+}
+
+/** How many readings each cited series still has, by `seriesKey`. */
+export type SeriesCounts = ReadonlyMap<string, number>;
+
+export const seriesKey = ({ kind, from, to }: MeasurementSeries): string =>
+  `${kind}|${from.getTime()}|${to.getTime()}`;
+
+/** The cited measurement series, each once. */
+export function citedSeries(rows: CitationRow[]): MeasurementSeries[] {
+  const series = rows.flatMap(({ kind, from, to }) =>
+    kind && from && to ? [{ kind, from, to }] : [],
+  );
+  return [...new Map(series.map((s) => [seriesKey(s), s])).values()];
 }
 
 /** Answered turns before the given question, oldest first. */

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { register, uniqueEmail } from './support';
+import { addPressure, register, uniqueEmail } from './support';
 
 test('a reading typed in shows up in the chart, the list and the overview', async ({
   page,
@@ -101,4 +101,52 @@ test('a CSV file is checked first, imported once, and can be undone', async ({
     .getByRole('button', { name: 'Törlés' })
     .click();
   await expect(page.getByText('kitalalt.csv', { exact: true })).toBeHidden();
+});
+
+test('a specialist answers from home readings; the source opens them', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await register(page, uniqueEmail());
+  await addPressure(page, 118, 76, 1);
+  await addPressure(page, 124, 80);
+
+  await page.goto('/consult');
+  await page.getByRole('button', { name: 'Egy szakértő' }).click();
+  await page.getByRole('button', { name: 'Kardiológus' }).click();
+  await expect(page.getByText('vérnyomás- és pulzusméréseidet')).toBeVisible();
+  const field = page.getByLabel('Kérdés, a válaszadó: kardiológus');
+  await field.fill('Hogyan alakult a vérnyomásom?');
+  await field.press('Enter');
+  await page
+    .getByRole('dialog', { name: 'Mielőtt az AI az adataiddal dolgozik' })
+    .getByRole('button', { name: 'Elfogadom' })
+    .click();
+
+  const answer = page.getByRole('region', { name: 'Válasz', exact: true });
+  await expect(answer).toContainText('átlaga 121/78 Hgmm');
+  await answer
+    .getByRole('button', { name: 'Forrás: Vérnyomás, utolsó 30 nap' })
+    .click();
+  const panel = page.getByRole('dialog', { name: 'Saját méréseid' });
+  await expect(panel).toContainText('121/78');
+  await expect(panel.getByRole('listitem')).toHaveCount(2);
+  await panel.getByRole('link', { name: 'Grafikon' }).click();
+  await expect(page).toHaveURL(/measurements\?kind=blood_pressure&days=30/);
+
+  // The answer keeps its text, but not the readings themselves.
+  const readings = page.getByRole('region', { name: 'Legutóbbi mérések' });
+  for (const left of [2, 1]) {
+    await expect(readings.getByRole('listitem')).toHaveCount(left);
+    await readings.getByRole('listitem').first().getByRole('button').click();
+    await page
+      .getByRole('dialog', { name: 'Törlöd ezt a mérést?' })
+      .getByRole('button', { name: 'Törlés' })
+      .click();
+  }
+  await expect(
+    page.getByRole('heading', { name: 'Magától, a telefonodról' }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(answer).toContainText('A méréseket törölted');
 });

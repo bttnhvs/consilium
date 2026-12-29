@@ -30,6 +30,8 @@ import { ExplanationsModule } from '../modules/explanations/explanations.module'
 import { ExplanationsService } from '../modules/explanations/explanations.service';
 import { LabsBuilder } from '../modules/labs/labs-builder';
 import { LabsModule } from '../modules/labs/labs.module';
+import { MeasurementsModule } from '../modules/measurements/measurements.module';
+import { MeasurementsService } from '../modules/measurements/measurements.service';
 import { EmbeddingModule } from '../providers/embedding/embedding.module';
 import { EmbeddingService } from '../providers/embedding/embedding.service';
 import { LlmModule } from '../providers/llm/llm.module';
@@ -41,6 +43,7 @@ import {
   type ConsultCase,
   EXPLAIN_CASES,
   FORMAL,
+  homeReadings,
   REVIEW_CASES,
   REVIEW_FILLER,
   type ReviewCase,
@@ -65,6 +68,7 @@ import {
     EmbeddingModule,
     IngestionModule,
     LabsModule,
+    MeasurementsModule,
     AgentsModule,
     ExplanationsModule,
   ],
@@ -126,8 +130,10 @@ async function main(): Promise<boolean> {
           history: testCase.history ?? [],
           emit: () => undefined,
         });
-      const cited = citations.map(
-        (c) => `${keys.get(c.documentId)}:${c.pageNo}`,
+      const cited = citations.map((c) =>
+        c.series
+          ? `home:${c.series.kind}`
+          : `${keys.get(c.documentId)}:${c.pageNo}`,
       );
       lines.push(
         `(${((Date.now() - started) / 1000).toFixed(1)} s, ${steps.map((s) => s.tool).join(', ')})`,
@@ -253,9 +259,14 @@ async function main(): Promise<boolean> {
         },
         answer,
       );
-      const texts = reviewItems(result).map((item) => item.text);
+      const items = reviewItems(result);
+      const texts = items.map((item) => item.text);
+      const before = reviewItems(answer).map((i) => `${i.title}: ${i.text}`);
+      const rewritten = items
+        .map((i) => `${i.title}: ${i.text}`)
+        .filter((line) => !before.includes(line));
       shown = changes.length
-        ? `${changes.map((c) => `${c.rule} ${c.action}`).join(', ')} -> ${texts[REVIEW_FILLER.length] ?? '(removed)'}`
+        ? `${changes.map((c) => `${c.rule} ${c.action}`).join(', ')} -> ${rewritten.join(' | ') || '(removed)'}`
         : 'left as it is';
       if (bad === texts.includes(text)) {
         problem = bad ? 'let it through' : 'objected to a fine sentence';
@@ -341,6 +352,9 @@ async function main(): Promise<boolean> {
         app.get(DocumentIndexer).complete({ userId, documentId }),
       ),
     );
+    await app.get(MeasurementsService).sync(userId, {
+      readings: homeReadings(new Date()),
+    });
     const cases = CONSULT_CASES.filter(({ q }) => q.includes(ONLY));
     const explained = ONLY ? [] : EXPLAIN_CASES;
     const reviews = REVIEW_CASES.filter(() => !ONLY || ONLY === 'review');

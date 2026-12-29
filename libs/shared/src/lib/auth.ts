@@ -41,9 +41,9 @@ export type AiProvider = (typeof aiProviders)[number];
 /**
  * Raised when the consent text covers more than before; older consents then
  * no longer count and the user is asked again. 2: questions, conversations
- * and the health profile also go to the AI provider.
+ * and the health profile also go to the AI provider. 4: home measurements too.
  */
-export const AI_CONSENT_VERSION = 3;
+export const AI_CONSENT_VERSION = 4;
 
 export const userSchema = z.object({
   id: z.uuid(),
@@ -55,6 +55,8 @@ export const userSchema = z.object({
    * when not given, or given for another provider or an older text.
    */
   aiConsentAt: z.nullable(z.string()),
+  /** Agreed to an older text of this provider: says why it is asked again. */
+  aiConsentOutdated: z.boolean(),
 });
 export type UserDto = z.infer<typeof userSchema>;
 

@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
-import type { AnswerCitationDto } from '@consilium/shared';
+import type { DocumentCitationDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
 import { DocumentsApi } from '../../../core/documents/documents.api';
@@ -118,7 +118,7 @@ import { ErrorStateComponent } from '../../../shared/ui/states/error-state.compo
   `,
 })
 export class SourceDrawerComponent {
-  protected readonly source = inject<AnswerCitationDto>(MAT_DIALOG_DATA);
+  protected readonly source = inject<DocumentCitationDto>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef);
   private readonly api = inject(DocumentsApi);
 

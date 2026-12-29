@@ -12,10 +12,10 @@ import {
 import {
   checkAnswer,
   type CheckedAnswer,
-  type CitableDocument,
+  type Citable,
   isEmptyAnswer,
-  type VerifiedCitation,
 } from './answer/check-answer';
+import type { VerifiedCitation } from './answer/citations';
 import type { CaseFile } from './case-file';
 import { type HistoryTurn, questionContext } from './question-context';
 import { SPECIALIST_RULES } from './specialists/rules.prompt';
@@ -82,18 +82,24 @@ export class SpecialistRunner {
       ...profile.medications.flatMap(({ name, dose }) => [name, dose ?? '']),
       `${profile.heightCm ?? ''} cm`,
     ];
+    const series = new Map<string, Citable>();
     const context = {
       userId: run.userId,
       locale: run.locale,
       documents,
       medications: profile.medications,
+      now: caseFile.readAt,
+      series,
       onStep,
     };
 
     const check = async (answer: SpecialistAnswer) =>
       checkAnswer(
         answer,
-        await this.cited(run.userId, answer, documents),
+        new Map([
+          ...(await this.cited(run.userId, answer, documents)),
+          ...series,
+        ]),
         entered,
       );
 
@@ -111,6 +117,9 @@ export class SpecialistRunner {
           text: questionContext({
             today: this.clock.now(),
             ...caseFile,
+            measurements: specialist.tools.includes('get_measurements')
+              ? caseFile.measurements
+              : null,
             locale: run.locale,
             history: run.history,
             question: run.question,
@@ -144,13 +153,13 @@ export class SpecialistRunner {
     userId: string,
     answer: SpecialistAnswer,
     documents: ReadonlyMap<string, DocumentRow>,
-  ): Promise<ReadonlyMap<string, CitableDocument>> {
+  ): Promise<ReadonlyMap<string, Citable>> {
     const aliases = new Set(
       answer.findings.flatMap((finding) =>
         finding.citations.map((c) => c.doc.trim().toUpperCase()),
       ),
     );
-    const cited = new Map<string, CitableDocument>();
+    const cited = new Map<string, Citable>();
     await Promise.all(
       [...aliases].map(async (alias) => {
         const row = documents.get(alias);

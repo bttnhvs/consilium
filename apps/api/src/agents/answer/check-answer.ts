@@ -1,16 +1,10 @@
 import type { AnswerBody, AnswerFinding } from '@consilium/shared';
 import { hasMedicationAdvice } from '../safety/medication-advice';
+import type { MeasurementSeries } from '../../modules/measurements/measurements.service';
 import type { SpecialistAnswer } from './answer.schema';
+import { type FoundSource, refOf, type VerifiedCitation } from './citations';
 import { findQuote } from './find-quote';
 import { valuesAreQuoted } from './measured-values';
-
-export interface VerifiedCitation {
-  ref: number;
-  documentId: string;
-  pageNo: number;
-  /** As the page has it. */
-  quote: string;
-}
 
 export interface CheckedAnswer {
   body: AnswerBody;
@@ -19,16 +13,15 @@ export interface CheckedAnswer {
   problems: string[];
 }
 
-/** A document the model may cite, by its short id. */
-export interface CitableDocument {
-  documentId: string;
+/** What the model may cite by a short id: a document or a measurement series. */
+export type Citable = {
   pages: { pageNo: number; text: string }[];
-}
+} & (
+  | { documentId: string; series?: undefined }
+  | { series: MeasurementSeries; documentId?: undefined }
+);
 
 type Finding = SpecialistAnswer['findings'][number];
-
-const same = (a: string, b: string) =>
-  a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Keeps only what can be shown: statements about documents with a quote that
@@ -36,28 +29,13 @@ const same = (a: string, b: string) =>
  */
 export function checkAnswer(
   answer: SpecialistAnswer,
-  documents: ReadonlyMap<string, CitableDocument>,
+  documents: ReadonlyMap<string, Citable>,
   /** What the user entered: values from there need no document. */
   entered: string[] = [],
 ): CheckedAnswer {
   const citations: VerifiedCitation[] = [];
   const problems: string[] = [];
   const findings: AnswerFinding[] = [];
-
-  const refOf = (found: Omit<VerifiedCitation, 'ref'>): number => {
-    const known = citations.find(
-      (c) =>
-        c.documentId === found.documentId &&
-        c.pageNo === found.pageNo &&
-        same(c.quote, found.quote),
-    );
-    if (known) {
-      return known.ref;
-    }
-    const ref = citations.length + 1;
-    citations.push({ ref, ...found });
-    return ref;
-  };
 
   answer.findings.forEach((finding, index) => {
     const verified = finding.citations.map((c) => locate(c, documents));
@@ -75,7 +53,7 @@ export function checkAnswer(
       text: finding.text.trim(),
       basis: finding.basis,
       attention: finding.attention,
-      refs: [...new Set(kept.map(refOf))],
+      refs: [...new Set(kept.map((source) => refOf(citations, source)))],
     });
   });
 
@@ -126,7 +104,7 @@ function problemOf(
     return 'a quote is not on the cited page. Copy it word for word from the tool result, in one continuous piece.';
   }
   if (finding.basis === 'documents' && kept.length === 0) {
-    return 'it says something about the documents without a citation.';
+    return 'it says something about the data of the user without a citation.';
   }
   const text = `${finding.title ?? ''} ${finding.text}`;
   if (hasMedicationAdvice(text)) {
@@ -158,8 +136,8 @@ function adviceOrValues(text: string, quotes: string[]): string | null {
 
 function locate(
   citation: Finding['citations'][number],
-  documents: ReadonlyMap<string, CitableDocument>,
-): Omit<VerifiedCitation, 'ref'> | null {
+  documents: ReadonlyMap<string, Citable>,
+): FoundSource | null {
   const document = documents.get(citation.doc.trim().toUpperCase());
   if (!document) {
     return null;
@@ -172,7 +150,9 @@ function locate(
   for (const page of pages) {
     const quote = findQuote(page.text, citation.quote);
     if (quote) {
-      return { documentId: document.documentId, pageNo: page.pageNo, quote };
+      return document.series
+        ? { series: document.series, quote }
+        : { documentId: document.documentId, pageNo: page.pageNo, quote };
     }
   }
   return null;

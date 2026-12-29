@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import type { AiProviderDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideShieldCheck } from '@lucide/angular';
+import { LucideInfo, LucideShieldCheck } from '@lucide/angular';
+
+export interface ConsentData extends AiProviderDto {
+  /** The user agreed to an older text: say what is new. */
+  outdated: boolean;
+}
 
 /**
  * docs/ux/01-user-flows.md, Flow 1 step 2: says in plain words which
@@ -10,7 +15,7 @@ import { LucideShieldCheck } from '@lucide/angular';
  */
 @Component({
   selector: 'hh-consent-dialog',
-  imports: [TranslocoPipe, LucideShieldCheck],
+  imports: [TranslocoPipe, LucideInfo, LucideShieldCheck],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="consent">
@@ -18,6 +23,15 @@ import { LucideShieldCheck } from '@lucide/angular';
         ><svg lucideShieldCheck></svg
       ></span>
       <h2 id="consent-title">{{ 'documents.consent.title' | transloco }}</h2>
+      @if (data.outdated) {
+        <p class="why">
+          <svg lucideInfo aria-hidden="true"></svg>
+          <span
+            ><b>{{ 'documents.consent.why' | transloco }}</b>
+            {{ 'documents.consent.whatsNew' | transloco }}</span
+          >
+        </p>
+      }
       <p>{{ bodyKey | transloco }}</p>
       <p>{{ 'documents.consent.body2' | transloco }}</p>
       <p class="muted">{{ 'documents.consent.body3' | transloco }}</p>
@@ -56,6 +70,18 @@ import { LucideShieldCheck } from '@lucide/angular';
       background: var(--hh-accent-soft);
       color: var(--hh-accent);
     }
+    .why {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--hh-radius-sm);
+      background: var(--hh-surface-2);
+      font-size: var(--hh-text-sm);
+    }
+    .why svg {
+      flex: none;
+      color: var(--hh-info);
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -66,8 +92,8 @@ import { LucideShieldCheck } from '@lucide/angular';
   `,
 })
 export class ConsentDialogComponent {
-  /** Names the vendor the API is configured with. */
-  protected readonly bodyKey = `documents.consent.body1.${inject<AiProviderDto>(MAT_DIALOG_DATA).provider}`;
+  protected readonly data = inject<ConsentData>(MAT_DIALOG_DATA);
+  protected readonly bodyKey = `documents.consent.body1.${this.data.provider}`;
 
   private readonly ref =
     inject<MatDialogRef<ConsentDialogComponent, boolean>>(MatDialogRef);

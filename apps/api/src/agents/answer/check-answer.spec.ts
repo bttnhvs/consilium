@@ -1,13 +1,9 @@
 import type { SpecialistAnswer } from './answer.schema';
-import {
-  checkAnswer,
-  type CitableDocument,
-  isEmptyAnswer,
-} from './check-answer';
+import { checkAnswer, type Citable, isEmptyAnswer } from './check-answer';
 
 type Finding = SpecialistAnswer['findings'][number];
 
-const documents = new Map<string, CitableDocument>([
+const documents = new Map<string, Citable>([
   [
     'D1',
     {
@@ -15,6 +11,22 @@ const documents = new Map<string, CitableDocument>([
       pages: [
         { pageNo: 1, text: 'Példa Labor Kft.' },
         { pageNo: 2, text: '| Ferritin | 11 L | µg/l | 15–150 |' },
+      ],
+    },
+  ],
+  [
+    'M1',
+    {
+      series: {
+        kind: 'weight',
+        from: new Date('2026-11-28T10:00:00Z'),
+        to: new Date('2026-12-28T10:00:00Z'),
+      },
+      pages: [
+        {
+          pageNo: 1,
+          text: 'average of 9 readings: 63.4 kg\nchange from 2026-12-01 to 2026-12-27: -0.8 kg',
+        },
       ],
     },
   ],
@@ -60,11 +72,37 @@ describe('checkAnswer', () => {
     ]);
   });
 
+  it('checks home measurements the same way, one source per series', () => {
+    const { body, citations, problems } = check({
+      lead: 'Az átlagod 63,4 kg.',
+      findings: [
+        finding({
+          text: 'Az átlag 63,4 kg.',
+          citations: [cite('average of 9 readings: 63.4 kg', 1, 'M1')],
+        }),
+        finding({
+          text: 'Ez 0,8 kg csökkenés.',
+          citations: [
+            cite('change from 2026-12-01 to 2026-12-27: -0.8 kg', 1, 'M1'),
+          ],
+        }),
+        finding({
+          text: 'A legkisebb 61 kg volt.',
+          citations: [cite('average of 9 readings: 63.4 kg', 1, 'M1')],
+        }),
+      ],
+    });
+    expect(body.findings.map((f) => f.refs)).toEqual([[1], [1]]);
+    expect(citations).toHaveLength(1);
+    expect(citations[0]?.series?.kind).toBe('weight');
+    expect(problems).toHaveLength(1);
+  });
+
   it('corrects a wrong page number', () => {
     const { citations } = check({
       findings: [finding({ citations: [cite(undefined, 1)] })],
     });
-    expect(citations[0]?.pageNo).toBe(2);
+    expect(citations[0]).toMatchObject({ pageNo: 2 });
   });
 
   it.each([

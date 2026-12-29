@@ -151,6 +151,23 @@ export interface MeasurementStats {
   highest: MeasurementValues;
 }
 
+/** GET /measurements/series?kind=&from=&to=: what an answer was based on. */
+export const measurementSeriesQuerySchema = z.object({
+  kind: measurementKindSchema,
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
+});
+export type MeasurementSeriesQuery = z.infer<
+  typeof measurementSeriesQuerySchema
+>;
+
+/** Readings of a period that were stored by its end, without deleted ones. */
+export interface MeasurementSeriesDto {
+  /** Newest first. */
+  readings: ReadingDto[];
+  stats: MeasurementStats | null;
+}
+
 export interface MeasurementsDto {
   kind: MeasurementKind;
   days: number;

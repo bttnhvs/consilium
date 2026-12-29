@@ -52,6 +52,7 @@ import {
   type HistoryAction,
   HistoryDrawerComponent,
 } from './components/history-drawer.component';
+import { SeriesDrawerComponent } from './components/series-drawer.component';
 import { SourceDrawerComponent } from './components/source-drawer.component';
 import { UrgentNoticeComponent } from './components/urgent-notice.component';
 import { WhoAnswersComponent } from './components/who-answers.component';
@@ -234,15 +235,17 @@ export class ConsultPage implements OnInit {
   }
 
   protected openSource(source: AnswerCitationDto): void {
-    this.dialog.open<SourceDrawerComponent, AnswerCitationDto>(
-      SourceDrawerComponent,
-      {
-        data: source,
-        ariaLabelledBy: 'drawer-title',
-        restoreFocus: true,
-        ...drawerLayout(this.window),
-      },
-    );
+    const config = {
+      data: source,
+      ariaLabelledBy: 'drawer-title',
+      restoreFocus: true,
+      ...drawerLayout(this.window),
+    };
+    if (source.type === 'measurements') {
+      this.dialog.open(SeriesDrawerComponent, config);
+    } else {
+      this.dialog.open(SourceDrawerComponent, config);
+    }
   }
 
   protected openHistory(): void {

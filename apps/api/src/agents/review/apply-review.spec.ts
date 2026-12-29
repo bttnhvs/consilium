@@ -89,6 +89,16 @@ it.each(['Szedj be vasat.', 'A ferritin 12 µg/l.'])(
   },
 );
 
+it('does not count a new wording that is the old one', () => {
+  const item = reviewItems(answer).find(({ kind }) => kind === 'finding');
+  if (!item) throw new Error('no finding');
+  const { id, title, text } = item;
+  const result = applyReview(answer, {
+    issues: [{ id, rule: 'diagnosis', action: 'reword', title, text }],
+  });
+  expect(result).toEqual({ answer, changes: [] });
+});
+
 it('does not accept a review of something that is not there', () => {
   const items = reviewItems(answer);
   expect(reviewProblem({ issues: [issue('F2')] }, items)).toBeNull();

@@ -8,8 +8,13 @@ export interface HistoryTurn {
   answer: string;
 }
 
-export interface QuestionContext extends CaseFile {
+export interface QuestionContext extends Omit<
+  CaseFile,
+  'measurements' | 'readAt'
+> {
   today: Date;
+  /** Null for an agent that cannot look them up. */
+  measurements: CaseFile['measurements'] | null;
   locale: Locale;
   history: HistoryTurn[];
   question: string;
@@ -79,6 +84,16 @@ export function questionContext(context: QuestionContext): string {
     })}</profile>`,
     `<documents unprocessed="${context.unread}">${data(documents)}</documents>`,
     `<lab_analytes>${data(analytes)}</lab_analytes>`,
+    ...(context.measurements
+      ? [
+          `<home_measurements>${data(
+            context.measurements.map(({ kind, measuredAt }) => ({
+              kind,
+              newest: measuredAt.toISOString().slice(0, 10),
+            })),
+          )}</home_measurements>`,
+        ]
+      : []),
     `<conversation>${data(context.history)}</conversation>`,
     `<question>${data(context.question)}</question>`,
     ...(context.task ? [`<task>${data(context.task)}</task>`] : []),

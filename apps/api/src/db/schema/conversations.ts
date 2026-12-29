@@ -4,6 +4,7 @@ import type {
   AnswerStep,
   ConsultMode,
   FailureKind,
+  MeasurementKind,
   ReviewChange,
   UrgentKind,
 } from '@consilium/shared';
@@ -104,15 +105,24 @@ export const messageCitations = pgTable(
       .references(() => messages.id, { onDelete: 'cascade' }),
     ref: integer('ref').notNull(),
     userId: userId(),
-    documentId: uuid('document_id')
-      .notNull()
-      .references(() => documents.id, { onDelete: 'cascade' }),
-    pageNo: integer('page_no').notNull(),
-    quote: text('quote').notNull(),
+    documentId: uuid('document_id').references(() => documents.id, {
+      onDelete: 'cascade',
+    }),
+    pageNo: integer('page_no'),
+    quote: text('quote'),
+    /** Instead of a document: home measurements of a period, never copied. */
+    measurementKind: text('measurement_kind').$type<MeasurementKind>(),
+    periodFrom: timestamp('period_from', { withTimezone: true }),
+    periodTo: timestamp('period_to', { withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.messageId, t.ref] }),
     index('message_citations_document_idx').on(t.documentId),
+    check(
+      'message_citations_source_check',
+      sql`(${t.documentId} is not null and ${t.pageNo} is not null and ${t.quote} is not null and ${t.measurementKind} is null)
+        or (${t.documentId} is null and ${t.quote} is null and ${t.measurementKind} is not null and ${t.periodFrom} is not null and ${t.periodTo} is not null)`,
+    ),
   ],
 );
 

@@ -230,16 +230,18 @@
       "cancel": "Mégse"
     },
     "consent": {
-      "title": "Mielőtt az AI a leleteiddel dolgozik",
+      "title": "Mielőtt az AI az adataiddal dolgozik",
       "body1": {
-        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek.",
-        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
+        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek és mérések.",
+        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek és mérések. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
         "fake": "Fejlesztői mód: semmi nem kerül külső szolgáltatóhoz, a kinyert adatok és a válaszok előre megírt mintaadatok lesznek."
       },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltató csak az adott feladathoz szükséges tartalmat kapja meg.",
       "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. Ha a szolgáltató vagy a küldött adatok köre változik, újra megkérdezünk.",
       "accept": "Elfogadom",
-      "decline": "Most nem"
+      "decline": "Most nem",
+      "why": "Miért kérdezzük újra?",
+      "whatsNew": "A szakértők mostantól a méréseidet is látják."
     },
     "delete": {
       "title": "Törlöd a dokumentumot?",
@@ -553,7 +555,7 @@
     }
   },
   "consult": {
-    "lead": "Az AI-szakértők a leleteidből válaszolnak, és minden állítás mellé odateszik a forrást.",
+    "lead": "Az AI-szakértők a leleteidből és a méréseidből válaszolnak, és minden állítás mellé odateszik a forrást.",
     "new": "Új beszélgetés",
     "yourQuestion": "A kérdésed:",
     "busy": "Még készül a válasz egy másik kérdésedre. Várd meg, aztán küldd el ezt is.",
@@ -655,15 +657,16 @@
       "get_document": "Lelet adatai: {{detail}}",
       "get_document_pages": "Lelet szövege: {{detail}}",
       "get_lab_trend": "Labortrend: {{detail}}",
-      "get_medications": "Gyógyszerlista"
+      "get_medications": "Gyógyszerlista",
+      "get_measurements": "Mérések: {{detail}}"
     },
     "answer": {
       "label": "Válasz",
-      "role": "AI-ágens, a leleteid alapján",
-      "general": "Általános ismeret, nem a leleteidből",
+      "role": "AI-ágens, a saját adataid alapján",
+      "general": "Általános ismeret, nem a saját adataidból",
       "profile": "A profilodból",
       "questions": "Kérdések az orvosodhoz",
-      "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg a leletekben.",
+      "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg az adataid között.",
       "basedOn": "{{names}} válasza alapján",
       "parts": "Amit a szakértők mondtak",
       "partNote": "{{findings}} megállapítás, {{sources}} forrás",
@@ -674,7 +677,13 @@
       "deleted": "A forrást törölted",
       "quote": "A leletben ez áll",
       "document": "Teljes dokumentum",
-      "fileError": "Az idézetet így is látod. Próbáld újra pár perc múlva."
+      "fileError": "Az idézetet így is látod. Próbáld újra pár perc múlva.",
+      "openSeries": "Forrás: {{kind}}, utolsó {{days}} nap. Megnyitás",
+      "seriesDeleted": "A méréseket törölted",
+      "series": "Saját méréseid",
+      "seriesNote": "Ezekből a mérésekből dolgozott a szakértő:",
+      "calculated": "Az átlagot a program számolja, nem az AI.",
+      "chart": "Grafikon"
     },
     "history": {
       "title": "Korábbi beszélgetések",

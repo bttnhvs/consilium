@@ -3,8 +3,10 @@ import {
   type AnswerStep,
   type ConsultTool,
   isoDateSchema,
+  isVeryHighPressure,
   type LabPointDto,
   type Locale,
+  measurementKinds,
   type MedicationDto,
   SEARCH_QUERY_MAX_LENGTH,
 } from '@consilium/shared';
@@ -13,10 +15,14 @@ import type { DocumentRow } from '../../db/schema';
 import { DocumentPagesRepository } from '../../modules/documents/document-pages.repository';
 import { effectiveField } from '../../modules/documents/documents.mapper';
 import { LabsService } from '../../modules/labs/labs.service';
+import { MeasurementsService } from '../../modules/measurements/measurements.service';
+import { DAY_MS } from '../../modules/measurements/summary';
 import { fold } from '../../modules/search/query-words';
 import { SearchService } from '../../modules/search/search.service';
 import { plainText } from '../../modules/search/snippet';
 import type { LlmTool } from '../../providers/llm/llm.types';
+import type { Citable } from '../answer/check-answer';
+import { measurementLines } from './measurement-lines';
 
 export type AgentToolName = Exclude<ConsultTool, 'context'>;
 
@@ -27,6 +33,10 @@ export interface ToolContext {
   /** Documents the model may read, by the short id it knows them by. */
   documents: ReadonlyMap<string, DocumentRow>;
   medications: readonly MedicationDto[];
+  /** Measurement periods end here, the same for every specialist. */
+  now: Date;
+  /** Measurement series the model has seen in this run and may cite. */
+  series: Map<string, Citable>;
   onStep(step: AnswerStep): void;
 }
 
@@ -42,6 +52,10 @@ const MAX_PASSAGES = 8;
 const MAX_PAGES = 4;
 const MAX_PAGE_CHARS = 8_000;
 const MAX_POINTS = 24;
+
+/** The same advice the app shows by itself after such a reading. */
+const VERY_HIGH_NOTE =
+  'The newest reading is very high (180/110 or above). Set attention for it. Say that it is worth resting for five minutes and measuring again, talking to a doctor today if it stays that high, and calling 112 with chest pain, shortness of breath, weakness, or trouble with speech or sight.';
 
 const doc = z.string().check(z.describe('Document id, e.g. "D1"'));
 const day = z.optional(isoDateSchema.check(z.describe('YYYY-MM-DD')));
@@ -61,6 +75,7 @@ export class AgentTools {
     private readonly search: SearchService,
     private readonly labs: LabsService,
     private readonly pages: DocumentPagesRepository,
+    private readonly measurements: MeasurementsService,
   ) {}
 
   private readonly tools: Record<AgentToolName, AgentTool> = {
@@ -166,6 +181,60 @@ export class AgentTools {
               }),
             ),
           ),
+        };
+      },
+    }),
+    get_measurements: tool({
+      description:
+        'Readings the user took at home: weight, body fat, blood pressure (with pulse) or pulse. Returns lines with the average, the extremes, the change, weekly averages and the newest readings, all calculated by a program, and the id of the series. Cite it with that id as the document, page 1, and one of the lines as the quote.',
+      parameters: z.object({
+        kind: z.enum(measurementKinds),
+        days: z
+          .int()
+          .check(
+            z.minimum(1),
+            z.maximum(365),
+            z.describe('How many days back; 30 unless the question says else'),
+          ),
+      }),
+      run: async (context, { kind, days }) => {
+        context.onStep({ tool: 'get_measurements', detail: kind });
+        const to = context.now;
+        const period = {
+          kind,
+          from: new Date(to.getTime() - days * DAY_MS),
+          to,
+        };
+        const { readings, stats } = await this.measurements.series(
+          context.userId,
+          period,
+        );
+        if (!stats) {
+          return {
+            readings: 0,
+            note: 'No readings in this period. Say so in the lead and in "missing"; make no finding of it.',
+          };
+        }
+        const lines = measurementLines(
+          kind,
+          readings,
+          stats,
+          to,
+          context.locale,
+        );
+        const id = `M${context.series.size + 1}`;
+        context.series.set(id, {
+          series: period,
+          pages: [{ pageNo: 1, text: lines.join('\n') }],
+        });
+        const [newest] = readings;
+        return {
+          series: id,
+          readings: stats.count,
+          lines,
+          ...(newest && isVeryHighPressure(newest.values)
+            ? { note: VERY_HIGH_NOTE }
+            : {}),
         };
       },
     }),

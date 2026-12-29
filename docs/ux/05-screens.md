@@ -309,7 +309,7 @@ The sentence about questions names the medication list: "…és amikor kérdezel
 
 - The GP, dietitian, cardiologist and physiotherapist see measurements; their first-question text says so.
 - **Citation:** the tab with the `info` edge and the activity icon, "Vérnyomás, utolsó 30 nap". It opens the source drawer: average, number of readings and highest, then the readings the specialist worked from, and "Grafikon". The numbers are calculated by code, not by the model.
-- A deleted reading disappears from the drawer; if none is left, the tab says "A méréseket törölted".
+- A deleted reading disappears from the drawer; if none is left, the tab says "A méréseket törölted". Readings added after the answer do not appear in it.
 
 ---
 

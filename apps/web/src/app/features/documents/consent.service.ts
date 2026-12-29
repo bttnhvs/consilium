@@ -1,16 +1,20 @@
 import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { AI_CONSENT_VERSION, type AiProviderDto } from '@consilium/shared';
+import { AI_CONSENT_VERSION } from '@consilium/shared';
 import { firstValueFrom } from 'rxjs';
 import { toClientError } from '../../core/api/api-error';
 import { AuthStore } from '../../core/auth/auth.store';
 import { DocumentsApi } from '../../core/documents/documents.api';
 import { ToastService } from '../../shared/ui/toast/toast.service';
-import { ConsentDialogComponent } from './components/consent-dialog.component';
+import {
+  type ConsentData,
+  ConsentDialogComponent,
+} from './components/consent-dialog.component';
 
 /**
  * Consent to send document content to the configured AI provider. Asked
- * before the first upload and again when the provider changes.
+ * before the first upload or question, and again when the provider or what
+ * is sent changes.
  */
 @Injectable({ providedIn: 'root' })
 export class ConsentService {
@@ -25,7 +29,10 @@ export class ConsentService {
       return true;
     }
     try {
-      const data = await this.api.aiProvider();
+      const data = {
+        ...(await this.api.aiProvider()),
+        outdated: this.auth.user()?.aiConsentOutdated ?? false,
+      };
       if (!(await this.ask(data))) {
         return false;
       }
@@ -41,10 +48,10 @@ export class ConsentService {
     }
   }
 
-  private async ask(data: AiProviderDto): Promise<boolean> {
+  private async ask(data: ConsentData): Promise<boolean> {
     const accepted = await firstValueFrom(
       this.dialog
-        .open<ConsentDialogComponent, AiProviderDto, boolean>(
+        .open<ConsentDialogComponent, ConsentData, boolean>(
           ConsentDialogComponent,
           {
             data,

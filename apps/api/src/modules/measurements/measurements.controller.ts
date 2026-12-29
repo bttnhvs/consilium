@@ -24,6 +24,9 @@ import {
   type MeasurementBatch,
   measurementBatchSchema,
   type MeasurementsDto,
+  type MeasurementSeriesDto,
+  type MeasurementSeriesQuery,
+  measurementSeriesQuerySchema,
   type MeasurementsOverviewDto,
   type MeasurementsQuery,
   measurementsQuerySchema,
@@ -53,6 +56,19 @@ export class MeasurementsController {
     query: MeasurementsQuery,
   ): Promise<MeasurementsDto> {
     return this.measurements.list(auth.user.id, query.kind, query.days);
+  }
+
+  @Get('measurements/series')
+  series(
+    @CurrentAuth() auth: RequestAuth,
+    @Query(new ZodValidationPipe(measurementSeriesQuerySchema))
+    { kind, from, to }: MeasurementSeriesQuery,
+  ): Promise<MeasurementSeriesDto> {
+    return this.measurements.series(auth.user.id, {
+      kind,
+      from: new Date(from),
+      to: new Date(to),
+    });
   }
 
   @Get('measurements/overview')

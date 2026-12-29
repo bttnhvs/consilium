@@ -9,7 +9,7 @@ import type {
 } from '@consilium/shared';
 import { withTimeout } from '../common/with-timeout';
 import { LlmUnavailableError } from '../providers/llm/llm.types';
-import type { VerifiedCitation } from './answer/check-answer';
+import type { VerifiedCitation } from './answer/citations';
 import { CaseFiles } from './case-file';
 import { SafetyReviewer } from './review/safety-reviewer';
 import { type Assignment, Router } from './router/router';

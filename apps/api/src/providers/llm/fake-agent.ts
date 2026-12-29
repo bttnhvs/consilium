@@ -33,6 +33,20 @@ function findLine(request: LlmRequest): FoundLine | null {
   return null;
 }
 
+/** The first line of the measurement series a tool returned. */
+function findSeries(request: LlmRequest): FoundLine | null {
+  for (const turn of request.turns ?? []) {
+    if (turn.kind !== 'tool_results') continue;
+    for (const { result } of turn.results) {
+      const lines = result['lines'];
+      if (typeof result['series'] === 'string' && Array.isArray(lines)) {
+        return { doc: result['series'], page: 1, quote: String(lines[0]) };
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Plays an agent without a model: looks up ferritin, then answers with the
  * line it found, so tools, source check and screens can be tried for free.
@@ -58,6 +72,23 @@ export class FakeAgent {
       question.toLowerCase().includes(FAKE_PART_FAILURE)
     ) {
       throw new LlmUnavailableError('simulated');
+    }
+    const pressure =
+      /vérnyom/i.test(question) &&
+      request.tools?.some(({ name }) => name === 'get_measurements');
+    if (pressure) {
+      return request.turns?.length
+        ? { output: pressureAnswer(findSeries(request)) }
+        : {
+            output: null,
+            toolCalls: [
+              {
+                id: 'fake-0',
+                name: 'get_measurements',
+                args: { kind: 'blood_pressure', days: 30 },
+              },
+            ],
+          };
     }
     if (!request.turns?.length) {
       const calls = [
@@ -120,4 +151,27 @@ export class FakeAgent {
       urgent: false,
     };
   }
+}
+
+function pressureAnswer(line: FoundLine | null): SpecialistAnswer {
+  const average = /(\d+\/\d+) (?:mmHg|Hgmm)/.exec(line?.quote ?? '')?.[1];
+  return {
+    lead: line
+      ? 'MINTAVÁLASZ: az otthoni vérnyomásméréseid átlagát látod.'
+      : 'MINTAVÁLASZ: az elmúlt 30 napban nincs otthoni vérnyomásmérésed.',
+    findings: line
+      ? [
+          {
+            title: 'Otthoni átlag',
+            text: `Az elmúlt 30 napban a vérnyomásod átlaga ${average} Hgmm volt.`,
+            basis: 'documents',
+            attention: false,
+            citations: [line],
+          },
+        ]
+      : [],
+    missing: line ? [] : ['Otthoni vérnyomásmérés az elmúlt 30 napból.'],
+    questions: ['Megfelelőek-e nálam ezek az otthoni értékek?'],
+    urgent: false,
+  };
 }

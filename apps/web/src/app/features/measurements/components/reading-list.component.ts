@@ -35,7 +35,7 @@ import { isHigher, mainText } from '../measurement-view';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ul class="panel rows">
+    <ul class="panel rows" [class.plain]="!deletable()">
       @for (item of items(); track item.id) {
         <li>
           <div class="reading">
@@ -100,6 +100,9 @@ import { isHigher, mainText } from '../measurement-view';
       margin: 0;
       padding: 4px 8px 4px 16px;
       list-style: none;
+    }
+    .plain {
+      padding-right: 16px;
     }
     li {
       display: flex;

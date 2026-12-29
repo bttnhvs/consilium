@@ -20,7 +20,7 @@ import {
   lt,
   sql,
 } from 'drizzle-orm';
-import type { VerifiedCitation } from '../../agents/answer/check-answer';
+import type { VerifiedCitation } from '../../agents/answer/citations';
 import { DB, type Database } from '../../db/database.module';
 import {
   type ConversationRow,
@@ -51,6 +51,11 @@ export interface FinishedAnswer {
   urgent: UrgentKind | null;
   durationMs: number;
 }
+
+type NewCitation = Omit<
+  typeof messageCitations.$inferInsert,
+  'userId' | 'messageId'
+>;
 
 /** Why a question cannot start now. */
 export type Refusal = 'busy' | 'limit' | 'not_found';
@@ -138,6 +143,9 @@ export class ConversationsRepository {
         ref: messageCitations.ref,
         page: messageCitations.pageNo,
         quote: messageCitations.quote,
+        kind: messageCitations.measurementKind,
+        from: messageCitations.periodFrom,
+        to: messageCitations.periodTo,
         documentId: documents.id,
         title: documents.title,
         originalName: documents.originalName,
@@ -146,11 +154,16 @@ export class ConversationsRepository {
         institution: documents.institution,
       })
       .from(messageCitations)
-      .innerJoin(documents, eq(documents.id, messageCitations.documentId))
+      .leftJoin(
+        documents,
+        and(
+          eq(documents.id, messageCitations.documentId),
+          eq(documents.userId, userId),
+        ),
+      )
       .where(
         and(
           eq(messageCitations.userId, userId),
-          eq(documents.userId, userId),
           inArray(messageCitations.messageId, messageIds),
         ),
       )
@@ -269,10 +282,12 @@ export class ConversationsRepository {
           durationMs: answer.durationMs,
         })
         .returning({ id: messages.id });
-      const cited = [...new Set(answer.citations.map((c) => c.documentId))];
-      if (!message || cited.length === 0) {
+      if (!message || answer.citations.length === 0) {
         return true;
       }
+      const cited = [
+        ...new Set(answer.citations.flatMap((c) => c.documentId ?? [])),
+      ];
       // A document deleted during the run leaves a source without a quote,
       // the same as one deleted later. The lock holds off a delete until then.
       const present = new Set(
@@ -286,7 +301,24 @@ export class ConversationsRepository {
             .for('key share')
         ).map(({ id }) => id),
       );
-      const rows = answer.citations.filter((c) => present.has(c.documentId));
+      const rows = answer.citations.flatMap((c): NewCitation[] => {
+        if (c.series) {
+          // Only the period: the readings are looked up when it is shown.
+          const { kind, from, to } = c.series;
+          return [
+            {
+              ref: c.ref,
+              measurementKind: kind,
+              periodFrom: from,
+              periodTo: to,
+            },
+          ];
+        }
+        const { ref, documentId, pageNo, quote } = c;
+        return present.has(documentId)
+          ? [{ ref, documentId, pageNo, quote }]
+          : [];
+      });
       if (rows.length > 0) {
         await tx
           .insert(messageCitations)

@@ -1,21 +1,53 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
 } from '@angular/core';
 import type { AnswerCitationDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideFileText } from '@lucide/angular';
+import { LucideActivity, LucideFileText } from '@lucide/angular';
 import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
 
 /** The source of a statement; opens the source panel. */
 @Component({
   selector: 'hh-citation',
-  imports: [TranslocoPipe, HuDatePipe, LucideFileText],
+  imports: [TranslocoPipe, HuDatePipe, LucideActivity, LucideFileText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (citation(); as c) {
+    @if (series(); as s) {
+      @if (s.count) {
+        <button
+          class="cite series"
+          type="button"
+          [attr.aria-label]="
+            'consult.source.openSeries'
+              | transloco
+                : {
+                    kind: ('measurements.kind.' + s.kind | transloco),
+                    days: s.days,
+                  }
+          "
+          (click)="opened.emit(s)"
+        >
+          <svg lucideActivity [size]="16" aria-hidden="true"></svg>
+          <span class="t">{{
+            'measurements.chartTitle'
+              | transloco
+                : {
+                    kind: ('measurements.kind.' + s.kind | transloco),
+                    days: s.days,
+                  }
+          }}</span>
+        </button>
+      } @else {
+        <span class="cite gone">
+          <svg lucideActivity [size]="16" aria-hidden="true"></svg>
+          {{ 'consult.source.seriesDeleted' | transloco }}
+        </span>
+      }
+    } @else if (document(); as c) {
       <button
         class="cite"
         type="button"
@@ -69,6 +101,9 @@ import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
     button.cite:hover {
       background: var(--hh-accent-soft);
     }
+    .series {
+      border-left-color: var(--hh-info);
+    }
     svg {
       flex: none;
     }
@@ -99,4 +134,13 @@ export class CitationComponent {
   /** Null: the document was deleted. */
   readonly citation = input.required<AnswerCitationDto | null>();
   readonly opened = output<AnswerCitationDto>();
+
+  protected readonly document = computed(() => {
+    const citation = this.citation();
+    return citation?.type === 'document' ? citation : null;
+  });
+  protected readonly series = computed(() => {
+    const citation = this.citation();
+    return citation?.type === 'measurements' ? citation : null;
+  });
 }

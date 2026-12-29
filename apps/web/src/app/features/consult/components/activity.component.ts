@@ -8,7 +8,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import type { AnswerDto, ReviewChange } from '@consilium/shared';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideCheck,
   LucideChevronDown,
@@ -19,6 +19,7 @@ import {
   LucideTriangleExclamationPoint,
 } from '@lucide/angular';
 import { AgentsService } from '../../../core/agents/agents.service';
+import { LanguageService } from '../../../core/i18n/language.service';
 import { HuNumberPipe } from '../../../shared/ui/format/hu-date.pipe';
 import { SpecialistCapComponent } from '../../../shared/ui/specialist-cap/specialist-cap.component';
 import {
@@ -57,15 +58,30 @@ export class ActivityComponent {
   readonly live = input<ActivityRow[] | null>(null);
 
   private readonly agents = inject(AgentsService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly locale = inject(LanguageService).locale;
 
   protected readonly rows = computed(() => {
+    this.locale();
     const answer = this.answer();
     const rows = answer
       ? answerRows(answer)
       : (this.live() ?? firstRows(this.asked()));
     return rows.map((row) => {
       const agent = this.agents.find(row.id);
-      return { ...row, name: agent?.name ?? '', color: agent?.color ?? null };
+      const steps = row.steps.map(({ tool, detail }) => ({
+        tool,
+        detail:
+          tool === 'get_measurements'
+            ? this.transloco.translate<string>(`measurements.kind.${detail}`)
+            : detail,
+      }));
+      return {
+        ...row,
+        steps,
+        name: agent?.name ?? '',
+        color: agent?.color ?? null,
+      };
     });
   });
   /** Names the router chose; empty until it has. */

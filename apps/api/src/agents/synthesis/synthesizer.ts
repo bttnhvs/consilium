@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AnswerBody } from '@consilium/shared';
 import { LlmService } from '../../providers/llm/llm.service';
-import type { VerifiedCitation } from '../answer/check-answer';
+import type { VerifiedCitation } from '../answer/citations';
 import { data, LANGUAGE } from '../question-context';
 import type { SpecialistRun } from '../specialist-runner';
 import { findSpecialist } from '../specialists';

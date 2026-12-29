@@ -36,7 +36,7 @@ Input: `run: AgentRunView` built from SSE events. One row for the router, one pe
 Blocks in this order: author line (GP summary or the single specialist), lead sentence, findings (each with a left bar, amber when out of range, and citation tabs), what is missing, one collapsible section per specialist, "Kérdések az orvosodhoz" list. In a consilium each finding ends with the name of the specialist (`.said`: colour square and name). `aria-live="polite"`. Prototype: `.answer`, `details.spec`, `.doctor-qs`.
 
 ### General-knowledge marker: `hh-general-note`
-A grey tag "Általános ismeret, nem a leleteidből" placed before any statement the agent could not cite. Prototype: `.general-note`.
+A grey tag "Általános ismeret, nem a saját adataidból" placed before any statement the agent could not cite. Prototype: `.general-note`.
 
 ### Urgent notice: `hh-urgent-notice`
 Red bordered banner with `role="alert"`, always the first block of an answer when the safety check flags emergency signs. Text names the action first ("hívd a 112-t"). Not dismissible. Prototype: `.urgent`.

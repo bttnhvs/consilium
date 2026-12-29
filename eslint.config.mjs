@@ -53,6 +53,12 @@ const eslintConfig = [
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    // Health data must not reach the log; the logger is for ids and metrics.
+    files: ['**/src/**/*.ts'],
+    ignores: ['**/src/eval/**'],
+    rules: { 'no-console': 'error' },
+  },
 ];
 
 export default eslintConfig;

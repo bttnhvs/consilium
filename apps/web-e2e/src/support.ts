@@ -87,7 +87,7 @@ export async function uploadFirstDocument(page: Page): Promise<void> {
 
   // First upload asks for consent to send content to the AI provider.
   const consent = page.getByRole('dialog', {
-    name: 'Mielőtt az AI a leleteiddel dolgozik',
+    name: 'Mielőtt az AI az adataiddal dolgozik',
   });
   await expect(consent.getByText('Fejlesztői mód')).toBeVisible();
   await consent.getByRole('button', { name: 'Elfogadom' }).click();
@@ -105,4 +105,33 @@ export async function openConversations(page: Page): Promise<Locator> {
     return page.getByRole('dialog', { name: 'Korábbi beszélgetések' });
   }
   return page.getByRole('region', { name: 'Korábbi beszélgetések' });
+}
+
+/** Stores a blood pressure reading of the signed-in user, as if typed in. */
+export async function addPressure(
+  page: Page,
+  systolic: number,
+  diastolic: number,
+  daysAgo = 0,
+): Promise<void> {
+  const status = await page.evaluate(
+    async (values) => {
+      const { ago, ...pressure } = values;
+      const response = await fetch('/api/v1/measurements', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          measuredAt: new Date(Date.now() - ago - 60_000).toISOString(),
+          values: pressure,
+        }),
+      });
+      return response.status;
+    },
+    {
+      bp_systolic: systolic,
+      bp_diastolic: diastolic,
+      ago: daysAgo * 86_400_000,
+    },
+  );
+  expect(status).toBe(204);
 }

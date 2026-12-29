@@ -11,7 +11,7 @@ import { Clock } from '../../common/clock';
 import { ApiException } from '../../common/errors/api.exception';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import type { UserRow } from '../../db/schema';
-import { consentAt } from './ai-consent';
+import { consentAt, consentOutdated } from './ai-consent';
 import type { IssuedSession, RequestAuth } from './auth.types';
 import { PasswordService } from './password.service';
 import { generateSessionToken, hashSessionToken } from './session-token';
@@ -40,6 +40,7 @@ export function toUserDto(row: UserRow, provider: AiProvider): UserDto {
     locale: row.locale,
     isDemo: row.isDemo,
     aiConsentAt: consentAt(row, provider)?.toISOString() ?? null,
+    aiConsentOutdated: consentOutdated(row, provider),
   };
 }
 

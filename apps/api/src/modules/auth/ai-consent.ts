@@ -16,3 +16,12 @@ export function consentAt(
     ? row.aiConsentAt
     : null;
 }
+
+/** The user agreed to the same provider, but to an older text. */
+export const consentOutdated = (
+  row: ConsentColumns,
+  provider: AiProvider,
+): boolean =>
+  row.aiConsentAt !== null &&
+  row.aiConsentProvider === provider &&
+  row.aiConsentVersion !== AI_CONSENT_VERSION;
