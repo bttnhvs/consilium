@@ -124,8 +124,9 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `document_pages` | document\_id, user\_id, page\_no, image\_key, text | Oldalankénti átírt szöveg. A `user_id` ismétlődik, hogy minden lekérdezés közvetlenül szűrhessen rá. |
 | `document_chunks` | document\_id, user\_id, page\_no, chunk\_no, content, embedding (vector(768)), embedding\_model, tsv (tsvector, generált) | A keresés egysége; HNSW index az embeddingen, GIN a tsv-n. Az `embedding` üres, ha nem készülhetett el (nincs hozzájárulás, elfogyott a keret); ilyenkor a darab szó szerint kereshető, és egy külön feladat pótolja. |
 | `lab_results` | document\_id, position, analyte\_key, value\_num, value\_text, unit, ref\_low, ref\_high, flag, printed\_name, printed\_value, printed\_unit, page\_no, confidence | Az `analyte_key` normalizált név, ettől lesz trend. Az érték és a tartomány a trend mértékegységében áll, a `printed_*` a lelet eredetije. A dátum a dokumentumé, ezért a javított dátum azonnal érvényes. |
-| `measurements` | metric, value, unit, measured\_at, source, connection\_id, external\_id | Egyedi kulcs: (user\_id, source, external\_id), így az újraszinkron nem duplikál. |
-| `device_connections` | provider, access\_token\_enc, refresh\_token\_enc, expires\_at, scopes, status, last\_sync\_at | A tokenek alkalmazásszinten titkosítva. |
+| `measurements` | metric, value, unit, measured\_at, source, device, external\_id, import\_id | Egyedi kulcs: (user\_id, source, external\_id, metric), így az újraszinkron nem duplikál. Egy mérés sorai (szisztolés, diasztolés, pulzus) közös `external_id`-t kapnak. A törölt szinkronizált mérés sora érték nélkül megmarad, hogy a következő szinkron ne hozza vissza. |
+| `measurement_imports` | file\_name | Egy CSV-import; törlése a belőle származó méréseket is törli. Magát a fájlt nem tároljuk. |
+| `device_connections` | provider, last\_sync\_at | Felhasználónként és szolgáltatónként egy. A Health Connecthez nem kell token; ha később felhő-API-s gyártó jön, a tokenek oszlopai alkalmazásszinten titkosítva kerülnek ide. |
 | `photos` | body\_area, taken\_at, storage\_key, note, series\_id | Fotónapló; a `series_id` köti össze ugyanazt az elváltozást. |
 | `symptom_entries` | entry\_date, text, tags, severity |  |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
@@ -140,7 +141,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 ### A `measurements.metric` értékei
 
-`weight_kg`, `body_fat_pct`, `muscle_mass_kg`, `bmi`, `bp_systolic`, `bp_diastolic`, `heart_rate`, `resting_heart_rate`, `spo2`, `temperature_c`, `glucose_mmol`, `steps`, `sleep_minutes`, `hrv_ms`. Egy vérnyomásmérés három sor (szisztolés, diasztolés, pulzus) azonos `measured_at` értékkel és közös `external_id` előtaggal.
+`weight_kg`, `body_fat_pct`, `muscle_mass_kg`, `bmi`, `bp_systolic`, `bp_diastolic`, `heart_rate`, `resting_heart_rate`, `spo2`, `temperature_c`, `glucose_mmol`, `steps`, `sleep_minutes`, `hrv_ms`. Egy vérnyomásmérés három sor (szisztolés, diasztolés, pulzus) azonos `measured_at` értékkel és `external_id`-val. A 6. fázis az első öt otthoni értéket kezeli (testsúly, testzsír, szisztolés, diasztolés, pulzus).
 
 ### A `documents.doc_type` értékei
 
@@ -316,7 +317,7 @@ Háttérben futó, automatikus szinkron későbbi bővítés. Ha az appot a Play
 
 ### A szolgáltatói interfész
 
-A backend oldalon minden adatforrás egy `MeasurementProvider`: `health_connect`, `manual`, `import`, később akár `withings` vagy `apple_health`. Mindegyik egységes `Measurement[]` listát ad át, a mentés és a duplikátumszűrés közös kód. Felhő-API-val rendelkező gyártó (pl. a Withings, amelynek nyilvános, OAuth2-es API-ja van: [referencia](https://developer.withings.com/llms.md)) később egy új osztályként vehető fel, a többi réteg érintetlen.
+A backend oldalon minden adatforrás (`health_connect`, `manual`, `import`, később akár `withings` vagy `apple_health`) ugyanazt az egységes `NewReading[]` listát adja át, a mentés és a duplikátumszűrés közös kód. Felhő-API-val rendelkező gyártó (pl. a Withings, amelynek nyilvános, OAuth2-es API-ja van: [referencia](https://developer.withings.com/llms.md)) később egy új osztályként vehető fel, a többi réteg érintetlen.
 
 ## API terv
 
@@ -339,11 +340,12 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 |  | `GET /documents/events` (SSE) | Feldolgozási állapotváltozások: `document.status` esemény `{ documentId, status, processingStep, processedPages, pageCount, failureCode }`, 25 másodpercenként `ping`. Csak azonosítók és állapot, dokumentumtartalom soha. |
 | Keresés | `GET /search?q=&type=&specialty=&from=&to=` | Hibrid keresés. Dokumentumonként egy találat a legjobb részlettel: `{ mode, items, countsByType }`; a részlet `{ text, match }` darabokból áll, nem HTML-ből. |
 | Labor | `GET /labs/analytes`, `GET /labs/trend?analyte=` | Elérhető laborelemek és egy elem idősora. |
-| Mérések | `GET /measurements?metric=&from=&to=&bucket=` | Nyers vagy átlagolt idősor. |
+| Mérések | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
+|  | `GET /measurements/overview` | A legutóbbi érték fajtánként, az irányítópultnak. |
 |  | `POST /measurements`, `DELETE /measurements/:id` | Kézi bevitel. |
-|  | `POST /measurements/import` | Fájlimport (CSV). A /measurements/batch végpont az androidos app Health Connect szinkronját fogadja. |
-| Eszközök | `GET /devices`, `GET /devices/:provider/connect`, `GET /devices/:provider/callback` | Kapcsolatok és OAuth-folyamat. |
-|  | `POST /devices/:id/sync`, `DELETE /devices/:id` | Kézi szinkron, leválasztás. |
+|  | `POST /measurements/import/preview`, `POST /measurements/import`, `DELETE /measurements/imports/:id` | CSV-import (`multipart`, legfeljebb 2 MB): az előnézet nem ment semmit, a fájlt egyik sem tárolja. |
+|  | `POST /measurements/batch` | Az androidos app Health Connect szinkronja, kérésenként legfeljebb 200 mérés. |
+| Eszközök | `GET /devices`, `DELETE /devices/:id` | A telefon utolsó szinkronja és a korábbi importok; leválasztás (a mérések megmaradnak). OAuth-folyamat csak felhő-API-s gyártóhoz kell majd. |
 |  | `POST /webhooks/:provider` | Gyártói értesítés fogadása, aláírás-ellenőrzéssel. |
 | Ágensek | `GET /agents` | Szakértők listája a registryből. |
 | Beszélgetés | `GET/POST /conversations`, `GET/DELETE /conversations/:id` | Beszélgetések kezelése. Létrehozáskor `mode` (`consilium` vagy `single`) és `specialistId`; ez a beszélgetés végéig nem változik. A lista a mai hátralévő kérdésszámot is adja. |
@@ -474,7 +476,7 @@ Kész, ha a hat kulcsképernyő prototípusát mobilon és asztali nézetben vé
 | 3 | Strukturált adatok | Laboreredmények normalizálása, labortrend grafikon, idővonal, egészségprofil | Két különböző laborból származó azonos elem egy trendvonalon jelenik meg. |
 | 4 | Egyágensű chat | Beszélgetések, a háziorvos ágens eszközökkel, SSE streamelés, hivatkozás-chipek, lelet-fordító | A válasz minden adatállítása mellett kattintható forrás van. |
 | 5 | Multi-agent | Registry, router, párhuzamos szakértők, összegző, biztonsági ellenőr, aktivitás panel, `agent_runs`, gyógyszerlista | Egy összetett kérdésre legalább két szakértő dolgozik láthatóan, a válasz megnevezi őket; a tiltott tanácsot az ellenőr megfogja. |
-| 6 | Mérések és eszközök | Kézi bevitel, grafikonok, fájlimport, `MeasurementProvider`, Capacitor Android app Health Connect szinkronnal (Omron, Xiaomi) | Egy új mérés az eszközről kézi beavatkozás nélkül megjelenik, és az ágensek látják. |
+| 6 | Mérések és eszközök | Kézi bevitel, grafikonok, fájlimport, Capacitor Android app Health Connect szinkronnal (Omron, Xiaomi) | Egy új mérés az eszközről kézi beavatkozás nélkül megjelenik, és az ágensek látják. |
 | 7 | Proaktív funkciók | Észrevételek, heti összefoglaló, emlékeztetők, vizit-felkészítő PDF, fotónapló, tünetnapló, rehabilitációs terv | Új lelet feltöltése után magától megjelenik egy „mi változott” észrevétel. |
 | 8 | Portfólió-kész | Demo mód és seed, kétnyelvű felület, megosztás, export, sürgősségi kártya, élesítés, README architektúra-ábrával, rövid bemutató videó | Egy idegen a linkre kattintva bejelentkezés nélkül végig tudja próbálni a demót. |
 

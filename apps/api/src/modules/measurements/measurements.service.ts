@@ -1,0 +1,284 @@
+import { randomUUID } from 'node:crypto';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import {
+  type BatchResultDto,
+  type DevicesDto,
+  type ImportOptions,
+  type ImportPreviewDto,
+  type ImportResultDto,
+  isVeryHighPressure,
+  KIND_METRIC,
+  type MeasurementBatch,
+  type MeasurementKind,
+  measurementKinds,
+  type MeasurementsDto,
+  type MeasurementsOverviewDto,
+  type ReadingDto,
+  type ReadingInput,
+} from '@consilium/shared';
+import { Clock } from '../../common/clock';
+import { ApiException } from '../../common/errors/api.exception';
+import { MeasurementsRepository } from './measurements.repository';
+import { parseImport, type ParsedImport } from './parse-import';
+import { decodeText } from './read-csv';
+import {
+  type NewReading,
+  roundValues,
+  toReadings,
+  valueKeys,
+} from './readings';
+import { DAY_MS, mainValue, summarize, weeklyAverage } from './summary';
+
+const OVERVIEW_DAYS = 30;
+const SHOWN_PROBLEMS = 5;
+const SAMPLE = 3;
+
+export interface ImportFile {
+  buffer: Buffer;
+  originalName: string;
+}
+
+@Injectable()
+export class MeasurementsService {
+  constructor(
+    private readonly repository: MeasurementsRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async list(
+    userId: string,
+    kind: MeasurementKind,
+    days: number,
+  ): Promise<MeasurementsDto> {
+    const now = this.clock.now();
+    const from = daysBefore(now, days);
+    const [readings, pressure, latest, phone] = await Promise.all([
+      // A week more, for the first points of the weekly average.
+      this.readings(userId, kind, daysBefore(from, 7), now),
+      this.readings(userId, 'blood_pressure', daysBefore(now, 1), now),
+      this.repository.latest(userId),
+      this.repository.phone(userId),
+    ]);
+    const shown = readings.filter((r) => r.measuredAt >= from.toISOString());
+    const newest = pressure.find((r) => r.source === 'health_connect');
+    return {
+      kind,
+      days,
+      readings: shown,
+      weekly: weeklyAverage(kind, readings, from),
+      stats: summarize(kind, shown),
+      hasAny: latest.length > 0,
+      lastSyncAt: phone?.lastSyncAt.toISOString() ?? null,
+      veryHigh: newest && isVeryHighPressure(newest.values) ? newest : null,
+    };
+  }
+
+  /** Readings of a kind in a period, newest first. */
+  async readings(
+    userId: string,
+    kind: MeasurementKind,
+    from: Date,
+    to: Date,
+  ): Promise<ReadingDto[]> {
+    return toReadings(
+      await this.repository.list(userId, KIND_METRIC[kind], from, to),
+    );
+  }
+
+  async overview(userId: string): Promise<MeasurementsOverviewDto> {
+    const now = this.clock.now();
+    const from = daysBefore(now, OVERVIEW_DAYS);
+    const latest = await this.repository.latest(userId);
+    const cards = await Promise.all(
+      measurementKinds.map(async (kind) => {
+        const last = latest.find((row) => row.metric === KIND_METRIC[kind]);
+        if (!last) return [];
+        const recent = last.measuredAt >= from;
+        const readings = await this.readings(
+          userId,
+          kind,
+          recent ? from : last.measuredAt,
+          now,
+        );
+        const [newest] = readings;
+        if (!newest) return [];
+        const points = readings.map((r) => mainValue(kind, r)).reverse();
+        const [first] = points;
+        return [
+          {
+            kind,
+            latest: newest,
+            stats: recent ? summarize(kind, readings) : null,
+            change:
+              recent && points.length > 1 && first !== undefined
+                ? Number((mainValue(kind, newest) - first).toFixed(1))
+                : null,
+            points: recent ? points : [],
+          },
+        ];
+      }),
+    );
+    return { cards: cards.flat() };
+  }
+
+  async add(userId: string, input: ReadingInput): Promise<void> {
+    await this.repository.add(userId, 'manual', [
+      {
+        externalId: randomUUID(),
+        measuredAt: new Date(input.measuredAt),
+        device: null,
+        values: roundValues(input.values),
+      },
+    ]);
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    found(await this.repository.remove(userId, id));
+  }
+
+  async sync(userId: string, batch: MeasurementBatch): Promise<BatchResultDto> {
+    const added = await this.repository.add(
+      userId,
+      'health_connect',
+      batch.readings.map((reading) => ({
+        ...reading,
+        measuredAt: new Date(reading.measuredAt),
+        values: roundValues(reading.values),
+      })),
+    );
+    await this.repository.markSynced(userId, this.clock.now());
+    return { added };
+  }
+
+  async previewImport(
+    userId: string,
+    file: ImportFile,
+    options: ImportOptions,
+  ): Promise<ImportPreviewDto> {
+    const parsed = this.parse(file, options);
+    const fresh = await this.newOnly(userId, parsed.readings);
+    return {
+      columns: parsed.columns,
+      dateOrderNeeded: parsed.dateOrderNeeded,
+      dateOrder: parsed.dateOrder,
+      fresh: fresh.length,
+      known: parsed.readings.length - fresh.length,
+      problems: parsed.problems.slice(0, SHOWN_PROBLEMS),
+      problemCount: parsed.problems.length,
+      sample: parsed.readings.slice(0, SAMPLE).map((reading) => ({
+        measuredAt: reading.measuredAt.toISOString(),
+        values: reading.values,
+      })),
+    };
+  }
+
+  async import(
+    userId: string,
+    file: ImportFile,
+    options: ImportOptions,
+  ): Promise<ImportResultDto> {
+    const parsed = this.parse(file, options);
+    if (parsed.dateOrderNeeded && !parsed.dateOrder) {
+      throw new ApiException(
+        HttpStatus.BAD_REQUEST,
+        'bad_request',
+        'The date order of the file is ambiguous',
+      );
+    }
+    const fresh = await this.newOnly(userId, parsed.readings);
+    if (fresh.length === 0) return { imported: 0 };
+    return {
+      imported: await this.repository.addImport(
+        userId,
+        file.originalName.slice(0, 200),
+        fresh,
+      ),
+    };
+  }
+
+  async removeImport(userId: string, id: string): Promise<void> {
+    found(await this.repository.removeImport(userId, id));
+  }
+
+  async devices(userId: string): Promise<DevicesDto> {
+    const [phone, synced, imports] = await Promise.all([
+      this.repository.phone(userId),
+      this.repository.latest(userId, 'health_connect'),
+      this.repository.listImports(userId),
+    ]);
+    return {
+      phone: phone
+        ? {
+            id: phone.id,
+            lastSyncAt: phone.lastSyncAt.toISOString(),
+            latest: measurementKinds.flatMap((kind) => {
+              const row = synced.find((r) => r.metric === KIND_METRIC[kind]);
+              return row
+                ? [
+                    {
+                      kind,
+                      device: row.device,
+                      measuredAt: row.measuredAt.toISOString(),
+                    },
+                  ]
+                : [];
+            }),
+          }
+        : null,
+      imports: imports.map((item) => ({
+        ...item,
+        createdAt: item.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  /** The readings stay; only the phone is forgotten. */
+  async removeDevice(userId: string, id: string): Promise<void> {
+    found(await this.repository.removeDevice(userId, id));
+  }
+
+  private parse(file: ImportFile, options: ImportOptions): ParsedImport {
+    return parseImport(decodeText(file.buffer), options, this.clock.now());
+  }
+
+  /** Leaves out what is stored already, by any source, or repeated. */
+  private async newOnly(
+    userId: string,
+    readings: readonly NewReading[],
+  ): Promise<NewReading[]> {
+    if (readings.length === 0) return [];
+    const times = readings.map((r) => r.measuredAt.getTime());
+    const min = times.reduce((a, b) => Math.min(a, b));
+    const max = times.reduce((a, b) => Math.max(a, b));
+    const stored = await this.repository.values(
+      userId,
+      new Date(min - 60_000),
+      new Date(max + 60_000),
+    );
+    const known = new Set(
+      stored.flatMap(({ metric, value, measuredAt }) =>
+        value === null ? [] : valueKeys(measuredAt, { [metric]: value }),
+      ),
+    );
+    return readings.filter(({ measuredAt, values }) => {
+      const keys = valueKeys(measuredAt, values);
+      // One match is enough: the same reading, perhaps without its pulse.
+      if (keys.some((key) => known.has(key))) return false;
+      for (const key of keys) known.add(key);
+      return true;
+    });
+  }
+}
+
+const daysBefore = (date: Date, days: number) =>
+  new Date(date.getTime() - days * DAY_MS);
+
+function found(changed: boolean): void {
+  if (!changed) {
+    throw new ApiException(
+      HttpStatus.NOT_FOUND,
+      'not_found',
+      'No such item for this user',
+    );
+  }
+}

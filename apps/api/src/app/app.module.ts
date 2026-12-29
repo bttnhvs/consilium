@@ -13,6 +13,7 @@ import { DocumentsModule } from '../modules/documents/documents.module';
 import { EmbeddingModule } from '../providers/embedding/embedding.module';
 import { SearchModule } from '../modules/search/search.module';
 import { LabsModule } from '../modules/labs/labs.module';
+import { MeasurementsModule } from '../modules/measurements/measurements.module';
 import { ProfileModule } from '../modules/profile/profile.module';
 import { TimelineModule } from '../modules/timeline/timeline.module';
 import { LlmModule } from '../providers/llm/llm.module';
@@ -34,6 +35,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     SearchModule,
     LabsModule,
     TimelineModule,
+    MeasurementsModule,
     ProfileModule,
     ConversationsModule,
     ExplanationsModule,
