@@ -12,7 +12,8 @@ import { FormsModule } from '@angular/forms';
 import { bloodTypes, type ProfileBasics, sexes } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
-import { localToday, parseWhole } from './profile-rules';
+import { localToday } from '../../core/dates';
+import { parseWhole } from './profile-rules';
 
 /** Birth date, sex, height and blood type; shared by /profile and /welcome. */
 @Component({
@@ -20,7 +21,7 @@ import { localToday, parseWhole } from './profile-rules';
   imports: [FormsModule, TranslocoPipe, LucideCircleExclamationPoint],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './basics-form.component.html',
-  styleUrl: './profile-form.css',
+  styleUrl: '../../shared/ui/forms/form.css',
 })
 export class BasicsFormComponent implements OnInit {
   readonly value = input.required<ProfileBasics>();

@@ -1,0 +1,127 @@
+<hh-drawer-frame
+  [heading]="
+    (item ? 'reminders.form.editTitle' : 'reminders.form.addTitle') | transloco
+  "
+>
+  <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="field">
+      <legend>{{ 'reminders.form.kind' | transloco }}</legend>
+      <div class="radios">
+        @for (option of kinds; track option) {
+          <label>
+            <input
+              type="radio"
+              name="kind"
+              [value]="option"
+              [(ngModel)]="kind"
+            />
+            {{ 'reminders.kind.' + option | transloco }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="reminder-title">{{
+        'reminders.form.title' | transloco
+      }}</label>
+      <input
+        id="reminder-title"
+        class="input"
+        name="title"
+        maxlength="200"
+        autocomplete="off"
+        cdkFocusInitial
+        [placeholder]="'reminders.form.titlePlaceholder' | transloco"
+        [(ngModel)]="title"
+        [attr.aria-invalid]="titleError()"
+        [attr.aria-describedby]="titleError() ? 'reminder-title-error' : null"
+      />
+      @if (titleError()) {
+        <p class="error" id="reminder-title-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ 'reminders.form.titleError' | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="reminder-date">{{
+        'reminders.form.dueOn' | transloco
+      }}</label>
+      <input
+        id="reminder-date"
+        class="input"
+        type="date"
+        name="dueOn"
+        [(ngModel)]="dueOn"
+        [attr.aria-invalid]="dateError()"
+        [attr.aria-describedby]="dateError() ? 'reminder-date-error' : null"
+      />
+      @if (dateError()) {
+        <p class="error" id="reminder-date-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ 'reminders.form.dueOnError' | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="reminder-repeat">{{
+        'reminders.form.repeat' | transloco
+      }}</label>
+      <select
+        id="reminder-repeat"
+        class="input"
+        name="repeat"
+        aria-describedby="reminder-repeat-hint"
+        [(ngModel)]="repeatMonths"
+      >
+        @for (months of repeats; track months) {
+          <option [ngValue]="months">
+            {{ 'reminders.repeat.' + months | transloco }}
+          </option>
+        }
+      </select>
+      <p class="hint" id="reminder-repeat-hint">
+        {{ 'reminders.form.repeatHint' | transloco }}
+      </p>
+    </div>
+    <div class="field">
+      <label for="reminder-note">{{ 'reminders.form.note' | transloco }}</label>
+      <input
+        id="reminder-note"
+        class="input"
+        name="note"
+        maxlength="500"
+        autocomplete="off"
+        [(ngModel)]="note"
+      />
+    </div>
+    <div class="buttons">
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="store.saving()"
+        [attr.aria-busy]="store.saving()"
+      >
+        {{ 'reminders.form.save' | transloco }}
+      </button>
+      @if (item; as existing) {
+        <button
+          class="btn btn-quiet"
+          type="button"
+          [disabled]="store.saving()"
+          (click)="remove(existing.id)"
+        >
+          {{ 'reminders.form.delete' | transloco }}
+        </button>
+      }
+    </div>
+  </form>
+</hh-drawer-frame>

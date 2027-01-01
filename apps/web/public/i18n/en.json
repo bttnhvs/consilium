@@ -114,6 +114,23 @@
     },
     "insight": {
       "all": "All insights"
+    },
+    "reminders": {
+      "title": "Coming up",
+      "all": "All",
+      "empty": "Nothing coming up."
+    },
+    "documents": {
+      "title": "Latest documents",
+      "all": "All"
+    },
+    "ask": {
+      "title": "Ask about your data",
+      "label": "Question for the consilium",
+      "placeholder": "E.g. how has my blood pressure changed?",
+      "suggestions": "Suggested questions",
+      "labs": "What do my latest lab reports show?",
+      "visit": "What should I ask my doctor at the next check-up?"
     }
   },
   "comingSoon": {
@@ -990,6 +1007,78 @@
     },
     "error": {
       "title": "Could not load the insights",
+      "text": "Check your internet connection, then try again."
+    }
+  },
+  "reminders": {
+    "lead": "Check-ups and screenings, so that none is missed.",
+    "add": "Reminder",
+    "soon": "Within 30 days",
+    "later": "Later",
+    "doneGroup": "Done ({{count}})",
+    "done": "Done",
+    "doneFor": "{{title}}: done",
+    "doneOn": "Done: {{date}}",
+    "edit": "Edit {{title}}",
+    "saved": "Reminder saved.",
+    "completed": "Done.",
+    "completedNext": "Done. We added the next one, too.",
+    "deleted": "Reminder deleted.",
+    "due": {
+      "late": "{{n}} days overdue",
+      "today": "due today",
+      "tomorrow": "tomorrow",
+      "days": "in {{n}} days",
+      "months": "in {{n}} months"
+    },
+    "repeat": {
+      "0": "Does not repeat",
+      "3": "Every 3 months",
+      "6": "Every 6 months",
+      "12": "Every year",
+      "24": "Every 2 years",
+      "36": "Every 3 years"
+    },
+    "kind": {
+      "checkup": "Check-up",
+      "screening": "Screening",
+      "other": "Other"
+    },
+    "suggestion": {
+      "title": "Add this check-up?",
+      "text": "Your document suggested it.",
+      "accept": "Add it",
+      "refuse": "No, thanks",
+      "accepted": "Added to your reminders.",
+      "refused": "All right, we will not offer this again."
+    },
+    "form": {
+      "addTitle": "New reminder",
+      "editTitle": "Edit reminder",
+      "kind": "Type",
+      "title": "What is it?",
+      "titlePlaceholder": "e.g. dental check-up",
+      "titleError": "Write what to remind you of.",
+      "dueOn": "When is it due?",
+      "dueOnError": "Choose a day.",
+      "repeat": "Repeats",
+      "repeatHint": "When you mark it done, we add the next one.",
+      "note": "Note (optional)",
+      "save": "Save",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete this reminder?",
+      "text": "Your documents stay.",
+      "confirm": "Delete"
+    },
+    "footnote": "Reminders appear here and on the overview; your phone sends no notification. Which screening you need and when is for your doctor to say.",
+    "empty": {
+      "title": "Nothing coming up",
+      "text": "Add your next check-up or screening, and you will see it on the overview, too."
+    },
+    "error": {
+      "title": "Could not load the reminders",
       "text": "Check your internet connection, then try again."
     }
   }

@@ -51,7 +51,10 @@ const extraction: Extraction = {
   followUps: [
     {
       text: 'Kontroll vérvétel 3 hónap múlva.',
-      dueDate: '2027-01-14',
+      // Always ahead, so it is offered as a reminder.
+      dueDate: new Date(Date.now() + 45 * 86_400_000)
+        .toISOString()
+        .slice(0, 10),
       page: 1,
       confidence: 'high',
     },

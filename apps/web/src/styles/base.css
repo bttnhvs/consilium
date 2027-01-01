@@ -493,6 +493,19 @@
     border-top: 1px solid var(--hh-line);
   }
 
+  .plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
   .item-list {
     margin: 0;
     padding: 0;
@@ -512,6 +525,15 @@
     gap: 2px;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  /* 44 px links next to a heading on narrow containers. */
+  @container app (max-width: 899px) {
+    .section-head .link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   @container app (min-width: 900px) {

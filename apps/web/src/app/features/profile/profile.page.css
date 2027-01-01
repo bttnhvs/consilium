@@ -88,38 +88,6 @@
   font-size: var(--hh-text-sm);
 }
 
-.suggest {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--hh-radius-lg);
-  background: var(--hh-info-soft);
-}
-
-.suggest > svg {
-  margin-top: 2px;
-  color: var(--hh-info);
-}
-
-.suggest h2 {
-  font-size: var(--hh-text-md);
-}
-
-.suggest-text {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-
-.suggest-actions {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .privacy {
   display: flex;
   gap: 8px;

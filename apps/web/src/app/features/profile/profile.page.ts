@@ -27,6 +27,7 @@ import {
   LucideShieldCheck,
   LucideX,
 } from '@lucide/angular';
+import { localToday } from '../../core/dates';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { drawerLayout } from '../../shared/ui/drawer/drawer-layout';
 import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
@@ -45,7 +46,7 @@ import {
   type ProfileItemData,
 } from './profile-item-drawer.component';
 import { ProfileStore } from './profile.store';
-import { ageOn, localToday } from './profile-rules';
+import { ageOn } from './profile-rules';
 
 /** docs/ux/05-screens.md, screen 10. */
 @Component({
@@ -67,7 +68,7 @@ import { ageOn, localToday } from './profile-rules';
   providers: [ProfileStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile.page.html',
-  styleUrl: './profile.page.css',
+  styleUrls: ['./profile.page.css', '../../shared/ui/forms/suggest.css'],
 })
 export class ProfilePage implements OnInit {
   protected readonly store = inject(ProfileStore);

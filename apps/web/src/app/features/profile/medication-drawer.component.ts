@@ -36,7 +36,10 @@ export interface MedicationDrawerData {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './medication-drawer.component.html',
-  styleUrls: ['./profile-form.css', '../../shared/ui/drawer/drawer.css'],
+  styleUrls: [
+    '../../shared/ui/forms/form.css',
+    '../../shared/ui/drawer/drawer.css',
+  ],
 })
 export class MedicationDrawerComponent {
   protected readonly data = inject<MedicationDrawerData>(MAT_DIALOG_DATA);

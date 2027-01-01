@@ -15,6 +15,7 @@ import { SearchModule } from '../modules/search/search.module';
 import { InsightsModule } from '../modules/insights/insights.module';
 import { LabsModule } from '../modules/labs/labs.module';
 import { MeasurementsModule } from '../modules/measurements/measurements.module';
+import { RemindersModule } from '../modules/reminders/reminders.module';
 import { ProfileModule } from '../modules/profile/profile.module';
 import { TimelineModule } from '../modules/timeline/timeline.module';
 import { LlmModule } from '../providers/llm/llm.module';
@@ -38,6 +39,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     TimelineModule,
     MeasurementsModule,
     InsightsModule,
+    RemindersModule,
     ProfileModule,
     ConversationsModule,
     ExplanationsModule,

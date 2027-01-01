@@ -1,4 +1,5 @@
-import { ageOn, localToday, parseWhole } from './profile-rules';
+import { localToday } from '../../core/dates';
+import { ageOn, parseWhole } from './profile-rules';
 
 it('counts whole years, with the birthday itself', () => {
   expect(ageOn('1990-04-12', '2026-04-11')).toBe(35);

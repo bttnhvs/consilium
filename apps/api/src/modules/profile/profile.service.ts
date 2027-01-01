@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   AllergyDto,
   AllergyInput,
@@ -9,7 +9,7 @@ import type {
   ProfileBasics,
   ProfileDto,
 } from '@consilium/shared';
-import { ApiException } from '../../common/errors/api.exception';
+import { found } from '../../common/errors/found';
 import type { AllergyRow, ConditionRow, MedicationRow } from '../../db/schema';
 import { DocumentsRepository } from '../documents/documents.repository';
 import { ProfileRepository } from './profile.repository';
@@ -131,13 +131,6 @@ export class ProfileService {
       found(await this.documents.findById(userId, sourceDocumentId));
     }
   }
-}
-
-function found<T>(value: T | undefined): T {
-  if (value === undefined) {
-    throw new ApiException(HttpStatus.NOT_FOUND, 'not_found', 'Not found');
-  }
-  return value;
 }
 
 function toCondition(row: ConditionRow): ConditionDto {

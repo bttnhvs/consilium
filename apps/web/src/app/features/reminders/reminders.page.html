@@ -1,0 +1,110 @@
+<div class="screen">
+  <div class="head-row">
+    <header class="screen-head">
+      <h1 tabindex="-1">{{ 'nav.reminders' | transloco }}</h1>
+      <p>{{ 'reminders.lead' | transloco }}</p>
+    </header>
+    <button class="btn btn-primary" type="button" (click)="edit(null)">
+      <svg lucidePlus aria-hidden="true"></svg>
+      {{ 'reminders.add' | transloco }}
+    </button>
+  </div>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'reminders.error.title' | transloco"
+      [text]="'reminders.error.text' | transloco"
+      (retry)="store.load()"
+    />
+  } @else if (store.data(); as data) {
+    @if (data.suggestions[0]; as offer) {
+      <section class="suggest" aria-labelledby="suggestion-title">
+        <svg lucideFileText aria-hidden="true"></svg>
+        <div class="suggest-text">
+          <h2 id="suggestion-title">
+            {{ 'reminders.suggestion.title' | transloco }}
+          </h2>
+          <p>
+            <b>{{ offer.title }}</b>, {{ offer.dueOn | huDate }}
+            {{ 'reminders.suggestion.text' | transloco }}
+          </p>
+          <hh-source-link
+            [documentId]="offer.documentId"
+            [title]="offer.documentTitle"
+            [page]="offer.page"
+          />
+        </div>
+        <div class="suggest-actions">
+          <button
+            class="btn btn-secondary btn-sm"
+            type="button"
+            [disabled]="store.saving()"
+            (click)="accept(offer)"
+          >
+            <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+            {{ 'reminders.suggestion.accept' | transloco }}
+          </button>
+          <button
+            class="btn btn-quiet btn-sm"
+            type="button"
+            [disabled]="store.saving()"
+            (click)="refuse(offer)"
+          >
+            {{ 'reminders.suggestion.refuse' | transloco }}
+          </button>
+        </div>
+      </section>
+    }
+    @for (group of groups(); track group.id) {
+      <section class="stack" [attr.aria-labelledby]="'group-' + group.id">
+        <h2 class="section-title" [id]="'group-' + group.id">
+          {{ 'reminders.' + group.id | transloco }}
+        </h2>
+        <ul class="panel rows plain-list">
+          @for (item of group.items; track item.id) {
+            <li>
+              <hh-reminder-row
+                [item]="item"
+                [today]="today"
+                [busy]="store.saving()"
+                (done)="complete(item)"
+                (edit)="edit(item)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <hh-empty-state
+        [icon]="icon"
+        [heading]="'reminders.empty.title' | transloco"
+        [text]="'reminders.empty.text' | transloco"
+      />
+    }
+    @if (data.done.length) {
+      <details class="panel fold">
+        <summary>
+          {{ 'reminders.doneGroup' | transloco: { count: data.done.length } }}
+          <svg lucideChevronDown aria-hidden="true"></svg>
+        </summary>
+        <ul class="rows plain-list">
+          @for (item of data.done; track item.id) {
+            <li>
+              <hh-reminder-row
+                [item]="item"
+                [today]="today"
+                (edit)="edit(item)"
+              />
+            </li>
+          }
+        </ul>
+      </details>
+    }
+    <p class="footnote">
+      <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+      <span>{{ 'reminders.footnote' | transloco }}</span>
+    </p>
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

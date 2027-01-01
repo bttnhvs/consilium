@@ -8,6 +8,6 @@ import { ProfileService } from './profile.service';
   imports: [DocumentsModule],
   controllers: [ProfileController],
   providers: [ProfileService, ProfileRepository],
-  exports: [ProfileService],
+  exports: [ProfileService, ProfileRepository],
 })
 export class ProfileModule {}

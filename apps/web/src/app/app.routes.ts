@@ -17,6 +17,7 @@ const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
         'measurements',
         'devices',
         'insights',
+        'reminders',
       ].includes(item.id),
   )
   .map((item) => ({
@@ -133,6 +134,14 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./features/insights/insights.page').then(
             (m) => m.InsightsPage,
+          ),
+      },
+      {
+        path: 'reminders',
+        data: { titleKey: 'nav.reminders' },
+        loadComponent: () =>
+          import('./features/reminders/reminders.page').then(
+            (m) => m.RemindersPage,
           ),
       },
       ...comingSoonRoutes,

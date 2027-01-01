@@ -9,28 +9,43 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import type { LabInsightDto, MeasurementCardDto } from '@consilium/shared';
+import type {
+  DocumentListItemDto,
+  LabInsightDto,
+  MeasurementCardDto,
+} from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideFileText, LucidePlus } from '@lucide/angular';
 import { filter } from 'rxjs';
 import { DocumentEventsService } from '../../core/documents/document-events.service';
+import { DocumentsApi } from '../../core/documents/documents.api';
+import { toClientError } from '../../core/api/api-error';
 import { LanguageService } from '../../core/i18n/language.service';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { DocumentRowComponent } from '../documents/components/document-row.component';
 import { PhoneSync } from '../devices/phone-sync.service';
 import { InsightsStore } from '../insights/insights.store';
 import { MeasurementsApi } from '../measurements/measurements.api';
 import { greetingKey, longDate } from './greeting';
+import { AskBoxComponent } from './ask-box.component';
+import { UpcomingComponent } from './upcoming.component';
 import { InsightBlockComponent } from './insight-block.component';
 import { MeasurementCardsComponent } from './measurement-cards.component';
 
+const RECENT = 4;
+
 /**
  * Overview (docs/ux/05-screens.md, screen 1): fresh measurements, or the
- * empty state, and the newest thing a document changed.
+ * empty state, the newest thing a document changed, and what comes next.
  */
 @Component({
   selector: 'hh-dashboard-page',
   imports: [
+    AskBoxComponent,
+    DocumentRowComponent,
+    UpcomingComponent,
     RouterLink,
     TranslocoPipe,
     EmptyStateComponent,
@@ -58,7 +73,7 @@ import { MeasurementCardsComponent } from './measurement-cards.component';
       @if (cards(); as list) {
         @if (list.length) {
           <hh-measurement-cards [cards]="list" />
-        } @else if (!insight()) {
+        } @else if (!documents()?.length) {
           <hh-empty-state
             [icon]="emptyIcon"
             [heading]="'dashboard.empty.title' | transloco"
@@ -70,6 +85,38 @@ import { MeasurementCardsComponent } from './measurement-cards.component';
             </a>
           </hh-empty-state>
         }
+        <div class="grid">
+          @if (list.length || documents()?.length) {
+            <div class="stack">
+              <hh-ask-box />
+              @if (documents(); as docs) {
+                @if (docs.length) {
+                  <section class="stack" aria-labelledby="documents-title">
+                    <div class="section-head">
+                      <h2 class="section-title" id="documents-title">
+                        {{ 'dashboard.documents.title' | transloco }}
+                      </h2>
+                      <a class="link small" routerLink="/documents">{{
+                        'dashboard.documents.all' | transloco
+                      }}</a>
+                    </div>
+                    <div class="panel rows">
+                      @for (doc of docs; track doc.id) {
+                        <hh-document-row
+                          [doc]="doc"
+                          (retry)="reprocess($event)"
+                        />
+                      }
+                    </div>
+                  </section>
+                }
+              }
+            </div>
+          }
+          <div class="stack">
+            <hh-upcoming />
+          </div>
+        </div>
       } @else {
         <hh-skeleton [blocks]="skeleton" />
       }
@@ -83,9 +130,22 @@ import { MeasurementCardsComponent } from './measurement-cards.component';
       color: var(--hh-ink-2);
       margin-top: 4px;
     }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 24px;
+    }
+    @container app (min-width: 900px) {
+      .grid:has(> :nth-child(2)) {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      }
+    }
   `,
 })
 export class DashboardPage {
+  private readonly documentsApi = inject(DocumentsApi);
+  private readonly toasts = inject(ToastService);
   private readonly measurements = inject(MeasurementsApi);
   private readonly phone = inject(PhoneSync);
   private readonly language = inject(LanguageService);
@@ -98,6 +158,8 @@ export class DashboardPage {
       .find((item): item is LabInsightDto => item.kind === 'labs'),
   );
 
+  /** The newest ones; null while loading. */
+  protected readonly documents = signal<DocumentListItemDto[] | null>(null);
   /** Null while loading. */
   protected readonly cards = signal<MeasurementCardDto[] | null>(null);
   protected readonly skeleton = [{ height: 180 }];
@@ -109,18 +171,40 @@ export class DashboardPage {
 
   constructor() {
     void this.insights.load();
+    void this.loadDocuments();
     // A document that just became ready may have changed something.
     inject(DocumentEventsService)
       .statuses$.pipe(
-        filter(({ status }) => status === 'ready'),
+        filter(({ status }) => status === 'ready' || status === 'failed'),
         takeUntilDestroyed(),
       )
-      .subscribe(() => void this.insights.load());
+      .subscribe(() => {
+        void this.insights.load();
+        void this.loadDocuments();
+      });
     // Now, and again whenever the phone brought something.
     effect(() => {
       this.phone.finished();
       untracked(() => void this.load());
     });
+  }
+
+  protected async reprocess(id: string): Promise<void> {
+    try {
+      await this.documentsApi.reprocess(id);
+    } catch (error) {
+      this.toasts.show(`errors.${toClientError(error).code}`);
+    }
+    await this.loadDocuments();
+  }
+
+  private async loadDocuments(): Promise<void> {
+    try {
+      const { items } = await this.documentsApi.list();
+      this.documents.set(items.slice(0, RECENT));
+    } catch {
+      // The rest of the page works without the list.
+    }
   }
 
   private async load(): Promise<void> {

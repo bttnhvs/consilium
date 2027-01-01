@@ -114,6 +114,23 @@
     },
     "insight": {
       "all": "Összes észrevétel"
+    },
+    "reminders": {
+      "title": "Közelgő",
+      "all": "Összes",
+      "empty": "Nincs közelgő teendőd."
+    },
+    "documents": {
+      "title": "Legutóbbi dokumentumok",
+      "all": "Összes"
+    },
+    "ask": {
+      "title": "Kérdezz az adataidról",
+      "label": "Kérdés a konzíliumnak",
+      "placeholder": "Pl. hogyan változott a vérnyomásom?",
+      "suggestions": "Javasolt kérdések",
+      "labs": "Mit mutatnak a legutóbbi laborleleteim?",
+      "visit": "Mit kérdezzek az orvosomtól a következő kontrollon?"
     }
   },
   "comingSoon": {
@@ -990,6 +1007,78 @@
     },
     "error": {
       "title": "Nem sikerült betölteni az észrevételeket",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "reminders": {
+    "lead": "Kontrollok és szűrések, hogy egyik se maradjon el.",
+    "add": "Emlékeztető",
+    "soon": "30 napon belül",
+    "later": "Később",
+    "doneGroup": "Elvégezve ({{count}})",
+    "done": "Megvolt",
+    "doneFor": "{{title}}: megvolt",
+    "doneOn": "Megvolt: {{date}}",
+    "edit": "{{title}} szerkesztése",
+    "saved": "Emlékeztető mentve.",
+    "completed": "Megvolt.",
+    "completedNext": "Megvolt. A következőt is felvettük.",
+    "deleted": "Emlékeztető törölve.",
+    "due": {
+      "late": "{{n}} napja esedékes",
+      "today": "ma esedékes",
+      "tomorrow": "holnap",
+      "days": "{{n}} nap múlva",
+      "months": "{{n}} hónap múlva"
+    },
+    "repeat": {
+      "0": "Nem ismétlődik",
+      "3": "3 havonta",
+      "6": "Félévente",
+      "12": "Évente",
+      "24": "2 évente",
+      "36": "3 évente"
+    },
+    "kind": {
+      "checkup": "Kontroll",
+      "screening": "Szűrés",
+      "other": "Egyéb"
+    },
+    "suggestion": {
+      "title": "Felvegyük a kontrollt?",
+      "text": "A leleted javasolta.",
+      "accept": "Felveszem",
+      "refuse": "Nem kell",
+      "accepted": "Felvettük az emlékeztetőid közé.",
+      "refused": "Rendben, ezt többet nem ajánljuk fel."
+    },
+    "form": {
+      "addTitle": "Új emlékeztető",
+      "editTitle": "Emlékeztető szerkesztése",
+      "kind": "Fajta",
+      "title": "Mi az?",
+      "titlePlaceholder": "pl. fogászati szűrés",
+      "titleError": "Írd be, mire emlékeztessünk.",
+      "dueOn": "Mikor esedékes?",
+      "dueOnError": "Válassz egy napot.",
+      "repeat": "Ismétlődés",
+      "repeatHint": "Ha jelzed, hogy megvolt, a következőt magától felvesszük.",
+      "note": "Megjegyzés (elhagyható)",
+      "save": "Mentés",
+      "delete": "Törlés"
+    },
+    "delete": {
+      "title": "Törlöd az emlékeztetőt?",
+      "text": "A leleteid megmaradnak.",
+      "confirm": "Törlés"
+    },
+    "footnote": "Az emlékeztetők itt és az Áttekintésen jelennek meg, a telefonod nem küld értesítést. Hogy neked milyen szűrés mikor kell, azt az orvosod tudja megmondani.",
+    "empty": {
+      "title": "Nincs közelgő teendőd",
+      "text": "Vedd fel a következő kontrollt vagy szűrést, és az Áttekintésen is látni fogod."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni az emlékeztetőket",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
   }
