@@ -32,6 +32,10 @@ test('ask, open the source, delete the document and the conversation', async ({
   await expect(answer).toContainText('Általános ismeret');
   await expect(page.getByText('ellenőrzött forrás')).toBeVisible();
 
+  // A question for the doctor goes on the visit list with one tap.
+  await answer.getByRole('button', { name: /^Felveszem a vizitre/ }).click();
+  await expect(answer.getByText('Felvéve', { exact: true })).toBeVisible();
+
   await expect(page).toHaveURL(/c=/);
   const conversation = page.url();
 

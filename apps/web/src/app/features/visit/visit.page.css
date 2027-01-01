@@ -1,0 +1,100 @@
+/* docs/ux/prototype/src/app.css: .add-line, .pick, .visit-paper */
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add .input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+}
+
+.questions {
+  border-top: 1px solid var(--hh-line);
+  counter-reset: question;
+}
+
+.questions li {
+  counter-increment: question;
+}
+
+.questions li::before {
+  content: counter(question) '.';
+  color: var(--hh-ink-3);
+}
+
+.questions .item {
+  flex: 1;
+}
+
+.pick {
+  display: grid;
+  margin: 0;
+}
+
+.pick legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: var(--hh-weight-bold);
+}
+
+.pick label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  clear: both;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--hh-accent);
+}
+
+.paper {
+  padding: 24px 20px;
+  border: 1px solid var(--hh-line-strong);
+  border-radius: 4px;
+  background: var(--hh-surface);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.paper h3 {
+  font-size: var(--hh-text-md);
+}
+
+.paper h4 {
+  margin: 16px 0 4px;
+  font-size: 0.9375rem;
+}
+
+.paper ul,
+.paper ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.paper ul {
+  list-style: disc;
+}
+
+.paper ol {
+  list-style: decimal;
+}
+
+.paper .footer {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hh-line);
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-xs);
+}

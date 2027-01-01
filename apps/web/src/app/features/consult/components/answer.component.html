@@ -60,7 +60,7 @@
     <h3>{{ 'consult.answer.questions' | transloco }}</h3>
     <ol>
       @for (question of answer().body.questions; track $index) {
-        <li>{{ question }}</li>
+        <li><hh-visit-question [text]="question" /></li>
       }
     </ol>
   </div>

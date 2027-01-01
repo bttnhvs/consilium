@@ -13,6 +13,7 @@ import { AgentsService } from '../../../core/agents/agents.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { SpecialistCapComponent } from '../../../shared/ui/specialist-cap/specialist-cap.component';
 import { AnswerBodyComponent } from './answer-body.component';
+import { VisitQuestionComponent } from './visit-question.component';
 
 /** A checked answer, and in a consilium what each specialist said. */
 @Component({
@@ -21,6 +22,7 @@ import { AnswerBodyComponent } from './answer-body.component';
     TranslocoPipe,
     SpecialistCapComponent,
     AnswerBodyComponent,
+    VisitQuestionComponent,
     LucideChevronDown,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

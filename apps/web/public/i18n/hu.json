@@ -702,7 +702,11 @@
       "basedOn": "{{names}} válasza alapján",
       "parts": "Amit a szakértők mondtak",
       "partNote": "{{findings}} megállapítás, {{sources}} forrás",
-      "noPart": "Most nem válaszolt, ezért az ő szempontja hiányzik."
+      "noPart": "Most nem válaszolt, ezért az ő szempontja hiányzik.",
+      "addQuestion": "Felveszem a vizitre",
+      "addQuestionFor": "Felveszem a vizitre: {{text}}",
+      "questionAdded": "Felvéve",
+      "questionSaved": "Felvettük a vizitre szánt kérdéseid közé."
     },
     "source": {
       "open": "Forrás: {{title}}, {{date}}, {{n}}. oldal. Megnyitás",
@@ -1144,6 +1148,38 @@
     },
     "error": {
       "title": "Nem sikerült betölteni a naplódat",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "visit": {
+    "lead": "Rövid összefoglaló, amit kinyomtathatsz vagy megmutathatsz az orvosodnak.",
+    "questions": {
+      "title": "Mit szeretnél megkérdezni?",
+      "label": "Új kérdés",
+      "placeholder": "Írj be egy kérdést",
+      "add": "Hozzáadás",
+      "fromConsult": "Egy konzílium javasolta",
+      "delete": "Kérdés törlése: {{text}}",
+      "empty": "Még nincs kérdésed. A konzílium válaszaiból is felvehetsz."
+    },
+    "parts": {
+      "title": "Mi kerüljön a lapra?",
+      "basics": "Alapadatok és allergiák",
+      "conditions": "Betegségek, műtétek",
+      "medications": "Gyógyszerek, vitaminok",
+      "labs": "Eltérő laborértékek",
+      "readings": "Mérések 30 napos átlaga",
+      "symptoms": "Tünetek az elmúlt 30 napból",
+      "questions": "Kérdéseim"
+    },
+    "privacy": "A PDF AI nélkül készül, és nem tároljuk. Egészségügyi adat van rajta: figyelj, kinek adod oda.",
+    "preview": "Előnézet",
+    "download": "PDF letöltése",
+    "downloaded": "A PDF elkészült.",
+    "inBrowser": "A PDF-et a böngészőben megnyitott Consiliumból tudod letölteni.",
+    "nothing": "Válassz ki legalább egy részt.",
+    "error": {
+      "title": "Nem sikerült betölteni az összefoglalót",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
   }

@@ -702,7 +702,11 @@
       "basedOn": "Based on the answers of: {{names}}",
       "parts": "What the specialists said",
       "partNote": "Findings: {{findings}}, sources: {{sources}}",
-      "noPart": "Did not answer this time, so this view is missing."
+      "noPart": "Did not answer this time, so this view is missing.",
+      "addQuestion": "Add to my visit",
+      "addQuestionFor": "Add to my visit: {{text}}",
+      "questionAdded": "Added",
+      "questionSaved": "Added to the questions for your visit."
     },
     "source": {
       "open": "Source: {{title}}, {{date}}, page {{n}}. Open",
@@ -1144,6 +1148,38 @@
     },
     "error": {
       "title": "Could not load your diary",
+      "text": "Check your internet connection, then try again."
+    }
+  },
+  "visit": {
+    "lead": "A short summary to print or to show to your doctor.",
+    "questions": {
+      "title": "What would you like to ask?",
+      "label": "New question",
+      "placeholder": "Write a question",
+      "add": "Add",
+      "fromConsult": "Suggested by a consilium",
+      "delete": "Delete question: {{text}}",
+      "empty": "No questions yet. You can also add them from the consilium's answers."
+    },
+    "parts": {
+      "title": "What goes on the page?",
+      "basics": "Basic data and allergies",
+      "conditions": "Conditions, operations",
+      "medications": "Medicines, vitamins",
+      "labs": "Lab values outside the range",
+      "readings": "30-day average of readings",
+      "symptoms": "Symptoms of the last 30 days",
+      "questions": "My questions"
+    },
+    "privacy": "The PDF is made without AI, and we do not store it. It holds health data: mind who you give it to.",
+    "preview": "Preview",
+    "download": "Download PDF",
+    "downloaded": "The PDF is ready.",
+    "inBrowser": "You can download the PDF from Consilium opened in a browser.",
+    "nothing": "Choose at least one part.",
+    "error": {
+      "title": "Could not load the summary",
       "text": "Check your internet connection, then try again."
     }
   }

@@ -133,7 +133,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `rehab_plans` | title, started\_on, ended\_on, note, source\_document\_id | A felhasználó írja be az orvosa vagy gyógytornásza utasításai alapján; az app nem ajánl gyakorlatot. |
 | `rehab_exercises` | plan\_id, name, instructions, amount, times\_per\_day, position, ended\_on | Az `amount` szabad szöveg („3 × 10”), az app nem számol vele. |
 | `rehab_log` | exercise\_id, day, times | Hányszor végezte el aznap; gyakorlatonként és naponként egy sor. |
-| `visit_questions` | text, position, asked\_at | Kérdések a következő vizitre. |
+| `visit_questions` | text, from\_consult | Kérdések a következő vizitre, felvételük sorrendjében. Kétszer felvéve is egy. |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
 | `messages` | conversation\_id, role, status, failure, started\_at, urgent, question\_id, content, agent\_id, answer (jsonb), steps (jsonb), parts (jsonb), review (jsonb), duration\_ms | A kérdés sora hordozza az állapotot (running, answered, failed), a válasz a `question_id`-val mutat rá, kérdésenként legfeljebb egy. A `parts` a konzílium szakértőinek saját válasza (a sikertelené üres), a `review` az, amit a biztonsági ellenőr kivett vagy átírt, a `failure` pedig, hogy a szolgáltatás nem válaszolt (`unavailable`) vagy az ellenőrzés nem futott le (`unreviewed`). |
 | `message_citations` | message\_id, ref, document\_id, page\_no, quote, measurement\_kind, period\_from, period\_to | A válasz számozott forrásai. Egy forrás vagy dokumentum idézettel, vagy otthoni mérések egy időszaka; az utóbbinál csak az időszakot tároljuk, az értékeket nem, így a törölt mérés a forrásból is eltűnik. Külön tábla, nem jsonb: a dokumentum törlésekor az idézetek idegen kulccsal, minden válaszból törlődnek; a hiányzó számú forrás a felületen „A forrást törölted”. |
@@ -365,7 +365,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Fotók | CRUD: `/photo-series`, `/photo-series/:id/photos` | A kép rövid életű aláírt címen érhető el. |
 | Tünetek | CRUD: `/symptoms` |  |
 | Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
-| Vizit-felkészítő | CRUD: `/visit-questions` | A kérdések listája a PDF-hez. |
+| Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |
 | Megosztás | `POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token` | Lejáró link létrehozása, visszavonása, megnyitása. |
 | Export | `POST /export/visit-summary`, `POST /export/all`, `DELETE /account` | Vizit-PDF, teljes ZIP, fiók törlése. |
 | Használat | `GET /usage` | Tokenfogyasztás és költségbecslés. |

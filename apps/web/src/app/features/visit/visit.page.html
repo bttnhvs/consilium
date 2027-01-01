@@ -1,0 +1,147 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.visit' | transloco }}</h1>
+    <p>{{ 'visit.lead' | transloco }}</p>
+  </header>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'visit.error.title' | transloco"
+      [text]="'visit.error.text' | transloco"
+      (retry)="store.load()"
+    />
+  } @else if (store.data(); as data) {
+    <div class="two-col">
+      <div class="stack">
+        <section class="panel" aria-labelledby="questions-title">
+          <div class="panel-pad stack">
+            <h2 class="section-title" id="questions-title">
+              {{ 'visit.questions.title' | transloco }}
+            </h2>
+            <form class="add" (ngSubmit)="add()">
+              <label class="sr-only" for="visit-question">{{
+                'visit.questions.label' | transloco
+              }}</label>
+              <input
+                id="visit-question"
+                class="input"
+                name="question"
+                maxlength="500"
+                autocomplete="off"
+                [placeholder]="'visit.questions.placeholder' | transloco"
+                [(ngModel)]="question"
+              />
+              <button
+                class="btn btn-secondary"
+                type="submit"
+                [disabled]="store.saving()"
+              >
+                <svg lucidePlus aria-hidden="true"></svg>
+                {{ 'visit.questions.add' | transloco }}
+              </button>
+            </form>
+            @if (!data.questions.length) {
+              <p class="small muted">
+                {{ 'visit.questions.empty' | transloco }}
+              </p>
+            }
+          </div>
+          @if (data.questions.length) {
+            <ol class="rows item-list questions">
+              @for (item of data.questions; track item.id) {
+                <li>
+                  <span class="item">
+                    <span>{{ item.text }}</span>
+                    @if (item.fromConsult) {
+                      <span class="small muted">{{
+                        'visit.questions.fromConsult' | transloco
+                      }}</span>
+                    }
+                  </span>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    [disabled]="store.saving()"
+                    [attr.aria-label]="
+                      'visit.questions.delete' | transloco: { text: item.text }
+                    "
+                    (click)="remove(item.id)"
+                  >
+                    <svg lucideX aria-hidden="true"></svg>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+        </section>
+
+        <fieldset class="panel panel-pad pick">
+          <legend class="section-title">
+            {{ 'visit.parts.title' | transloco }}
+          </legend>
+          @for (part of parts; track part) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="chosen().includes(part)"
+                (change)="toggle(part)"
+              />
+              {{ 'visit.parts.' + part | transloco }}
+            </label>
+          }
+        </fieldset>
+
+        <p class="footnote">
+          <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+          <span>{{ 'visit.privacy' | transloco }}</span>
+        </p>
+      </div>
+
+      <section class="stack" aria-labelledby="preview-title">
+        <div class="head-row">
+          <h2 class="section-title" id="preview-title">
+            {{ 'visit.preview' | transloco }}
+          </h2>
+          @if (canDownload) {
+            <button
+              class="btn btn-primary"
+              type="button"
+              [disabled]="store.saving() || !chosen().length"
+              [attr.aria-busy]="store.saving()"
+              (click)="download()"
+            >
+              {{ 'visit.download' | transloco }}
+            </button>
+          } @else {
+            <p class="small muted">{{ 'visit.inBrowser' | transloco }}</p>
+          }
+        </div>
+        <div class="paper">
+          <h3>{{ data.title }}</h3>
+          <p>{{ data.date }}</p>
+          @for (section of sections(); track section.part) {
+            <h4>{{ section.title }}</h4>
+            @if (section.part === 'questions') {
+              <ol>
+                @for (line of section.lines; track $index) {
+                  <li>{{ line }}</li>
+                }
+              </ol>
+            } @else {
+              <ul>
+                @for (line of section.lines; track $index) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            }
+          } @empty {
+            <p>{{ 'visit.nothing' | transloco }}</p>
+          }
+          <p class="footer">{{ data.footer }}</p>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

@@ -16,6 +16,13 @@ export class ApiClient {
     return firstValueFrom(this.http.post<T>(API_BASE + path, body));
   }
 
+  /** A file made on request. */
+  postForFile(path: string, body: object): Promise<Blob> {
+    return firstValueFrom(
+      this.http.post(API_BASE + path, body, { responseType: 'blob' }),
+    );
+  }
+
   put<T = void>(path: string, body: object): Promise<T> {
     return firstValueFrom(this.http.put<T>(API_BASE + path, body));
   }
