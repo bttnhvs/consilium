@@ -158,6 +158,14 @@ export const appRoutes: Route[] = [
           import('./features/rehab/rehab.page').then((m) => m.RehabPage),
       },
       {
+        path: 'emergency-card',
+        data: { titleKey: 'emergency.title' },
+        loadComponent: () =>
+          import('./features/emergency-card/emergency-card.page').then(
+            (m) => m.EmergencyCardPage,
+          ),
+      },
+      {
         path: 'shares',
         data: { titleKey: 'nav.shares' },
         loadComponent: () =>

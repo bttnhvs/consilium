@@ -1469,5 +1469,23 @@
       "title": "This link no longer works",
       "text": "It expired, or its owner revoked it. Ask them for a new one."
     }
+  },
+  "emergency": {
+    "title": "Emergency card",
+    "lead": "Your most important data on one page, in Hungarian and English. Print it and keep it in your wallet.",
+    "own": {
+      "title": "Only for the page",
+      "name": "Your name (optional)",
+      "contact": "Who should be told? (optional)",
+      "phone": "Their phone number (optional)",
+      "note": "We do not store these. Leave them empty to write them in by hand."
+    },
+    "blank": "To be filled in by hand",
+    "footnote": "The rest comes from your profile. Check it, and print a new one when it changes. Doctors rely on their own tests, and will not act on a blood type written here.",
+    "downloaded": "The PDF is ready.",
+    "error": {
+      "title": "The card could not be loaded",
+      "text": "Check your internet connection, then try again."
+    }
   }
 }

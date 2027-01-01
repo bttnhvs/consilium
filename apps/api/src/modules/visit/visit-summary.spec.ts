@@ -1,6 +1,7 @@
 import type { LabAnalyteDto, ProfileDto, VisitPart } from '@consilium/shared';
 import { type VisitData, visitSummary } from './visit-summary';
-import { visitPdf, wrap } from './visit-pdf';
+import { wrap } from '../../common/pdf/text';
+import { visitPdf } from './visit-pdf';
 
 const profile: ProfileDto = {
   birthDate: '1990-12-02',

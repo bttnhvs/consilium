@@ -1,0 +1,150 @@
+<div class="screen">
+  <a class="link back" routerLink="/profile">
+    <svg lucideChevronLeft [size]="16" aria-hidden="true"></svg>
+    {{ 'nav.profile' | transloco }}
+  </a>
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'emergency.title' | transloco }}</h1>
+    <p>{{ 'emergency.lead' | transloco }}</p>
+  </header>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'emergency.error.title' | transloco"
+      [text]="'emergency.error.text' | transloco"
+      (retry)="store.load()"
+    />
+  } @else if (store.data(); as card) {
+    <div class="two-col">
+      <div class="stack">
+        <section class="panel panel-pad own" aria-labelledby="own-title">
+          <h2 class="section-title" id="own-title">
+            {{ 'emergency.own.title' | transloco }}
+          </h2>
+          <div class="field">
+            <label for="card-name">{{
+              'emergency.own.name' | transloco
+            }}</label>
+            <input
+              id="card-name"
+              class="input"
+              maxlength="100"
+              autocomplete="off"
+              [(ngModel)]="name"
+            />
+          </div>
+          <div class="field">
+            <label for="card-contact">{{
+              'emergency.own.contact' | transloco
+            }}</label>
+            <input
+              id="card-contact"
+              class="input"
+              maxlength="100"
+              autocomplete="off"
+              [(ngModel)]="contactName"
+            />
+          </div>
+          <div class="field">
+            <label for="card-phone">{{
+              'emergency.own.phone' | transloco
+            }}</label>
+            <input
+              id="card-phone"
+              class="input"
+              type="tel"
+              maxlength="100"
+              autocomplete="off"
+              [(ngModel)]="contactPhone"
+            />
+          </div>
+          <p class="small muted">{{ 'emergency.own.note' | transloco }}</p>
+        </section>
+        <p class="footnote">
+          <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+          <span>{{ 'emergency.footnote' | transloco }}</span>
+        </p>
+      </div>
+
+      <section class="stack" aria-labelledby="preview-title">
+        <div class="head-row">
+          <h2 class="section-title" id="preview-title">
+            {{ 'visit.preview' | transloco }}
+          </h2>
+          @if (canDownload) {
+            <button
+              class="btn btn-primary"
+              type="button"
+              [disabled]="store.saving()"
+              [attr.aria-busy]="store.saving()"
+              (click)="download()"
+            >
+              {{ 'visit.download' | transloco }}
+            </button>
+          } @else {
+            <p class="small muted">{{ 'visit.inBrowser' | transloco }}</p>
+          }
+        </div>
+        <div class="paper" lang="hu">
+          <h3>
+            {{ card.title.hu }} <span lang="en">{{ card.title.en }}</span>
+          </h3>
+          <dl>
+            <div>
+              <dt>
+                {{ card.name.hu }} <span lang="en">{{ card.name.en }}</span>
+              </dt>
+              <dd>
+                @if (name().trim(); as own) {
+                  {{ own }}
+                } @else {
+                  <span class="blank"
+                    ><span class="sr-only">{{
+                      'emergency.blank' | transloco
+                    }}</span></span
+                  >
+                }
+              </dd>
+            </div>
+            @for (item of card.rows; track item.row) {
+              <div>
+                <dt>
+                  {{ item.label.hu }}
+                  <span lang="en">{{ item.label.en }}</span>
+                </dt>
+                <dd>
+                  @for (line of item.lines; track $index) {
+                    <p>{{ line }}</p>
+                  }
+                </dd>
+              </div>
+            }
+            <div>
+              <dt>
+                {{ card.contact.hu }}
+                <span lang="en">{{ card.contact.en }}</span>
+              </dt>
+              <dd>
+                @if (contact(); as own) {
+                  {{ own }}
+                } @else {
+                  <span class="blank"
+                    ><span class="sr-only">{{
+                      'emergency.blank' | transloco
+                    }}</span></span
+                  >
+                }
+              </dd>
+            </div>
+          </dl>
+          <p class="foot">
+            {{ card.date }}. {{ card.footer.hu }}
+            <span lang="en">{{ card.footer.en }}</span>
+          </p>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

@@ -1,8 +1,13 @@
 <div class="screen">
-  <header class="screen-head">
-    <h1 tabindex="-1">{{ 'nav.profile' | transloco }}</h1>
-    <p>{{ 'profile.lead' | transloco }}</p>
-  </header>
+  <div class="head-row">
+    <header class="screen-head">
+      <h1 tabindex="-1">{{ 'nav.profile' | transloco }}</h1>
+      <p>{{ 'profile.lead' | transloco }}</p>
+    </header>
+    <a class="btn btn-secondary" routerLink="/emergency-card">{{
+      'emergency.title' | transloco
+    }}</a>
+  </div>
 
   @switch (store.status()) {
     @case ('loading') {

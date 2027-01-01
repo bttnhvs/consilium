@@ -9,6 +9,7 @@ import {
   signal,
   ViewContainerRef,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { MatDialog, type MatDialogConfig } from '@angular/material/dialog';
 import type {
@@ -52,6 +53,7 @@ import { ageOn } from './profile-rules';
 @Component({
   selector: 'hh-profile-page',
   imports: [
+    RouterLink,
     TranslocoPipe,
     HuDatePipe,
     BasicsFormComponent,

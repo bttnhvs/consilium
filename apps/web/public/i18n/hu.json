@@ -1469,5 +1469,23 @@
       "title": "Ez a link már nem él",
       "text": "Lejárt, vagy a tulajdonosa visszavonta. Kérj tőle újat."
     }
+  },
+  "emergency": {
+    "title": "Sürgősségi kártya",
+    "lead": "A legfontosabb adataid egy lapon, magyarul és angolul. Nyomtasd ki, és tedd a tárcádba.",
+    "own": {
+      "title": "Ami csak a lapra kerül",
+      "name": "Neved (elhagyható)",
+      "contact": "Kit értesítsenek? (elhagyható)",
+      "phone": "A telefonszáma (elhagyható)",
+      "note": "Ezeket nem tároljuk. Ha üresen hagyod, kézzel is ráírhatod."
+    },
+    "blank": "Kézzel kitöltendő",
+    "footnote": "A többi adat a profilodból jön. Nézd át, és nyomtass újat, ha változik. Az orvosok a saját vizsgálatukra támaszkodnak, a beírt vércsoportra sem hagyatkoznak.",
+    "downloaded": "Elkészült a PDF.",
+    "error": {
+      "title": "Nem sikerült betölteni a kártyát",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
   }
 }

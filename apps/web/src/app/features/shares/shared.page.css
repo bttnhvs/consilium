@@ -51,6 +51,10 @@ h1 {
   gap: 4px 12px;
 }
 
+.actions .btn {
+  min-height: var(--hh-touch-target);
+}
+
 .viewer {
   flex: 1 0 100%;
   min-width: 0;

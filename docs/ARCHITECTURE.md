@@ -366,7 +366,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `/rehab-exercises/:id`; `POST /rehab-plans/:id/close`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
 | Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |
 | Megosztás | `GET/POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token`, `GET /public/shares/:token/documents/:id/file` | Lejáró linkek listája, létrehozása, visszavonása, megnyitása. A címzett ugyanazt az 5 perces aláírt fájllinket kapja, mint a tulajdonos. A token nem kerül naplóba. |
-| Export | `POST /export/visit-summary`, `POST /export/emergency-card`, `POST /export/all`, `DELETE /account` | Vizit-PDF, sürgősségi kártya, teljes ZIP, fiók törlése (jelszóval). A kártyára beírt nevet és értesítendő személyt nem tároljuk és nem naplózzuk. |
+| Export | `POST /export/visit-summary`, `GET /emergency-card`, `POST /export/emergency-card`, `POST /export/all`, `DELETE /account` | Vizit-PDF, sürgősségi kártya, teljes ZIP, fiók törlése (jelszóval). A kártyára beírt nevet és értesítendő személyt nem tároljuk és nem naplózzuk. |
 | Használat | `GET /usage` | Tokenfogyasztás és költségbecslés. |
 
 ### Az SSE-események formátuma
