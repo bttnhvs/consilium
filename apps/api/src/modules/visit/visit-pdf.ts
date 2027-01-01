@@ -18,29 +18,38 @@ const resolve = createRequire(__filename).resolve;
 const font = (name: string) =>
   readFile(resolve(`dejavu-fonts-ttf/ttf/${name}.ttf`));
 
-/** Breaks a text into lines that fit; a word longer than a line is cut. */
+/**
+ * Breaks a text into lines that fit; a word longer than a line is cut. Each
+ * word is measured once, so long texts stay cheap.
+ */
 export function wrap(
   text: string,
   width: number,
   measure: (text: string) => number,
 ): string[] {
+  const space = measure(' ');
   const lines: string[] = [];
   let line = '';
+  let used = 0;
+  const add = (part: string, size: number, gap: number) => {
+    if (line && used + gap + size > width) {
+      lines.push(line);
+      line = '';
+      used = 0;
+    }
+    used += (line ? gap : 0) + size;
+    line += (line && gap ? ' ' : '') + part;
+  };
   for (const word of text.split(/\s+/).filter(Boolean)) {
-    const longer = line ? `${line} ${word}` : word;
-    if (measure(longer) <= width) {
-      line = longer;
+    const size = measure(word);
+    if (size <= width) {
+      add(word, size, space);
       continue;
     }
     if (line) lines.push(line);
     line = '';
-    for (const char of word) {
-      if (line && measure(line + char) > width) {
-        lines.push(line);
-        line = '';
-      }
-      line += char;
-    }
+    used = 0;
+    for (const char of word) add(char, measure(char), 0);
   }
   if (line) lines.push(line);
   return lines;

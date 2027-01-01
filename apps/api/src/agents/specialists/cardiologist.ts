@@ -32,6 +32,7 @@ export const cardiologist: Specialist = {
     'get_document_pages',
     'get_lab_trend',
     'get_measurements',
+    'get_symptoms',
   ],
   modelTier: 'standard',
   effort: 'low',

@@ -12,8 +12,11 @@ import type { DocumentsRepository } from '../modules/documents/documents.reposit
 import type { LabsService } from '../modules/labs/labs.service';
 import type { MeasurementsService } from '../modules/measurements/measurements.service';
 import { summarize } from '../modules/measurements/summary';
+import type { PhotosRepository } from '../modules/photos/photos.repository';
 import type { ProfileService } from '../modules/profile/profile.service';
+import type { RehabService } from '../modules/rehab/rehab.service';
 import type { SearchService } from '../modules/search/search.service';
+import type { SymptomsRepository } from '../modules/symptoms/symptoms.repository';
 import type { AgentRunsRepository } from '../providers/llm/agent-runs.repository';
 import { FakeProvider } from '../providers/llm/fake.provider';
 import { LlmService } from '../providers/llm/llm.service';
@@ -69,6 +72,9 @@ function setup(rows: DocumentRow[] = [row]) {
     labs,
     pages,
     measurements,
+    {} as SymptomsRepository,
+    {} as PhotosRepository,
+    {} as RehabService,
   );
   const runner = new SpecialistRunner(
     new LlmService(
@@ -246,6 +252,7 @@ describe('AgentTools', () => {
     medications: [],
     now: new Date('2026-12-28T10:00:00Z'),
     series: new Map(),
+    entered: [],
     onStep: () => undefined,
   };
 

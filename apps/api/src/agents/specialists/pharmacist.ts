@@ -35,6 +35,7 @@ export const pharmacist: Specialist = {
     'get_document',
     'get_document_pages',
     'get_medications',
+    'get_symptoms',
   ],
   modelTier: 'standard',
   effort: 'low',

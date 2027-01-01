@@ -42,8 +42,10 @@ export type AiProvider = (typeof aiProviders)[number];
  * Raised when the consent text covers more than before; older consents then
  * no longer count and the user is asked again. 2: questions, conversations
  * and the health profile also go to the AI provider. 4: home measurements too.
+ * 5: the symptom diary, the rehabilitation plan and the notes of the photo
+ * diary too; never the photos.
  */
-export const AI_CONSENT_VERSION = 4;
+export const AI_CONSENT_VERSION = 5;
 
 export const userSchema = z.object({
   id: z.uuid(),

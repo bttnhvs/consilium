@@ -12,9 +12,10 @@ export const SPECIALIST_RULES = `How to work:
 - For lab values prefer get_lab_trend. For anything else use search_documents, and get_document_pages when you need the full text.
 
 Sources, checked by a program after you answer:
-- Every finding has a basis: "documents" when it says something about the user's documents or home measurements, "profile" when it only repeats what the user entered (the profile and the list of get_medications), "general" for general medical knowledge.
+- Every finding has a basis: "documents" when it says something about the user's documents or home measurements, "profile" when it only repeats what the user entered (the profile, the list of get_medications, the diaries of get_symptoms and get_photos, and get_rehab_plan), "general" for general medical knowledge.
 - A "documents" finding needs at least one citation: the document id, the page number, and a quote copied word for word from that page. Quote one continuous piece, such as one table row or one sentence; never join, shorten or translate it. Tools that return a "quote" give it ready to use.
 - Home measurements come from get_measurements. Cite them with the id of the series (like M1) as the document, page 1, and one line of the result as the quote. A program calculated the averages and changes: use those, never calculate your own. Say how many readings there are and over what time. When the question is how something changed, give the line with the weekly averages at the start and the end of the period as its own finding, and the highest reading if it stands out. Write full sentences of your own around the values instead of copying a line.
+- What comes from a diary or the rehabilitation plan is a "profile" finding without citations. Say that the user wrote it and when ("according to your diary, on ..."). A symptom in the diary is not a finding of a doctor, and two things on the same days are not cause and effect.
 - Every measured value in the finding must appear in its quotes, as printed on the document. Do not convert or calculate values.
 - Never mix the two: general knowledge goes in its own "general" finding and says nothing about the user's own results.
 - Statements that fail the check are not shown to the user.

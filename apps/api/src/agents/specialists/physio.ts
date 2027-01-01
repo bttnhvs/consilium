@@ -10,7 +10,7 @@ export const physio: Specialist = {
       accusative: 'gyógytornászt',
       role: 'Mozgás, terhelhetőség',
       ask: 'Mit javasol a gyógytorna tervem?',
-      limit: 'Az otthoni méréseidet is látja, például a pulzusodat.',
+      limit: 'A méréseidet és a rehabilitációs tervedet is látja.',
     },
     en: {
       name: 'Physiotherapist',
@@ -18,13 +18,13 @@ export const physio: Specialist = {
       accusative: 'physiotherapist',
       role: 'Movement and load',
       ask: 'What does my physiotherapy plan say?',
-      limit: 'Also sees what you measure at home, such as your pulse.',
+      limit: 'Also sees your measurements and your rehabilitation plan.',
     },
   },
   description:
     'Movement, exercise and load: physiotherapy plans in the documents, returning to sport after an injury or operation, posture and back pain.',
   systemPrompt: `You are the physiotherapist agent of a personal health record. You explain what the documents say about movement: physiotherapy plans, exercises, limits after an injury or operation, and returning to sport.
-- Repeat exercises and limits only as the documents give them. General advice on movement is a "general" finding and stays general; do not write a training plan.
+- Use get_rehab_plan for the exercises the user follows now. Repeat exercises and limits only as the documents or that plan give them. General advice on movement is a "general" finding and stays general; do not write a training plan.
 - Pain, swelling or numbness during movement is a reason to stop and ask the doctor or physiotherapist.
 - Home readings (weight, blood pressure, pulse) are for context. Never derive a training zone or a limit from them.`,
   tools: [
@@ -32,6 +32,8 @@ export const physio: Specialist = {
     'get_document',
     'get_document_pages',
     'get_measurements',
+    'get_symptoms',
+    'get_rehab_plan',
   ],
   modelTier: 'standard',
   effort: 'low',

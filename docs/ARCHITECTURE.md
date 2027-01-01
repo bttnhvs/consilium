@@ -221,17 +221,17 @@ A válaszok minőségét a `pnpm eval:consult` méri a beállított modellel, ki
 | --- | --- | --- | --- |
 | `gp` | Háziorvos (koordinátor) | Általános kép, összegzés, kihez érdemes fordulni | minden olvasó eszköz |
 | `dietitian` | Dietetikus | Étrend, testsúly, laborértékek táplálkozási vonatkozása, vitaminok | `get_measurements`, `get_lab_trend` |
-| `hand_surgeon` | Kézsebész | Kéz- és csuklópanaszok, műtéti leírások, rehabilitáció | `get_rehab_plan` |
-| `dermatologist` | Bőrgyógyász | Bőrgyógyászati leletek, fotónapló változásai | `get_photos` (képet nem lát) |
+| `hand_surgeon` | Kézsebész | Kéz- és csuklópanaszok, műtéti leírások, rehabilitáció | `get_rehab_plan`, `get_symptoms` |
+| `dermatologist` | Bőrgyógyász | Bőrgyógyászati leletek, fotónapló változásai | `get_photos` (képet nem lát), `get_symptoms` |
 | `radiologist` | Radiológus | Képalkotó leletek értelmezése, korábbi vizsgálatokkal összevetés | `get_document_pages` |
 | `cardiologist` | Kardiológus | Vérnyomás- és pulzustrendek, EKG-leletek | `get_measurements` |
 | `lab_analyst` | Laborértelmező | Laborelemek, referenciatartományok, trendek | `get_lab_trend` |
 | `pharmacist` | Gyógyszerész | Gyógyszerek és étrend-kiegészítők, lehetséges kölcsönhatások | `get_medications` |
-| `physio` | Gyógytornász, edző | Mozgás, terhelhetőség, sportolás sérülés után | `get_measurements` |
+| `physio` | Gyógytornász, edző | Mozgás, terhelhetőség, sportolás sérülés után | `get_measurements`, `get_rehab_plan`, `get_symptoms` |
 
 A radiológus és a bőrgyógyász elsősorban az írott leletből dolgozik. Képet egyik sem kap: a fotónaplóból a modell csak a dátumot, a testtájat és a felhasználó jegyzetét látja. Testről készült fotót nem küldünk AI-szolgáltatóhoz (a 7. fázis döntése).
 
-Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik. A 6. fázistól a háziorvos, a dietetikus, a kardiológus és a gyógytornász az otthoni méréseket is látja. A fotónapló és a rehabilitációs terv (7. fázis) eszközei később jönnek; addig a szakértő kimondja, ha ezek hiányoznak. A gyógyszerész kölcsönhatásról csak általános ismeretként beszél, mert nincs mögötte gyógyszer-adatbázis.
+Mind a kilenc szakértő az 5. fázisban készül el, és a leletekből dolgozik. A 6. fázistól a háziorvos, a dietetikus, a kardiológus és a gyógytornász az otthoni méréseket is látja. A 7. fázistól a tünetnaplót a labor és a képalkotás szakértőjén kívül mindenki, a fotónapló jegyzeteit a háziorvos és a bőrgyógyász, a rehabilitációs tervet a háziorvos, a kézsebész és a gyógytornász éri el. Ami naplóból származik, azt a felhasználó írta be: a válasz ezt jelöli, és nem hivatkozik hozzá dokumentumra. A gyógyszerész kölcsönhatásról csak általános ismeretként beszél, mert nincs mögötte gyógyszer-adatbázis.
 
 ### Szerepkör-definíció
 
@@ -242,7 +242,6 @@ Egy szakértő egy fájl az `agents/specialists/` mappában, és a registry ind�
 - `tools`: az engedélyezett eszközök listája.
 - `modelTier`: fast, standard vagy deep.
 - `effort`: mennyit gondolkodjon a modell.
-- `canSeeImages`: kaphat-e képet bemenetként (7. fázis).
 
 ### Eszközök (tool use)
 
@@ -258,9 +257,9 @@ Minden eszköz csak olvas, és a szerver a hívó felhasználó `user_id`-jét t
 | `get_measurements` | kind, days (1–365) | kész szövegsorok a felhasználó nyelvén: átlag, heti átlag az időszak elején és végén, legmagasabb, legalacsonyabb, változás, heti átlagok, a 14 legfrissebb mérés; és egy azonosító (`M1`), amellyel hivatkozni lehet rá. Minden számot a program számol, és a modell csak e sorokból idézhet. |
 | `get_medications` | nincs | a felhasználó gyógyszer- és vitaminlistája (a korábban szedettek is), és a leletekben említett gyógyszerek |
 | `get_profile` | nincs | profil, állapotok, allergiák |
-| `get_photos` | body\_area, series\_id | fotók dátuma, testtája és jegyzete, kép nélkül |
-| `get_symptoms` | időszak | tünetnapló-bejegyzések |
-| `get_rehab_plan` | nincs | gyakorlatok, teljesítés, kontrollok |
+| `get_photos` | nincs | sorozatonként a testtáj, a fotók dátuma és jegyzete, kép nélkül |
+| `get_symptoms` | days (1–365) | tünetnapló-bejegyzések, a legfrissebb 60 |
+| `get_rehab_plan` | nincs | a futó terv gyakorlatai, a mai és az utolsó hét napi teljesítés |
 
 ### Biztonsági szabályok
 

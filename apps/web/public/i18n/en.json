@@ -263,16 +263,16 @@
     "consent": {
       "title": "Before the AI works with your data",
       "body1": {
-        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents and the measurements needed for the answer.",
-        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents and the measurements needed for the answer. Searching sends nothing out, so it only finds exact words.",
+        "gemini": "This is sent to Google’s Gemini AI service: the content of your documents (transcription, data extraction, summary, explanation, search index), your searches and questions, and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents, the measurements and the diary entries needed for the answer. The pictures of your photo diary are not sent.",
+        "anthropic": "This is sent to Anthropic’s Claude AI model: the content of your documents (transcription, data extraction, summary, explanation), and when you ask, that conversation, your profile with your list of medicines, and the parts of your documents, the measurements and the diary entries needed for the answer. The pictures of your photo diary are not sent. Searching sends nothing out, so it only finds exact words.",
         "fake": "Development mode: nothing is sent to any outside provider, and the extracted data and answers will be pre-written sample data."
       },
       "body2": "Your files are stored encrypted and only you can see them. The provider receives only what each task needs.",
-      "body3": "Without your consent we cannot accept uploads or answer questions. If the provider or what we send changes, we will ask again.",
+      "body3": "Without your consent we cannot accept uploads or answer questions. You can keep your measurements and diaries without it. If the provider or what we send changes, we will ask again.",
       "accept": "I agree",
       "decline": "Not now",
       "why": "Why are we asking again?",
-      "whatsNew": "The specialists can now see your measurements too."
+      "whatsNew": "The specialists can now see your symptom diary, your rehabilitation plan and the notes of your photo diary too. Not your photos."
     },
     "delete": {
       "title": "Delete this document?",
@@ -690,13 +690,16 @@
       "get_document_pages": "Document text: {{detail}}",
       "get_lab_trend": "Lab trend: {{detail}}",
       "get_medications": "List of medicines",
-      "get_measurements": "Measurements: {{detail}}"
+      "get_measurements": "Measurements: {{detail}}",
+      "get_symptoms": "Symptom diary",
+      "get_photos": "Photo diary notes (no pictures)",
+      "get_rehab_plan": "Rehabilitation plan"
     },
     "answer": {
       "label": "Answer",
       "role": "AI agent, based on your own data",
       "general": "General knowledge, not from your own data",
-      "profile": "From your profile",
+      "profile": "From what you entered",
       "questions": "Questions for your doctor",
       "omitted": "Statements left out because we could not find their source in your data: {{count}}.",
       "basedOn": "Based on the answers of: {{names}}",

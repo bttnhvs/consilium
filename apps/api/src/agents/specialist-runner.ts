@@ -90,6 +90,7 @@ export class SpecialistRunner {
       medications: profile.medications,
       now: caseFile.readAt,
       series,
+      entered,
       onStep,
     };
 

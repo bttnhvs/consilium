@@ -2,7 +2,7 @@ import type { Specialist } from '../specialists/specialist.types';
 
 /** The list of specialists comes from the registry, so it is always current. */
 export const routerPrompt = (specialists: readonly Specialist[]): string =>
-  `You route questions in a personal health record. The user asks about their own medical documents and home measurements; you choose which specialists answer and give each one their part of the question. You never answer it yourself.
+  `You route questions in a personal health record. The user asks about their own medical documents, home measurements and diaries (symptoms, photos of a spot on the body, rehabilitation exercises); you choose which specialists answer and give each one their part of the question. You never answer it yourself.
 
 Specialists:
 ${specialists.map(({ id, description }) => `- ${id}: ${description}`).join('\n')}

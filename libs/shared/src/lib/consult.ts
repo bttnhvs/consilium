@@ -101,6 +101,9 @@ export const consultTools = [
   'get_lab_trend',
   'get_medications',
   'get_measurements',
+  'get_symptoms',
+  'get_photos',
+  'get_rehab_plan',
 ] as const;
 export type ConsultTool = (typeof consultTools)[number];
 

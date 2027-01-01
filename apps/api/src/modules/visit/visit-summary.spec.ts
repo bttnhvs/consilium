@@ -115,7 +115,7 @@ describe('visitPdf', () => {
   it('keeps every letter and flows onto a second page', async () => {
     const questions = Array.from({ length: 30 }, (_, i) => ({
       id: String(i),
-      text: `Árvíztűrő tükörfúrógép ${i}: ${'hosszú kitalált kérdés '.repeat(12)}?`,
+      text: `Árvíztűrő tükörfúrógép ${i}: ${'hosszú kitalált kérdés '.repeat(6)}?`,
       fromConsult: false,
     }));
     const data = { ...empty, questions, analytes: [ferritin('low')] };

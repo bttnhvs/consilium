@@ -17,9 +17,14 @@ import { effectiveField } from '../../modules/documents/documents.mapper';
 import { LabsService } from '../../modules/labs/labs.service';
 import { MeasurementsService } from '../../modules/measurements/measurements.service';
 import { DAY_MS } from '../../modules/measurements/summary';
+import { PhotosRepository } from '../../modules/photos/photos.repository';
+import { RehabService } from '../../modules/rehab/rehab.service';
 import { fold } from '../../modules/search/query-words';
 import { SearchService } from '../../modules/search/search.service';
 import { plainText } from '../../modules/search/snippet';
+import { SymptomsRepository } from '../../modules/symptoms/symptoms.repository';
+import { dayOf } from '../../modules/conversations/day';
+import { addDays } from '../../common/dates';
 import type { LlmTool } from '../../providers/llm/llm.types';
 import type { Citable } from '../answer/check-answer';
 import { measurementLines } from './measurement-lines';
@@ -37,6 +42,8 @@ export interface ToolContext {
   now: Date;
   /** Measurement series the model has seen in this run and may cite. */
   series: Map<string, Citable>;
+  /** Values the user entered: an answer may repeat them without a document. */
+  entered: string[];
   onStep(step: AnswerStep): void;
 }
 
@@ -52,10 +59,14 @@ const MAX_PASSAGES = 8;
 const MAX_PAGES = 4;
 const MAX_PAGE_CHARS = 8_000;
 const MAX_POINTS = 24;
+const MAX_ENTRIES = 60;
 
 /** The same advice the app shows by itself after such a reading. */
 const VERY_HIGH_NOTE =
   'The newest reading is very high (180/110 or above). Set attention for it. Say that it is worth resting for five minutes and measuring again, talking to a doctor today if it stays that high, and calling 112 with chest pain, shortness of breath, weakness, or trouble with speech or sight.';
+
+const NOTHING_ENTERED =
+  'The user has entered nothing here. Say so in "missing" if the answer would need it; make no finding of it.';
 
 const doc = z.string().check(z.describe('Document id, e.g. "D1"'));
 const day = z.optional(isoDateSchema.check(z.describe('YYYY-MM-DD')));
@@ -76,6 +87,9 @@ export class AgentTools {
     private readonly labs: LabsService,
     private readonly pages: DocumentPagesRepository,
     private readonly measurements: MeasurementsService,
+    private readonly symptoms: SymptomsRepository,
+    private readonly photos: PhotosRepository,
+    private readonly rehab: RehabService,
   ) {}
 
   private readonly tools: Record<AgentToolName, AgentTool> = {
@@ -235,6 +249,97 @@ export class AgentTools {
           ...(newest && isVeryHighPressure(newest.values)
             ? { note: VERY_HIGH_NOTE }
             : {}),
+        };
+      },
+    }),
+    get_symptoms: tool({
+      description:
+        'The symptom diary the user keeps: day, their own words, severity as they felt it, tags. Newest first. This is "profile" data: the user wrote it, no doctor did.',
+      parameters: z.object({
+        days: z
+          .int()
+          .check(
+            z.minimum(1),
+            z.maximum(365),
+            z.describe('How many days back; 30 unless the question says else'),
+          ),
+      }),
+      run: async (context, { days }) => {
+        context.onStep({ tool: 'get_symptoms', detail: null });
+        const entries = await this.symptoms.list(
+          context.userId,
+          addDays(dayOf(context.now), -days),
+        );
+        const shown = entries.slice(0, MAX_ENTRIES);
+        context.entered.push(...shown.map(({ text }) => text));
+        return {
+          count: entries.length,
+          entries: shown.map(({ date, text, severity, tags }) => ({
+            date,
+            text,
+            severity,
+            tags,
+          })),
+          ...(entries.length === 0 ? { note: NOTHING_ENTERED } : {}),
+        };
+      },
+    }),
+    get_photos: tool({
+      description:
+        'The photo diary without the pictures: for each series its name, the body area, and the date and note of every photo. This is "profile" data. You never see a picture, so never say how the skin looks or whether it changed beyond the words of the notes.',
+      parameters: z.object({}),
+      run: async (context) => {
+        context.onStep({ tool: 'get_photos', detail: null });
+        const [series, photos] = await Promise.all([
+          this.photos.series(context.userId),
+          this.photos.photos(context.userId),
+        ]);
+        context.entered.push(...photos.map(({ note }) => note ?? ''));
+        return {
+          series: series.map(({ id, title, bodyArea }) => ({
+            title,
+            bodyArea,
+            photos: photos
+              .filter(({ seriesId }) => seriesId === id)
+              .slice(-MAX_ENTRIES)
+              .map(({ takenOn, note }) => ({ date: takenOn, note })),
+          })),
+          ...(series.length === 0 ? { note: NOTHING_ENTERED } : {}),
+        };
+      },
+    }),
+    get_rehab_plan: tool({
+      description:
+        'The running rehabilitation plan as the user typed it in from their doctor or physiotherapist: exercises, how much, how many times a day, how many were done today, and the total done on each of the last seven days. This is "profile" data. Repeat it as it is; never add, drop or change an exercise.',
+      parameters: z.object({}),
+      run: async (context) => {
+        context.onStep({ tool: 'get_rehab_plan', detail: null });
+        const { current } = await this.rehab.get(context.userId);
+        if (!current) return { note: NOTHING_ENTERED };
+        const { title, startedOn, note, sourceTitle, exercises, week } =
+          current;
+        context.entered.push(
+          note ?? '',
+          ...exercises.flatMap(({ amount, instructions }) => [
+            amount,
+            instructions ?? '',
+          ]),
+        );
+        return {
+          title,
+          startedOn,
+          note,
+          fromDocument: sourceTitle,
+          exercises: exercises.map(
+            ({ name, amount, timesPerDay, instructions, doneToday }) => ({
+              name,
+              amount,
+              timesPerDay,
+              instructions,
+              doneToday,
+            }),
+          ),
+          doneByDay: week,
         };
       },
     }),

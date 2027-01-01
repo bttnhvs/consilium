@@ -1115,15 +1115,15 @@ const TODAY = new Date('2026-11-17T20:40:00');
 const PATIENT = { name: 'Szabó Eszter', first: 'Eszter', initials: 'SE', born: 1992, sex: 'nő' };
 
 const SPECIALISTS = {
-  gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ', ask: 'Mit kérdezzek a következő viziten?', acc: 'háziorvost' },
+  gp:      { id: 'gp',      name: 'Háziorvos',       short: 'HO', cls: 'sp-gp',      role: 'Koordinátor, összegzi a választ', ask: 'Mit kérdezzek a következő viziten?', acc: 'háziorvost', limit: 'A méréseidet és a naplóidat is látja, a fotóidat nem.' },
   lab:     { id: 'lab',     name: 'Laborértelmező',  short: 'LÉ', cls: 'sp-lab',     role: 'Laborértékek, referenciák, trendek', ask: 'Mi változott a legutóbbi laborom óta?', acc: 'laborértelmezőt' },
   diet:    { id: 'diet',    name: 'Dietetikus',      short: 'DI', cls: 'sp-diet',    role: 'Étrend, vitaminok, testsúly', ask: 'Mit jelent az étrendemre nézve a laborom?', acc: 'dietetikust', limit: 'A testsúlyméréseidet is látja.' },
   hand:    { id: 'hand',    name: 'Kézsebész',       short: 'KS', cls: 'sp-hand',    role: 'Kéz és csukló, műtét, rehabilitáció', ask: 'Mikor kell kontrollra mennem a kezemmel?', acc: 'kézsebészt' },
-  derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrgyógyászati leletek', ask: 'Mit írtak az anyajegyszűrésen?', acc: 'bőrgyógyászt', limit: 'Fotót még nem lát, csak az írott leletet.' },
+  derm:    { id: 'derm',    name: 'Bőrgyógyász',     short: 'BŐ', cls: 'sp-derm',    role: 'Bőrgyógyászati leletek', ask: 'Mit írtak az anyajegyszűrésen?', acc: 'bőrgyógyászt', limit: 'A fotóidat nem látja, csak a dátumukat és a jegyzeteidet.' },
   radio:   { id: 'radio',   name: 'Radiológus',      short: 'RA', cls: 'sp-radio',   role: 'Képalkotó leletek', ask: 'Mit jelent a csukló MR leletem?', acc: 'radiológust', limit: 'A felvételt nem látja, csak az írott leletet.' },
   cardio:  { id: 'cardio',  name: 'Kardiológus',     short: 'KA', cls: 'sp-cardio',  role: 'Szív- és érrendszeri leletek, vérnyomás', ask: 'Hogyan alakult a vérnyomásom?', acc: 'kardiológust', limit: 'Az otthoni vérnyomás- és pulzusméréseidet is látja.' },
   pharm:   { id: 'pharm',   name: 'Gyógyszerész',    short: 'GY', cls: 'sp-pharm',   role: 'Gyógyszerek, vitaminok', ask: 'Mire figyeljek a gyógyszereimnél?', acc: 'gyógyszerészt', limit: 'A gyógyszerlistádat is látja. Kölcsönhatásról csak általános ismeret alapján beszél, gyógyszer-adatbázisa nincs.' },
-  physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség', ask: 'Mit javasol a gyógytorna tervem?', acc: 'gyógytornászt' }
+  physio:  { id: 'physio',  name: 'Gyógytornász',    short: 'GT', cls: 'sp-physio',  role: 'Mozgás, terhelhetőség', ask: 'Mit javasol a gyógytorna tervem?', acc: 'gyógytornászt', limit: 'A méréseidet és a rehabilitációs tervedet is látja.' }
 };
 
 const DOC_TYPES = {

@@ -97,7 +97,7 @@ A panel under the summary. "Magyarázd el közérthetően" asks for it once; the
 - The emergency check runs in code on the question, so its notice shows at once, before the answer.
 - **Source panel:** "A leletben ez áll" with the quote, then the page image, then "Teljes dokumentum". The line is not marked on the image, because the transcription has no coordinates.
 - "Kérdezz erről" (document), "Kérdezd a laborértelmezőt" (lab trends) and "Kérdezd a gyógyszerészt" (profile) open a new conversation with the mode chosen and the question filled in, but not sent.
-- Before the first question the specialist says what they cannot see yet: photos and images (Phase 7), and that the pharmacist has no interaction database.
+- Before the first question the specialist says what they cannot see: pictures, and that the pharmacist has no interaction database.
 
 **States**
 - Running: Vár → Dolgozik → Kész; "A válasz akkor jelenik meg, amikor a szakértők végeztek, és ellenőriztük. Ez akár egy-két perc is lehet." (the free tier's calls per minute)

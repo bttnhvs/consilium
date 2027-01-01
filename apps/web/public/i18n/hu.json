@@ -263,16 +263,16 @@
     "consent": {
       "title": "Mielőtt az AI az adataiddal dolgozik",
       "body1": {
-        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek és mérések.",
-        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek és mérések. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
+        "gemini": "A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek, mérések és naplóbejegyzések. A fotónaplód képei nem kerülnek hozzá.",
+        "anthropic": "Az Anthropic Claude nevű AI-modelljéhez kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat), és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek, mérések és naplóbejegyzések. A fotónaplód képei nem kerülnek hozzá. A keresés nem küld ki semmit, ezért csak szó szerint keres.",
         "fake": "Fejlesztői mód: semmi nem kerül külső szolgáltatóhoz, a kinyert adatok és a válaszok előre megírt mintaadatok lesznek."
       },
       "body2": "A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltató csak az adott feladathoz szükséges tartalmat kapja meg.",
-      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. Ha a szolgáltató vagy a küldött adatok köre változik, újra megkérdezünk.",
+      "body3": "Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. A méréseidet és a naplóidat enélkül is vezetheted. Ha a szolgáltató vagy a küldött adatok köre változik, újra megkérdezünk.",
       "accept": "Elfogadom",
       "decline": "Most nem",
       "why": "Miért kérdezzük újra?",
-      "whatsNew": "A szakértők mostantól a méréseidet is látják."
+      "whatsNew": "A szakértők mostantól a tünetnaplódat, a rehabilitációs tervedet és a fotónaplód jegyzeteit is látják. A fotóidat nem."
     },
     "delete": {
       "title": "Törlöd a dokumentumot?",
@@ -690,13 +690,16 @@
       "get_document_pages": "Lelet szövege: {{detail}}",
       "get_lab_trend": "Labortrend: {{detail}}",
       "get_medications": "Gyógyszerlista",
-      "get_measurements": "Mérések: {{detail}}"
+      "get_measurements": "Mérések: {{detail}}",
+      "get_symptoms": "Tünetnapló",
+      "get_photos": "Fotónapló jegyzetei (képek nélkül)",
+      "get_rehab_plan": "Rehabilitációs terv"
     },
     "answer": {
       "label": "Válasz",
       "role": "AI-ágens, a saját adataid alapján",
       "general": "Általános ismeret, nem a saját adataidból",
-      "profile": "A profilodból",
+      "profile": "Abból, amit te írtál be",
       "questions": "Kérdések az orvosodhoz",
       "omitted": "{{count}} állítást kihagytunk, mert a forrását nem találtuk meg az adataid között.",
       "basedOn": "{{names}} válasza alapján",
