@@ -29,6 +29,7 @@ const messageByCode: Record<ApiErrorCode, string> = {
   validation_failed: 'Request validation failed',
   unauthorized: 'Not signed in',
   invalid_credentials: 'Invalid email or password',
+  invalid_password: 'Wrong password',
   forbidden: 'Not allowed',
   not_found: 'Not found',
   conflict: 'Conflict',

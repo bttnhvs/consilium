@@ -83,7 +83,8 @@
     "unsupported_file": "We cannot process this file. Use PDF, JPG, PNG or HEIC.",
     "too_many_pages": "Too many pages: a document can have at most 40.",
     "consent_required": "This needs your consent for the AI provider. Try again and we will ask.",
-    "ai_unavailable": "The AI service did not respond. Try again in a few minutes."
+    "ai_unavailable": "The AI service did not respond. Try again in a few minutes.",
+    "invalid_password": "Wrong password."
   },
   "shell": {
     "skip": "Skip to content",
@@ -1375,7 +1376,26 @@
       }
     },
     "account": {
-      "title": "Account"
+      "title": "Account",
+      "delete": "Delete account",
+      "deleted": "Your account and all your data have been deleted.",
+      "ask": {
+        "title": "Delete your account?",
+        "text": "All your documents, photos, measurements, diaries and conversations will be deleted for good. Your shared links stop working at once. This cannot be undone.",
+        "export": "If you want to keep your data, download it in Settings first.",
+        "password": "Your password",
+        "missing": "Enter your password.",
+        "confirm": "Delete account for good"
+      }
+    },
+    "export": {
+      "title": "Download your data",
+      "text": "One ZIP file with your documents, photos, measurements, diaries and conversations.",
+      "action": "Download ZIP",
+      "busy": "Making the ZIP. A larger collection takes a minute or two.",
+      "done": "The ZIP is ready.",
+      "inBrowser": "The phone app cannot save files. Open Consilium in a browser.",
+      "note": "The downloaded file is no longer encrypted. Save it where only you have access."
     }
   }
 }

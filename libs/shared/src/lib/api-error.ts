@@ -11,6 +11,7 @@ export const apiErrorCodes = [
   'validation_failed',
   'unauthorized',
   'invalid_credentials',
+  'invalid_password',
   'forbidden',
   'not_found',
   'conflict',

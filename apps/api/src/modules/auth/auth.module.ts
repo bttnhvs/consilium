@@ -35,5 +35,6 @@ import { UsersRepository } from './users.repository';
     { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
+  exports: [PasswordService, SessionCookieService, UsersRepository],
 })
 export class AuthModule {}

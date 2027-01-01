@@ -142,6 +142,39 @@
     </div>
 
     <div class="stack">
+      <section class="panel panel-pad block" aria-labelledby="export-title">
+        <h2 class="section-title" id="export-title">
+          {{ 'settings.export.title' | transloco }}
+        </h2>
+        <p>{{ 'settings.export.text' | transloco }}</p>
+        @if (canDownload) {
+          <div class="row">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              [disabled]="exporting()"
+              [attr.aria-busy]="exporting()"
+              (click)="download()"
+            >
+              {{ 'settings.export.action' | transloco }}
+            </button>
+          </div>
+          <p class="small muted" role="status">
+            @if (exporting()) {
+              {{ 'settings.export.busy' | transloco }}
+            }
+          </p>
+        } @else {
+          <p class="small muted">
+            {{ 'settings.export.inBrowser' | transloco }}
+          </p>
+        }
+        <p class="footnote">
+          <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+          <span>{{ 'settings.export.note' | transloco }}</span>
+        </p>
+      </section>
+
       <section class="panel panel-pad block" aria-labelledby="account-title">
         <h2 class="section-title" id="account-title">
           {{ 'settings.account.title' | transloco }}
@@ -154,6 +187,13 @@
             (click)="logout()"
           >
             {{ 'auth.logout' | transloco }}
+          </button>
+          <button
+            class="btn btn-quiet btn-sm danger"
+            type="button"
+            (click)="askDelete()"
+          >
+            {{ 'settings.account.delete' | transloco }}
           </button>
         </div>
       </section>

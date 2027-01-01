@@ -34,6 +34,13 @@ export const QUEUES = {
     retryDelay: 60,
     retryBackoff: true,
   },
+  /** Deletes the files of a deleted account. */
+  accountPurge: {
+    name: 'account.purge',
+    retryLimit: 10,
+    retryDelay: 60,
+    retryBackoff: true,
+  },
   /** Fills in missing vectors; patient, because it waits for a free quota. */
   documentIndex: {
     name: 'document.index',

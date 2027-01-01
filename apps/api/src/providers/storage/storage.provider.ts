@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -24,11 +25,16 @@ export abstract class StorageProvider {
   abstract put(key: string, content: Buffer): Promise<void>;
   abstract get(key: string): Promise<Buffer>;
   abstract delete(key: string): Promise<void>;
+  /** Deletes everything under a prefix; returns how many files. */
+  abstract deleteAll(prefix: string): Promise<number>;
 }
+
+/** Where every file of a user is. */
+export const userFilesPrefix = (userId: string): string => `users/${userId}/`;
 
 /** Keys never contain user-supplied names (docs/ARCHITECTURE.md). */
 export function documentFileKey(userId: string, documentId: string): string {
-  return `users/${userId}/documents/${documentId}/original.pdf`;
+  return `${userFilesPrefix(userId)}documents/${documentId}/original.pdf`;
 }
 
 /** A photo of the photo diary, whole or small. */
@@ -37,7 +43,7 @@ export function photoFileKey(
   photoId: string,
   size: 'full' | 'thumb',
 ): string {
-  return `users/${userId}/photos/${photoId}/${size}.jpg`;
+  return `${userFilesPrefix(userId)}photos/${photoId}/${size}.jpg`;
 }
 
 @Injectable()
@@ -102,5 +108,26 @@ export class EncryptedS3Storage
     await this.client.send(
       new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
     );
+  }
+
+  async deleteAll(prefix: string): Promise<number> {
+    let deleted = 0;
+    let token: string | undefined;
+    do {
+      const page = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: prefix,
+          ContinuationToken: token,
+        }),
+      );
+      for (const { Key } of page.Contents ?? []) {
+        if (!Key) continue;
+        await this.delete(Key);
+        deleted++;
+      }
+      token = page.NextContinuationToken;
+    } while (token);
+    return deleted;
   }
 }

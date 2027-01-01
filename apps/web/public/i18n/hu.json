@@ -83,7 +83,8 @@
     "unsupported_file": "Ezt a fájlt nem tudjuk feldolgozni. PDF, JPG, PNG vagy HEIC lehet.",
     "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
     "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Próbáld újra, és megkérdezzük.",
-    "ai_unavailable": "Az AI-szolgáltatás most nem válaszolt. Próbáld újra pár perc múlva."
+    "ai_unavailable": "Az AI-szolgáltatás most nem válaszolt. Próbáld újra pár perc múlva.",
+    "invalid_password": "Hibás jelszó."
   },
   "shell": {
     "skip": "Ugrás a tartalomra",
@@ -1375,7 +1376,26 @@
       }
     },
     "account": {
-      "title": "Fiók"
+      "title": "Fiók",
+      "delete": "Fiók törlése",
+      "deleted": "A fiókodat és minden adatodat töröltük.",
+      "ask": {
+        "title": "Törlöd a fiókodat?",
+        "text": "Végleg törlődik minden leleted, fotód, mérésed, naplód és beszélgetésed. A megosztott linkjeid azonnal megszűnnek. Ezt nem lehet visszavonni.",
+        "export": "Ha meg szeretnéd tartani az adataidat, előbb töltsd le őket a Beállításokban.",
+        "password": "A jelszavad",
+        "missing": "Írd be a jelszavadat.",
+        "confirm": "Fiók végleges törlése"
+      }
+    },
+    "export": {
+      "title": "Az adataid letöltése",
+      "text": "Egy ZIP-fájlban megkapod a leleteidet, a fotóidat, a méréseidet, a naplóidat és a beszélgetéseidet.",
+      "action": "ZIP letöltése",
+      "busy": "Készül a ZIP. Nagyobb gyűjteménynél ez egy-két perc.",
+      "done": "Elkészült a ZIP.",
+      "inBrowser": "A telefonos app nem tud fájlt menteni. Nyisd meg a Consiliumot böngészőben.",
+      "note": "A letöltött fájl már nincs titkosítva. Olyan helyre mentsd, amihez csak te férsz hozzá."
     }
   }
 }

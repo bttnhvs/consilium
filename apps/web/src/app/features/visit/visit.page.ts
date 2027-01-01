@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,6 +16,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucidePlus, LucideShieldCheck, LucideX } from '@lucide/angular';
 import { LanguageService } from '../../core/i18n/language.service';
+import { DownloadService } from '../../shared/ui/format/download.service';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
 import { inPhoneApp } from '../devices/health-connect';
@@ -42,7 +42,7 @@ import { VisitStore } from './visit.store';
 export class VisitPage {
   protected readonly store = inject(VisitStore);
   private readonly locale = inject(LanguageService).locale;
-  private readonly document = inject(DOCUMENT);
+  private readonly downloads = inject(DownloadService);
   /** The web view of the Android app cannot save a file. */
   protected readonly canDownload = !inPhoneApp();
 
@@ -99,13 +99,7 @@ export class VisitPage {
         locale: this.locale(),
         parts: this.chosen(),
       });
-      const url = URL.createObjectURL(pdf);
-      const link = this.document.createElement('a');
-      link.href = url;
-      link.download = 'consilium-vizit.pdf';
-      link.click();
-      // The download has its own copy by then.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      this.downloads.save(pdf, 'consilium-vizit.pdf');
     }, 'visit.downloaded');
   }
 }

@@ -27,7 +27,7 @@ export class ApiClient {
     return firstValueFrom(this.http.put<T>(API_BASE + path, body));
   }
 
-  delete(path: string): Promise<unknown> {
-    return firstValueFrom(this.http.delete(API_BASE + path));
+  delete(path: string, body?: object): Promise<unknown> {
+    return firstValueFrom(this.http.delete(API_BASE + path, { body }));
   }
 }

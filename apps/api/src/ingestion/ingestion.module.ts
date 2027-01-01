@@ -8,6 +8,8 @@ import {
 import type { PgBoss } from 'pg-boss';
 import { Clock } from '../common/clock';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
+import { AccountModule } from '../modules/account/account.module';
+import { AccountService } from '../modules/account/account.service';
 import { DocumentsModule } from '../modules/documents/documents.module';
 import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentChunksRepository } from '../modules/documents/document-chunks.repository';
@@ -44,6 +46,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
     private readonly chunks: DocumentChunksRepository,
     private readonly queue: DocumentQueue,
     private readonly embeddings: EmbeddingService,
+    private readonly accounts: AccountService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -73,6 +76,13 @@ export class DocumentWorker implements OnApplicationBootstrap {
       { batchSize: 1 },
       async ([job]) => {
         if (job) await this.insights.refreshLabs(job.data.userId);
+      },
+    );
+    await this.boss.work<{ userId: string }>(
+      QUEUES.accountPurge.name,
+      { batchSize: 1 },
+      async ([job]) => {
+        if (job) await this.accounts.purgeFiles(job.data.userId);
       },
     );
     const digest = QUEUES.weeklyDigest.name;
@@ -107,7 +117,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
 }
 
 @Module({
-  imports: [DocumentsModule, InsightsModule, LabsModule],
+  imports: [AccountModule, DocumentsModule, InsightsModule, LabsModule],
   providers: [
     DocumentProcessor,
     DocumentIndexer,
