@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import { computed, inject } from '@angular/core';
 import type {
   ConsultEvent,
@@ -225,7 +226,7 @@ export const ConsultStore = signalStore(
               failure: null,
               urgent: null,
               answer: null,
-              createdAt: new Date().toISOString(),
+              createdAt: currentTime().toISOString(),
             },
           ],
           live: { turnId: UNSAVED, rows: firstRows(store.asked()) },

@@ -26,6 +26,7 @@ import { Clock } from '../../common/clock';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
 import type { RequestAuth } from '../auth/auth.types';
 import { CurrentAuth } from '../auth/current-auth.decorator';
+import { AllowInDemo } from '../demo/demo.guard';
 import { LabsModule } from '../labs/labs.module';
 import { MeasurementsModule } from '../measurements/measurements.module';
 import { ProfileModule } from '../profile/profile.module';
@@ -47,6 +48,7 @@ export class VisitController {
   }
 
   /** Made on request and sent once; nothing of it is kept. */
+  @AllowInDemo()
   @Post('export/visit-summary')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'private, no-store')

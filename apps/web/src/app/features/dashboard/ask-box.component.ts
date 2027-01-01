@@ -5,59 +5,70 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { QUESTION_MAX_LENGTH } from '@consilium/shared';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideSend } from '@lucide/angular';
+import { AuthStore } from '../../core/auth/auth.store';
 
 /** Takes the question to the consult screen, where the user sends it. */
 @Component({
   selector: 'hh-ask-box',
-  imports: [FormsModule, TranslocoPipe, LucideSend],
+  imports: [FormsModule, RouterLink, TranslocoPipe, LucideSend],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel panel-pad stack" aria-labelledby="ask-title">
       <h2 class="section-title" id="ask-title">
         {{ 'dashboard.ask.title' | transloco }}
       </h2>
-      <form (ngSubmit)="open(text())">
-        <label class="sr-only" for="ask-question">{{
-          'dashboard.ask.label' | transloco
-        }}</label>
-        <input
-          id="ask-question"
-          class="input"
-          name="question"
-          autocomplete="off"
-          [maxlength]="maxLength"
-          [placeholder]="'dashboard.ask.placeholder' | transloco"
-          [(ngModel)]="text"
-        />
-        <button
-          class="btn btn-primary"
-          type="submit"
-          [attr.aria-label]="'insights.ask' | transloco"
-        >
-          <svg lucideSend aria-hidden="true"></svg>
-        </button>
-      </form>
-      <div
-        class="suggestions"
-        role="group"
-        [attr.aria-label]="'dashboard.ask.suggestions' | transloco"
-      >
-        @for (key of suggestions; track key) {
-          <button type="button" (click)="openSuggestion(key)">
-            {{ 'dashboard.ask.' + key | transloco }}
+      @if (auth.isDemo()) {
+        <p>{{ 'demo.ask.text' | transloco }}</p>
+        <a class="btn btn-primary" routerLink="/consult">
+          {{ 'demo.ask.action' | transloco }}
+        </a>
+      } @else {
+        <form (ngSubmit)="open(text())">
+          <label class="sr-only" for="ask-question">{{
+            'dashboard.ask.label' | transloco
+          }}</label>
+          <input
+            id="ask-question"
+            class="input"
+            name="question"
+            autocomplete="off"
+            [maxlength]="maxLength"
+            [placeholder]="'dashboard.ask.placeholder' | transloco"
+            [(ngModel)]="text"
+          />
+          <button
+            class="btn btn-primary"
+            type="submit"
+            [attr.aria-label]="'insights.ask' | transloco"
+          >
+            <svg lucideSend aria-hidden="true"></svg>
           </button>
-        }
-      </div>
+        </form>
+        <div
+          class="suggestions"
+          role="group"
+          [attr.aria-label]="'dashboard.ask.suggestions' | transloco"
+        >
+          @for (key of suggestions; track key) {
+            <button type="button" (click)="openSuggestion(key)">
+              {{ 'dashboard.ask.' + key | transloco }}
+            </button>
+          }
+        </div>
+      }
     </section>
   `,
   styles: `
     form {
       display: flex;
       gap: 8px;
+    }
+    .btn {
+      justify-self: start;
     }
     .input {
       flex: 1;
@@ -85,6 +96,7 @@ import { LucideSend } from '@lucide/angular';
   `,
 })
 export class AskBoxComponent {
+  protected readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 

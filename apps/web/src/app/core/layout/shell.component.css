@@ -6,6 +6,28 @@
   height: 100%;
 }
 
+:host:has(> .demo-band) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.demo-band {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--hh-line);
+  background: var(--hh-accent-soft);
+  color: var(--hh-ink);
+  font-size: var(--hh-text-sm);
+}
+
+.demo-band svg {
+  flex: none;
+  margin-top: 2px;
+}
+
 .app {
   display: grid;
   grid-template-columns: 1fr;

@@ -19,6 +19,7 @@ import {
   type UrgentKind,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { localToday } from '../../core/dates';
 import { UrgentNoticeComponent } from '../consult/components/urgent-notice.component';
@@ -32,6 +33,7 @@ import { SymptomsStore } from './symptoms.store';
 @Component({
   selector: 'hh-symptom-form',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     UrgentNoticeComponent,

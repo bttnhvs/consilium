@@ -17,6 +17,13 @@ export const DEV_ONLY_SECRETS = {
   FILE_URL_SECRET: 'HoaliXFhy9QXXrLZglhRHQv0GlJca95g_iptMzC3sHY',
 } as const;
 
+const S3_VARIABLES = [
+  'S3_ENDPOINT',
+  'S3_BUCKET',
+  'S3_ACCESS_KEY',
+  'S3_SECRET_KEY',
+] as const;
+
 /**
  * Every environment variable the API reads, validated once at startup.
  * A missing or malformed value stops the process with a clear message
@@ -29,6 +36,17 @@ export const envSchema = z
       .default('development'),
     // Not PORT: the Angular dev server also reads PORT, and Nx loads .env into every task.
     API_PORT: z.coerce.number().int().min(1).max(65535).default(3100),
+    /**
+     * on: the public read-only demo (docs/ARCHITECTURE.md, Demó mód): a
+     * fixed day, no accounts, files on the local disk. record: only the
+     * fixed day, for making the recordings.
+     */
+    DEMO_MODE: z.enum(['off', 'on', 'record']).default('off'),
+    /** Link to the source code on the start page of the demo. */
+    SOURCE_URL: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.url({ protocol: /^https$/ }).optional(),
+    ),
     WEB_ORIGIN: z.url().default('http://localhost:4320'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     /** Sliding session lifetime: each use extends it by this many days. */
@@ -70,12 +88,12 @@ export const envSchema = z
     ),
     EMBEDDING_MODEL: optionalText,
 
-    // Object storage (S3-compatible)
-    S3_ENDPOINT: z.url(),
+    // Object storage (S3-compatible); the demo needs none.
+    S3_ENDPOINT: z.url().optional(),
     S3_REGION: z.string().min(1).default('us-east-1'),
-    S3_BUCKET: z.string().min(3),
-    S3_ACCESS_KEY: z.string().min(1),
-    S3_SECRET_KEY: z.string().min(1),
+    S3_BUCKET: z.string().min(3).optional(),
+    S3_ACCESS_KEY: z.string().min(1).optional(),
+    S3_SECRET_KEY: z.string().min(1).optional(),
     /** AES-256 key for files at rest, 32 bytes base64 (openssl rand -base64 32). */
     FILE_ENCRYPTION_KEY: z
       .string()
@@ -84,6 +102,11 @@ export const envSchema = z
     FILE_URL_SECRET: z.string().min(32),
   })
   .superRefine((env, ctx) => {
+    for (const name of S3_VARIABLES) {
+      if (env.DEMO_MODE !== 'on' && !env[name]) {
+        ctx.addIssue({ code: 'custom', path: [name], message: 'required' });
+      }
+    }
     if (env.NODE_ENV !== 'production') {
       return;
     }

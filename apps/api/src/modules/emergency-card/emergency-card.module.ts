@@ -18,6 +18,7 @@ import { Clock } from '../../common/clock';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
 import type { RequestAuth } from '../auth/auth.types';
 import { CurrentAuth } from '../auth/current-auth.decorator';
+import { AllowInDemo } from '../demo/demo.guard';
 import { dayOf } from '../conversations/day';
 import { ProfileModule } from '../profile/profile.module';
 import { ProfileService } from '../profile/profile.service';
@@ -40,6 +41,7 @@ export class EmergencyCardController {
   }
 
   /** Made on request and sent once; nothing of it is kept. */
+  @AllowInDemo()
   @Post('export/emergency-card')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'private, no-store')

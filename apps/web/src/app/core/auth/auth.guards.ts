@@ -15,10 +15,19 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   });
 };
 
-/** Login and register pages: a signed-in user goes straight to the app. */
-export const guestGuard: CanActivateFn = async () => {
+/**
+ * Login and register pages: a signed-in user goes straight to the app. The
+ * public demo has neither, only its start page, and the other way round.
+ */
+export const guestGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthStore);
   const router = inject(Router);
   await auth.ensureSession();
-  return auth.isAuthenticated() ? router.createUrlTree(['/']) : true;
+  if (auth.isAuthenticated()) return router.createUrlTree(['/']);
+  await auth.loadOptions();
+  const demo = auth.options()?.demo === true;
+  if (demo === (route.routeConfig?.path === 'start')) return true;
+  return router.createUrlTree([demo ? '/start' : '/login'], {
+    queryParams: route.queryParams,
+  });
 };

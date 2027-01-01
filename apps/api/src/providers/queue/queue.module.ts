@@ -78,6 +78,11 @@ class QueueLifecycle implements OnApplicationShutdown {
           schema: 'pgboss',
           application_name: 'consilium-queue',
           max: 5,
+          // The demo enqueues nothing: let its database sleep.
+          ...(config.DEMO_MODE === 'on' && {
+            supervise: false,
+            schedule: false,
+          }),
         });
         boss.on('error', (error: unknown) =>
           logger.error(

@@ -14,6 +14,7 @@ import {
   type VisitQuestionInput,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucidePlus, LucideShieldCheck, LucideX } from '@lucide/angular';
 import { LanguageService } from '../../core/i18n/language.service';
 import { DownloadService } from '../../shared/ui/format/download.service';
@@ -26,6 +27,7 @@ import { VisitStore } from './visit.store';
 @Component({
   selector: 'hh-visit-page',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     ErrorStateComponent,

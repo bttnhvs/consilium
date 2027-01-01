@@ -13,6 +13,7 @@ import {
   LucidePlus,
   LucideShieldCheck,
 } from '@lucide/angular';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { DrawerService } from '../../shared/ui/drawer/drawer.service';
 import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
@@ -26,6 +27,7 @@ import { SharesStore } from './shares.store';
 @Component({
   selector: 'hh-shares-page',
   imports: [
+    SaveDirective,
     TranslocoPipe,
     HuDatePipe,
     EmptyStateComponent,

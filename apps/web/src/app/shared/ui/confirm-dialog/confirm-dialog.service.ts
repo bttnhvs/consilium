@@ -1,3 +1,5 @@
+import { AuthStore } from '../../../core/auth/auth.store';
+import { ToastService } from '../toast/toast.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -77,9 +79,15 @@ class ConfirmDialogComponent {
 @Injectable({ providedIn: 'root' })
 export class ConfirmDialogService {
   private readonly dialog = inject(MatDialog);
+  private readonly auth = inject(AuthStore);
+  private readonly toasts = inject(ToastService);
 
   /** True only when the user confirms. */
   async ask(data: ConfirmDialogData): Promise<boolean> {
+    if (this.auth.isDemo()) {
+      this.toasts.show('errors.demo_read_only');
+      return false;
+    }
     const answer = await firstValueFrom(
       this.dialog
         .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(

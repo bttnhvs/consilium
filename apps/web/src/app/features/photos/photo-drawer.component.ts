@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MAX_UPLOAD_BYTES, type PhotoSeriesDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCamera, LucideCircleExclamationPoint } from '@lucide/angular';
 import type { ApiClient } from '../../core/api/api-client';
 import { localToday } from '../../core/dates';
@@ -31,6 +32,7 @@ type Field = 'file' | 'title' | 'area' | 'date';
 @Component({
   selector: 'hh-photo-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     DrawerFrameComponent,

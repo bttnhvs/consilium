@@ -20,6 +20,7 @@ import {
   specialties,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../../core/demo/save.directive';
 import { LucidePencil } from '@lucide/angular';
 import { HuDatePipe } from '../../../shared/ui/format/hu-date.pipe';
 
@@ -50,7 +51,13 @@ const ROWS: { field: EditableField; kind: FieldRow['kind'] }[] = [
  */
 @Component({
   selector: 'hh-extracted-fields',
-  imports: [FormsModule, TranslocoPipe, HuDatePipe, LucidePencil],
+  imports: [
+    SaveDirective,
+    FormsModule,
+    TranslocoPipe,
+    HuDatePipe,
+    LucidePencil,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './extracted-fields.component.html',
   styleUrl: './extracted-fields.component.css',

@@ -85,7 +85,8 @@
     "too_many_pages": "Túl sok oldal: egy dokumentum legfeljebb 40 oldalas lehet.",
     "consent_required": "Ehhez a hozzájárulásod kell az AI-szolgáltatóhoz. Próbáld újra, és megkérdezzük.",
     "ai_unavailable": "Az AI-szolgáltatás most nem válaszolt. Próbáld újra pár perc múlva.",
-    "invalid_password": "Hibás jelszó."
+    "invalid_password": "Hibás jelszó.",
+    "demo_read_only": "A demóban nem lehet menteni."
   },
   "shell": {
     "skip": "Ugrás a tartalomra",
@@ -1486,6 +1487,32 @@
     "error": {
       "title": "Nem sikerült betölteni a kártyát",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "demo": {
+    "patient": "Demó páciens",
+    "leave": "Kilépés a demóból",
+    "note": "A demóban nem lehet menteni. Saját fiókban itt egy gomb lenne.",
+    "consent": "A demóban nem fut AI, ezért hozzájárulás sem kell. A válaszok előre készültek, kitalált adatokból.",
+    "usage": "Eszter kitalált fiókjának használata.",
+    "band": {
+      "title": "Demó.",
+      "text": "Szabó Eszter kitalált páciens, itt semmi nem menthető."
+    },
+    "ask": {
+      "text": "A demóban kész kérdésekből választhatsz, és végignézheted, hogyan dolgoznak rajtuk az AI-szakértők.",
+      "action": "Felvett konzíliumok"
+    },
+    "start": {
+      "title": "Demó",
+      "heading": "A leleteid egy helyen, érthetően",
+      "lead": "Nézz körül egy kitalált páciens, Szabó Eszter fiókjában. Regisztráció nem kell.",
+      "documents": "Nyiss meg egy leletet, és nézd meg, mit olvasott ki belőle az app.",
+      "consult": "Játssz le egy konzíliumot, ahol AI-szakértők forrásokkal válaszolnak.",
+      "measurements": "Kövesd fél év vérnyomás- és súlymérését.",
+      "enter": "Demó megnyitása",
+      "note": "Minden adat kitalált. Az app tájékoztat, nem ad orvosi tanácsot.",
+      "source": "Forráskód a GitHubon"
     }
   }
 }

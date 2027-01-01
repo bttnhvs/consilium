@@ -11,6 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { bloodTypes, type ProfileBasics, sexes } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { localToday } from '../../core/dates';
 import { parseWhole } from './profile-rules';
@@ -18,7 +19,12 @@ import { parseWhole } from './profile-rules';
 /** Birth date, sex, height and blood type; shared by /profile and /welcome. */
 @Component({
   selector: 'hh-basics-form',
-  imports: [FormsModule, TranslocoPipe, LucideCircleExclamationPoint],
+  imports: [
+    SaveDirective,
+    FormsModule,
+    TranslocoPipe,
+    LucideCircleExclamationPoint,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './basics-form.component.html',
   styleUrl: '../../shared/ui/forms/form.css',

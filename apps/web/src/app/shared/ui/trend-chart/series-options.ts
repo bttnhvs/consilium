@@ -1,3 +1,4 @@
+import { currentTime } from '../../../core/dates';
 import type { EChartsCoreOption } from 'echarts/core';
 import { formatNumber } from '../format/hu-date.pipe';
 import { formatWhen } from '../format/when.pipe';
@@ -106,7 +107,7 @@ export function seriesOptions(
         const at = items
           .map((i) => series[i.seriesIndex]?.points[i.dataIndex]?.at)
           .find((value) => value !== undefined);
-        if (at) box.append(formatWhen(at, locale, new Date()));
+        if (at) box.append(formatWhen(at, locale, currentTime()));
         for (const { seriesIndex, dataIndex } of items) {
           const own = series[seriesIndex];
           const point = own?.points[dataIndex];

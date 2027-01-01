@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
   Put,
   Res,
@@ -13,6 +14,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   type AiConsentDto,
   aiConsentSchema,
+  type AuthOptionsDto,
   type LocaleInput,
   localeInputSchema,
   type LoginDto,
@@ -23,6 +25,8 @@ import {
 } from '@consilium/shared';
 import type { Response } from 'express';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
+import { APP_CONFIG, type AppConfig } from '../../config/config.module';
+import { AllowInDemo } from '../demo/demo.guard';
 import { AuthService } from './auth.service';
 import type { RequestAuth } from './auth.types';
 import { CurrentAuth } from './current-auth.decorator';
@@ -34,6 +38,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly cookies: SessionCookieService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   /** Creates the account and signs it in. */
@@ -62,6 +67,28 @@ export class AuthController {
     return user;
   }
 
+  /** Asked before anybody signs in. */
+  @Public()
+  @Get('options')
+  options(): AuthOptionsDto {
+    return {
+      demo: this.config.DEMO_MODE === 'on',
+      sourceUrl: this.config.SOURCE_URL ?? null,
+    };
+  }
+
+  @Public()
+  @AllowInDemo()
+  @UseGuards(ThrottlerGuard)
+  @Post('demo')
+  @HttpCode(HttpStatus.OK)
+  async enterDemo(@Res({ passthrough: true }) res: Response): Promise<UserDto> {
+    const { user, session } = await this.auth.enterDemo();
+    this.cookies.write(res, session);
+    return user;
+  }
+
+  @AllowInDemo()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(

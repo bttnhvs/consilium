@@ -69,7 +69,7 @@ import { userInitials } from './user-initials';
       <span class="avatar" aria-hidden="true">{{ initials() }}</span>
       <span class="who">
         <span class="sr-only">{{ 'shell.signedInAs' | transloco }}</span>
-        <b>{{ email() }}</b>
+        <b>{{ name() }}</b>
       </span>
       <button
         class="icon-btn"
@@ -173,8 +173,9 @@ import { userInitials } from './user-initials';
 export class SidebarComponent {
   readonly primary = input.required<readonly NavItem[]>();
   readonly secondary = input.required<readonly NavItem[]>();
-  readonly email = input<string | null>(null);
+  /** The e-mail address, or what stands for it in the demo. */
+  readonly name = input<string | null>(null);
   readonly logout = output();
 
-  protected readonly initials = computed(() => userInitials(this.email()));
+  protected readonly initials = computed(() => userInitials(this.name()));
 }

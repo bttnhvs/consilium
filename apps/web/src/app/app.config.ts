@@ -19,6 +19,7 @@ import { locales } from '@consilium/shared';
 import { provideTransloco } from '@jsverse/transloco';
 import { provideLucideConfig } from '@lucide/angular';
 import { appRoutes } from './app.routes';
+import { demoInterceptor } from './core/demo/demo.interceptor';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy';
@@ -30,7 +31,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes, withComponentInputBinding()),
     { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
-    provideHttpClient(withFetch(), withInterceptors([unauthorizedInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([demoInterceptor, unauthorizedInterceptor]),
+    ),
     provideTransloco({
       config: {
         availableLangs: [...locales],

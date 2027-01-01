@@ -1,6 +1,7 @@
 import { computed, inject } from '@angular/core';
 import type {
   AiConsentDto,
+  AuthOptionsDto,
   Locale,
   LoginDto,
   RegisterDto,
@@ -14,6 +15,7 @@ import {
   withState,
 } from '@ngrx/signals';
 import { toClientError } from '../api/api-error';
+import { setDemoTime } from '../dates';
 import { LanguageService } from '../i18n/language.service';
 import { AuthApi } from './auth.api';
 
@@ -22,9 +24,15 @@ export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
 interface AuthState {
   user: UserDto | null;
   status: SessionStatus;
+  /** How this instance can be entered; read once, before signing in. */
+  options: AuthOptionsDto | null;
 }
 
-const initialState: AuthState = { user: null, status: 'unknown' };
+const initialState: AuthState = {
+  user: null,
+  status: 'unknown',
+  options: null,
+};
 
 /**
  * The signed-in user. `ensureSession` asks the API once per page load
@@ -35,6 +43,7 @@ export const AuthStore = signalStore(
   withState(initialState),
   withComputed(({ status, user }) => ({
     isAuthenticated: computed(() => status() === 'authenticated'),
+    isDemo: computed(() => user()?.isDemo === true),
     hasAiConsent: computed(() => user()?.aiConsentAt != null),
   })),
   withMethods(
@@ -42,8 +51,15 @@ export const AuthStore = signalStore(
       let pending: Promise<void> | null = null;
 
       const signedIn = (user: UserDto) => {
+        setDemoTime(user.isDemo);
         patchState(store, { user, status: 'authenticated' });
-        language.use(user.locale);
+        // Visitors of the demo share one account but not its language.
+        if (!user.isDemo) language.use(user.locale);
+      };
+
+      const signedOut = () => {
+        setDemoTime(false);
+        patchState(store, { user: null, status: 'anonymous' });
       };
 
       return {
@@ -54,7 +70,7 @@ export const AuthStore = signalStore(
           pending ??= api
             .me()
             .then(signedIn)
-            .catch(() => patchState(store, { user: null, status: 'anonymous' }))
+            .catch(signedOut)
             .finally(() => (pending = null));
           return pending;
         },
@@ -76,11 +92,29 @@ export const AuthStore = signalStore(
           }
         },
 
+        /** Without an answer it counts as an ordinary instance. */
+        async loadOptions(): Promise<void> {
+          if (store.options()) return;
+          try {
+            patchState(store, { options: await api.options() });
+          } catch {
+            patchState(store, { options: null });
+          }
+        },
+
+        async enterDemo(): Promise<void> {
+          try {
+            signedIn(await api.enterDemo());
+          } catch (error) {
+            throw toClientError(error);
+          }
+        },
+
         async logout(): Promise<void> {
           try {
             await api.logout();
           } finally {
-            patchState(store, { user: null, status: 'anonymous' });
+            signedOut();
           }
         },
 
@@ -97,6 +131,7 @@ export const AuthStore = signalStore(
         /** Switches at once; rejects when it was not saved to the account. */
         async setLocale(locale: Locale): Promise<void> {
           language.use(locale);
+          if (store.isDemo()) return;
           try {
             patchState(store, { user: await api.setLocale(locale) });
           } catch (error) {
@@ -113,9 +148,7 @@ export const AuthStore = signalStore(
         },
 
         /** The server said 401: the session is gone. */
-        sessionExpired(): void {
-          patchState(store, { user: null, status: 'anonymous' });
-        },
+        sessionExpired: signedOut,
       };
     },
   ),

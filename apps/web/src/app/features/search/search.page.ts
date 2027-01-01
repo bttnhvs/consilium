@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,7 +84,7 @@ export class SearchPage implements OnInit {
         this.q(),
         this.selectedSpecialty(),
         this.selectedPeriod(),
-        new Date(),
+        currentTime(),
       ),
     { equal: sameQuery },
   );

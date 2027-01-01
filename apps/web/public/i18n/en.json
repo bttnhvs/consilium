@@ -85,7 +85,8 @@
     "too_many_pages": "Too many pages: a document can have at most 40.",
     "consent_required": "This needs your consent for the AI provider. Try again and we will ask.",
     "ai_unavailable": "The AI service did not respond. Try again in a few minutes.",
-    "invalid_password": "Wrong password."
+    "invalid_password": "Wrong password.",
+    "demo_read_only": "Nothing can be saved in the demo."
   },
   "shell": {
     "skip": "Skip to content",
@@ -1486,6 +1487,32 @@
     "error": {
       "title": "The card could not be loaded",
       "text": "Check your internet connection, then try again."
+    }
+  },
+  "demo": {
+    "patient": "Demo patient",
+    "leave": "Leave the demo",
+    "note": "Nothing can be saved in the demo. In your own account there would be a button here.",
+    "consent": "No AI runs in the demo, so no consent is needed. The answers were made beforehand, from fictional data.",
+    "usage": "The usage of Eszter’s fictional account.",
+    "band": {
+      "title": "Demo.",
+      "text": "Eszter Szabó is a fictional patient, and nothing can be saved here."
+    },
+    "ask": {
+      "text": "In the demo you choose from ready questions and watch how the AI specialists work on them.",
+      "action": "Recorded consultations"
+    },
+    "start": {
+      "title": "Demo",
+      "heading": "Your medical documents in one place, made clear",
+      "lead": "Look around in the account of a fictional patient, Eszter Szabó. No sign-up needed.",
+      "documents": "Open a document and see what the app read from it.",
+      "consult": "Play a consultation where AI specialists answer with sources.",
+      "measurements": "Follow half a year of blood pressure and weight readings.",
+      "enter": "Open the demo",
+      "note": "All data is fictional. The app informs, it gives no medical advice.",
+      "source": "Source code on GitHub"
     }
   }
 }

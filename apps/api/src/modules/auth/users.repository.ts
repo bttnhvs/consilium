@@ -36,6 +36,15 @@ export class UsersRepository {
     return row;
   }
 
+  async findDemo(): Promise<UserRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.isDemo, true))
+      .limit(1);
+    return row;
+  }
+
   async findById(userId: string): Promise<UserRow | undefined> {
     const [row] = await this.db
       .select()

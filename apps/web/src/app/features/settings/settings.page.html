@@ -56,7 +56,9 @@
         <h2 class="section-title" id="consent-heading">
           {{ 'settings.consent.title' | transloco }}
         </h2>
-        @if (auth.user()?.aiConsentAt; as since) {
+        @if (auth.isDemo()) {
+          <p>{{ 'demo.consent' | transloco }}</p>
+        } @else if (auth.user()?.aiConsentAt; as since) {
           <p class="given">
             <svg lucideCheck [size]="16" aria-hidden="true"></svg>
             {{
@@ -128,11 +130,15 @@
             </tbody>
           </table>
           <p class="small muted">
-            {{
-              'settings.usage.today'
-                | transloco
-                  : { count: usage.questionsToday, limit: usage.dailyLimit }
-            }}
+            @if (auth.isDemo()) {
+              {{ 'demo.usage' | transloco }}
+            } @else {
+              {{
+                'settings.usage.today'
+                  | transloco
+                    : { count: usage.questionsToday, limit: usage.dailyLimit }
+              }}
+            }
             {{ 'settings.usage.note' | transloco }}
           </p>
         } @else {
@@ -159,7 +165,9 @@
           {{ 'settings.export.title' | transloco }}
         </h2>
         <p>{{ 'settings.export.text' | transloco }}</p>
-        @if (canDownload) {
+        @if (auth.isDemo()) {
+          <hh-demo-note />
+        } @else if (canDownload) {
           <div class="row">
             <button
               class="btn btn-secondary btn-sm"
@@ -191,22 +199,28 @@
         <h2 class="section-title" id="account-title">
           {{ 'settings.account.title' | transloco }}
         </h2>
-        <p class="email">{{ auth.user()?.email }}</p>
+        <p class="email">
+          {{
+            auth.isDemo() ? ('demo.patient' | transloco) : auth.user()?.email
+          }}
+        </p>
         <div class="row">
           <button
             class="btn btn-secondary btn-sm"
             type="button"
             (click)="logout()"
           >
-            {{ 'auth.logout' | transloco }}
+            {{ (auth.isDemo() ? 'demo.leave' : 'auth.logout') | transloco }}
           </button>
-          <button
-            class="btn btn-quiet btn-sm danger"
-            type="button"
-            (click)="askDelete()"
-          >
-            {{ 'settings.account.delete' | transloco }}
-          </button>
+          @if (!auth.isDemo()) {
+            <button
+              class="btn btn-quiet btn-sm danger"
+              type="button"
+              (click)="askDelete()"
+            >
+              {{ 'settings.account.delete' | transloco }}
+            </button>
+          }
         </div>
       </section>
     </div>

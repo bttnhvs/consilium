@@ -18,7 +18,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideMenu, LucideSearch } from '@lucide/angular';
+import { LucideInfo, LucideMenu, LucideSearch } from '@lucide/angular';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { SearchFieldComponent } from '../../shared/ui/search-field/search-field.component';
 import { ToastOutletComponent } from '../../shared/ui/toast/toast-outlet.component';
@@ -48,6 +48,7 @@ import { TabBarComponent } from './tab-bar.component';
     SidebarComponent,
     TabBarComponent,
     ToastOutletComponent,
+    LucideInfo,
     LucideMenu,
     LucideSearch,
   ],

@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,7 +59,7 @@ export class DateBlockComponent {
       full: formatDate(iso, this.locale(), 'long'),
       month,
       day: Number(iso.slice(8, 10)),
-      year: year === String(new Date().getFullYear()) ? null : year,
+      year: year === String(currentTime().getFullYear()) ? null : year,
     };
   });
 }

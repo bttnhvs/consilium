@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -116,7 +117,7 @@ export class MeasurementsPage implements OnInit {
     const unit: string = this.transloco.translate(
       `measurements.unit.${KIND_METRIC[data.kind]}`,
     );
-    const now = Date.now();
+    const now = currentTime().getTime();
     return {
       unit,
       series: chartSeries(data).map((series) => ({

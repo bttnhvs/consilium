@@ -1,3 +1,4 @@
+import { currentTime } from '../../../core/dates';
 import { inject, Pipe, type PipeTransform } from '@angular/core';
 import { LanguageService } from '../../../core/i18n/language.service';
 
@@ -36,6 +37,6 @@ export class WhenPipe implements PipeTransform {
   private readonly language = inject(LanguageService);
 
   transform(iso: string | null | undefined): string {
-    return iso ? formatWhen(iso, this.language.locale(), new Date()) : '';
+    return iso ? formatWhen(iso, this.language.locale(), currentTime()) : '';
   }
 }

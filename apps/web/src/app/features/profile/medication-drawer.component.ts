@@ -14,6 +14,7 @@ import {
   type MedicationSuggestionDto,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint, LucideX } from '@lucide/angular';
 import { SourceLinkComponent } from '../../shared/ui/source-link/source-link.component';
 import { ProfileStore } from './profile.store';
@@ -28,6 +29,7 @@ export interface MedicationDrawerData {
 @Component({
   selector: 'hh-medication-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     SourceLinkComponent,

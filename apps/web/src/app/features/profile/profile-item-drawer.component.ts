@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +16,7 @@ import {
   conditionStatuses,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint, LucideX } from '@lucide/angular';
 import { ProfileStore } from './profile.store';
 import { parseWhole } from './profile-rules';
@@ -29,7 +31,13 @@ export type ProfileItemData =
  */
 @Component({
   selector: 'hh-profile-item-drawer',
-  imports: [FormsModule, TranslocoPipe, LucideCircleExclamationPoint, LucideX],
+  imports: [
+    SaveDirective,
+    FormsModule,
+    TranslocoPipe,
+    LucideCircleExclamationPoint,
+    LucideX,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-item-drawer.component.html',
   styleUrls: [
@@ -88,7 +96,7 @@ export class ProfileItemDrawerComponent {
   protected async submit(): Promise<void> {
     const { data } = this;
     const name = this.name.trim();
-    const sinceYear = parseWhole(this.since, 1900, new Date().getFullYear());
+    const sinceYear = parseWhole(this.since, 1900, currentTime().getFullYear());
     this.nameError.set(name === '');
     this.sinceError.set(sinceYear === 'invalid');
     if (name === '' || sinceYear === 'invalid') {

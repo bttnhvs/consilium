@@ -1,11 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   output,
   signal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCamera, LucideUpload } from '@lucide/angular';
+import { AuthStore } from '../../../core/auth/auth.store';
+import { DemoNoteComponent } from '../../../core/demo/demo-note.component';
 
 /**
  * "Lelet hozzáadása": camera button on narrow screens, drag and drop plus
@@ -13,64 +16,70 @@ import { LucideCamera, LucideUpload } from '@lucide/angular';
  */
 @Component({
   selector: 'hh-drop-zone',
-  imports: [TranslocoPipe, LucideCamera, LucideUpload],
+  imports: [TranslocoPipe, DemoNoteComponent, LucideCamera, LucideUpload],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      class="dropzone"
-      [class.drag]="dragging()"
-      (dragover)="onDragOver($event)"
-      (dragleave)="dragging.set(false)"
-      (drop)="onDrop($event)"
-    >
-      <span class="ico-wrap" aria-hidden="true"><svg lucideUpload></svg></span>
-      <b>{{ 'documents.dropzone.title' | transloco }}</b>
-      <span class="hint">
-        <span class="desk-only"
-          >{{ 'documents.dropzone.hintDesktop' | transloco }}
+    @if (auth.isDemo()) {
+      <hh-demo-note />
+    } @else {
+      <div
+        class="dropzone"
+        [class.drag]="dragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragging.set(false)"
+        (drop)="onDrop($event)"
+      >
+        <span class="ico-wrap" aria-hidden="true"
+          ><svg lucideUpload></svg
+        ></span>
+        <b>{{ 'documents.dropzone.title' | transloco }}</b>
+        <span class="hint">
+          <span class="desk-only"
+            >{{ 'documents.dropzone.hintDesktop' | transloco }}
+          </span>
+          {{ 'documents.dropzone.hint' | transloco }}
         </span>
-        {{ 'documents.dropzone.hint' | transloco }}
-      </span>
-      <span class="btns">
-        <button
-          class="btn btn-primary mobile-only"
-          type="button"
-          (click)="camera.click()"
-        >
-          <svg lucideCamera aria-hidden="true"></svg>
-          {{ 'documents.dropzone.takePhoto' | transloco }}
-        </button>
-        <button
-          class="btn btn-secondary"
-          type="button"
-          (click)="picker.click()"
-        >
-          <svg lucideUpload aria-hidden="true"></svg>
-          {{ 'documents.dropzone.chooseFile' | transloco }}
-        </button>
-      </span>
-      <!-- Opened by the buttons above; kept out of the tab order. -->
-      <input
-        #camera
-        class="sr-only"
-        type="file"
-        accept="image/*"
-        capture="environment"
-        tabindex="-1"
-        aria-hidden="true"
-        (change)="onPicked($event)"
-      />
-      <input
-        #picker
-        class="sr-only"
-        type="file"
-        accept=".pdf,application/pdf,image/jpeg,image/png,.heic,.heif"
-        multiple
-        tabindex="-1"
-        aria-hidden="true"
-        (change)="onPicked($event)"
-      />
-    </div>
+        <span class="btns">
+          <button
+            class="btn btn-primary mobile-only"
+            type="button"
+            (click)="camera.click()"
+          >
+            <svg lucideCamera aria-hidden="true"></svg>
+            {{ 'documents.dropzone.takePhoto' | transloco }}
+          </button>
+          <button
+            class="btn btn-secondary"
+            type="button"
+            (click)="picker.click()"
+          >
+            <svg lucideUpload aria-hidden="true"></svg>
+            {{ 'documents.dropzone.chooseFile' | transloco }}
+          </button>
+        </span>
+        <!-- Opened by the buttons above; kept out of the tab order. -->
+        <input
+          #camera
+          class="sr-only"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="onPicked($event)"
+        />
+        <input
+          #picker
+          class="sr-only"
+          type="file"
+          accept=".pdf,application/pdf,image/jpeg,image/png,.heic,.heif"
+          multiple
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="onPicked($event)"
+        />
+      </div>
+    }
   `,
   styles: `
     .dropzone {
@@ -122,6 +131,7 @@ import { LucideCamera, LucideUpload } from '@lucide/angular';
 export class DropZoneComponent {
   readonly filesSelected = output<File[]>();
 
+  protected readonly auth = inject(AuthStore);
   protected readonly dragging = signal(false);
 
   protected onDragOver(event: DragEvent): void {

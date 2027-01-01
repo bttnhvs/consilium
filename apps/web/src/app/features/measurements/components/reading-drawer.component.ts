@@ -1,3 +1,4 @@
+import { currentTime } from '../../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,7 @@ import {
   METRIC_LIMITS,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../../core/demo/save.directive';
 import { LucideCircleExclamationPoint, LucideX } from '@lucide/angular';
 import { toClientError } from '../../../core/api/api-error';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -44,6 +46,7 @@ export interface ReadingDrawerData {
 @Component({
   selector: 'hh-reading-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     VeryHighNoticeComponent,
@@ -78,7 +81,7 @@ export class ReadingDrawerComponent {
   protected readonly veryHigh = signal<MeasurementValues | null>(null);
 
   protected typed: Partial<Record<MeasurementMetric, string>> = {};
-  protected readonly now = localDateTime(new Date());
+  protected readonly now = localDateTime(currentTime());
   protected when = this.now;
 
   protected choose(kind: FormKind): void {
@@ -88,7 +91,7 @@ export class ReadingDrawerComponent {
 
   protected again(): void {
     this.typed = {};
-    this.when = localDateTime(new Date());
+    this.when = localDateTime(currentTime());
     this.veryHigh.set(null);
   }
 
@@ -96,7 +99,7 @@ export class ReadingDrawerComponent {
     const { values, errors } = readForm(this.fields(), this.typed);
     const at = new Date(this.when);
     this.errors.set(errors);
-    this.timeError.set(!(at.getTime() <= Date.now() + 60_000));
+    this.timeError.set(!(at.getTime() <= currentTime().getTime() + 60_000));
     const wrong = this.fields().find(({ metric }) => errors[metric])?.metric;
     if (wrong || this.timeError()) {
       this.host.nativeElement

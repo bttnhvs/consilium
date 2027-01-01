@@ -12,6 +12,7 @@ import { LucideCheck, LucideShieldCheck } from '@lucide/angular';
 import { ApiClient } from '../../core/api/api-client';
 import { toClientError } from '../../core/api/api-error';
 import { AuthStore } from '../../core/auth/auth.store';
+import { DemoNoteComponent } from '../../core/demo/demo-note.component';
 import { LanguageService } from '../../core/i18n/language.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
@@ -32,6 +33,7 @@ import { SettingsStore } from './settings.store';
   imports: [
     RouterLink,
     TranslocoPipe,
+    DemoNoteComponent,
     HuDatePipe,
     HuNumberPipe,
     ErrorStateComponent,

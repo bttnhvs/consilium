@@ -2,12 +2,26 @@
   {{ 'shell.skip' | transloco }}
 </a>
 
+@if (auth.isDemo()) {
+  <p class="demo-band" role="note">
+    <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+    <span
+      ><b>{{ 'demo.band.title' | transloco }}</b>
+      {{ 'demo.band.text' | transloco }}</span
+    >
+  </p>
+}
+
 <div class="app">
   <hh-sidebar
     class="sidebar"
     [primary]="primary"
     [secondary]="secondary"
-    [email]="auth.user()?.email ?? null"
+    [name]="
+      auth.isDemo()
+        ? ('demo.patient' | transloco)
+        : (auth.user()?.email ?? null)
+    "
     (logout)="logout()"
   />
 

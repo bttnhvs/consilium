@@ -14,6 +14,7 @@ import type {
   RehabPlanInput,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { ApiClient } from '../../core/api/api-client';
 import { localToday } from '../../core/dates';
@@ -26,6 +27,7 @@ type Errors = Partial<Record<'title' | 'date', string>>;
 @Component({
   selector: 'hh-plan-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     DrawerFrameComponent,

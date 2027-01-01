@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   AiConsentDto,
+  AuthOptionsDto,
   Locale,
   LoginDto,
   RegisterDto,
@@ -28,6 +29,18 @@ export class AuthApi {
   register(dto: RegisterDto): Promise<UserDto> {
     return firstValueFrom(
       this.http.post<UserDto>(`${API_BASE}/auth/register`, dto),
+    );
+  }
+
+  options(): Promise<AuthOptionsDto> {
+    return firstValueFrom(
+      this.http.get<AuthOptionsDto>(`${API_BASE}/auth/options`),
+    );
+  }
+
+  enterDemo(): Promise<UserDto> {
+    return firstValueFrom(
+      this.http.post<UserDto>(`${API_BASE}/auth/demo`, null),
     );
   }
 

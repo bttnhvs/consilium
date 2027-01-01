@@ -1,3 +1,4 @@
+import { currentTime } from '../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -152,7 +153,7 @@ export class DashboardPage {
   private readonly measurements = inject(MeasurementsApi);
   private readonly phone = inject(PhoneSync);
   private readonly language = inject(LanguageService);
-  private readonly now = new Date();
+  private readonly now = currentTime();
   protected readonly insights = inject(InsightsStore);
 
   protected readonly insight = computed(() =>

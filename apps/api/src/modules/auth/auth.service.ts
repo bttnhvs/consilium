@@ -94,6 +94,16 @@ export class AuthService {
     return { user: this.toDto(row), session: await this.startSession(row.id) };
   }
 
+  /** Lets a visitor of the public demo in as the fictional patient. */
+  async enterDemo(): Promise<AuthResult> {
+    const row =
+      this.config.DEMO_MODE === 'on' ? await this.users.findDemo() : undefined;
+    if (!row) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'not_found', 'No demo here');
+    }
+    return { user: this.toDto(row), session: await this.startSession(row.id) };
+  }
+
   /** Gives or withdraws consent to send document content to AI providers. */
   async setAiConsent(userId: string, dto: AiConsentDto): Promise<UserDto> {
     const provider = this.config.LLM_PROVIDER;

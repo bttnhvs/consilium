@@ -13,6 +13,7 @@ import {
   type RehabExerciseInput,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { DrawerFrameComponent } from '../../shared/ui/drawer/drawer-frame.component';
@@ -30,6 +31,7 @@ type Errors = Partial<Record<'name' | 'amount', string>>;
 @Component({
   selector: 'hh-exercise-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     DrawerFrameComponent,

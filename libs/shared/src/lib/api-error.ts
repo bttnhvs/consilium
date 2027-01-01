@@ -20,6 +20,7 @@ export const apiErrorCodes = [
   'unsupported_file',
   'too_many_pages',
   'consent_required',
+  'demo_read_only',
   'rate_limited',
   'question_limit',
   'ai_unavailable',

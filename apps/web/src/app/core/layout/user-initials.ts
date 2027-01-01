@@ -4,7 +4,7 @@
  */
 export function userInitials(email: string | null | undefined): string {
   const local = (email ?? '').split('@')[0] ?? '';
-  const parts = local.split(/[._\-+]+/).filter((p) => /\p{L}/u.test(p));
+  const parts = local.split(/[\s._\-+]+/).filter((p) => /\p{L}/u.test(p));
   const letters =
     parts.length >= 2
       ? [parts[0]?.[0], parts[1]?.[0]]

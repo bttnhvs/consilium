@@ -38,6 +38,7 @@ const messageByCode: Record<ApiErrorCode, string> = {
   unsupported_file: 'Unsupported file',
   too_many_pages: 'Too many pages',
   consent_required: 'AI consent required',
+  demo_read_only: 'The demo is read-only',
   rate_limited: 'Too many requests',
   question_limit: 'Daily question limit reached',
   ai_unavailable: 'AI service unavailable',

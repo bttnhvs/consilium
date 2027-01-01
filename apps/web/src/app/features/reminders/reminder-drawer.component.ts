@@ -14,6 +14,7 @@ import {
   reminderRepeats,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SaveDirective } from '../../core/demo/save.directive';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dialog.service';
 import { DrawerFrameComponent } from '../../shared/ui/drawer/drawer-frame.component';
@@ -23,6 +24,7 @@ import { RemindersStore } from './reminders.store';
 @Component({
   selector: 'hh-reminder-drawer',
   imports: [
+    SaveDirective,
     FormsModule,
     TranslocoPipe,
     DrawerFrameComponent,

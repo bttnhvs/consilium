@@ -3,6 +3,13 @@ import { authGuard, guestGuard } from './core/auth/auth.guards';
 
 export const appRoutes: Route[] = [
   {
+    path: 'start',
+    canActivate: [guestGuard],
+    data: { titleKey: 'demo.start.title' },
+    loadComponent: () =>
+      import('./features/demo/start.page').then((m) => m.StartPage),
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     data: { titleKey: 'auth.login.title' },
