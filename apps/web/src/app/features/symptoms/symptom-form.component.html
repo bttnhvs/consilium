@@ -1,0 +1,86 @@
+<form (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label [for]="id() + '-text'">{{ 'symptoms.form.text' | transloco }}</label>
+    <textarea
+      class="input"
+      name="text"
+      rows="3"
+      maxlength="1000"
+      [id]="id() + '-text'"
+      [placeholder]="'symptoms.form.textPlaceholder' | transloco"
+      [(ngModel)]="text"
+      [attr.aria-invalid]="textError()"
+      [attr.aria-describedby]="textError() ? id() + '-text-error' : null"
+    ></textarea>
+    @if (textError()) {
+      <p class="error" [id]="id() + '-text-error'">
+        <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg>
+        {{ 'symptoms.form.textError' | transloco }}
+      </p>
+    }
+  </div>
+  <fieldset class="field">
+    <legend>{{ 'symptoms.form.severity' | transloco }}</legend>
+    <div class="radios">
+      @for (option of severities; track option) {
+        <label>
+          <input
+            type="radio"
+            name="severity"
+            [value]="option"
+            [(ngModel)]="severity"
+          />
+          {{ 'symptoms.severity.' + option | transloco }}
+        </label>
+      }
+    </div>
+  </fieldset>
+  <div class="field">
+    <label [for]="id() + '-tags'">{{ 'symptoms.form.tags' | transloco }}</label>
+    <input
+      class="input"
+      name="tags"
+      maxlength="400"
+      autocomplete="off"
+      [id]="id() + '-tags'"
+      [placeholder]="'symptoms.form.tagsPlaceholder' | transloco"
+      [(ngModel)]="tags"
+      [attr.aria-describedby]="id() + '-tags-hint'"
+    />
+    <p class="hint" [id]="id() + '-tags-hint'">
+      {{ 'symptoms.form.tagsHint' | transloco }}
+    </p>
+  </div>
+  <div class="field">
+    <label [for]="id() + '-date'">{{ 'symptoms.form.date' | transloco }}</label>
+    <input
+      class="input"
+      type="date"
+      name="date"
+      [id]="id() + '-date'"
+      [max]="today"
+      [(ngModel)]="date"
+      [attr.aria-invalid]="dateError()"
+      [attr.aria-describedby]="dateError() ? id() + '-date-error' : null"
+    />
+    @if (dateError()) {
+      <p class="error" [id]="id() + '-date-error'">
+        <svg lucideCircleExclamationPoint [size]="16" aria-hidden="true"></svg>
+        {{ 'symptoms.form.dateError' | transloco }}
+      </p>
+    }
+  </div>
+  @if (urgent(); as kind) {
+    <hh-urgent-notice [kind]="kind">
+      <p class="small">{{ 'symptoms.notWatched' | transloco }}</p>
+    </hh-urgent-notice>
+  }
+  <button
+    class="btn btn-primary"
+    type="submit"
+    [disabled]="store.saving()"
+    [attr.aria-busy]="store.saving()"
+  >
+    {{ 'symptoms.form.save' | transloco }}
+  </button>
+</form>

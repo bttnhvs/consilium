@@ -30,6 +30,7 @@ import { InsightsStore } from '../insights/insights.store';
 import { MeasurementsApi } from '../measurements/measurements.api';
 import { greetingKey, longDate } from './greeting';
 import { AskBoxComponent } from './ask-box.component';
+import { HowAreYouComponent } from './how-are-you.component';
 import { UpcomingComponent } from './upcoming.component';
 import { InsightBlockComponent } from './insight-block.component';
 import { MeasurementCardsComponent } from './measurement-cards.component';
@@ -45,6 +46,7 @@ const RECENT = 4;
   imports: [
     AskBoxComponent,
     DocumentRowComponent,
+    HowAreYouComponent,
     UpcomingComponent,
     RouterLink,
     TranslocoPipe,
@@ -114,6 +116,7 @@ const RECENT = 4;
             </div>
           }
           <div class="stack">
+            <hh-how-are-you />
             <hh-upcoming />
           </div>
         </div>

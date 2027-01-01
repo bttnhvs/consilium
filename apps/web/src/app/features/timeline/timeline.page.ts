@@ -7,7 +7,6 @@ import {
   type OnInit,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { Specialty } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideChartNoAxesGantt,
@@ -20,11 +19,13 @@ import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { SeverityTagComponent } from '../symptoms/severity-tag.component';
 import {
   groupTimeline,
-  parseSpecialty,
-  specialtyChips,
+  filterChips,
+  parseFilter,
   specialtyOf,
+  type TimelineFilter,
 } from './timeline-view';
 import { TimelineStore } from './timeline.store';
 
@@ -38,6 +39,7 @@ import { TimelineStore } from './timeline.store';
     EmptyStateComponent,
     ErrorStateComponent,
     SkeletonComponent,
+    SeverityTagComponent,
     LucideChevronRight,
     LucidePencil,
     LucideTriangleExclamationPoint,
@@ -55,7 +57,12 @@ export class TimelinePage implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly icon = LucideChartNoAxesGantt;
-  protected readonly color = specialtyColor;
+  protected readonly color = (filter: TimelineFilter | null) =>
+    filter === 'symptoms' ? 'var(--hh-accent)' : specialtyColor(filter);
+  protected readonly labelKey = (filter: TimelineFilter) =>
+    filter === 'symptoms'
+      ? 'timeline.symptoms'
+      : `documents.specialty.${filter}`;
   protected readonly specialtyOf = specialtyOf;
   protected readonly skeleton = [
     { height: 28, width: '30%' },
@@ -64,11 +71,9 @@ export class TimelinePage implements OnInit {
     { height: 110 },
   ];
 
-  protected readonly selected = computed(() =>
-    parseSpecialty(this.specialty()),
-  );
+  protected readonly selected = computed(() => parseFilter(this.specialty()));
   protected readonly chips = computed(() =>
-    specialtyChips(this.store.items(), this.selected()),
+    filterChips(this.store.items(), this.selected()),
   );
   protected readonly view = computed(() =>
     groupTimeline(this.store.items(), this.selected()),
@@ -78,7 +83,7 @@ export class TimelinePage implements OnInit {
     void this.store.load();
   }
 
-  protected select(specialty: Specialty | null): void {
+  protected select(specialty: TimelineFilter | null): void {
     void this.router.navigate(['/timeline'], {
       queryParams: { specialty },
       replaceUrl: true,

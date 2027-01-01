@@ -9,3 +9,4 @@ export * from './health-profile';
 export * from './measurements';
 export * from './insights';
 export * from './reminders';
+export * from './symptom-entries';

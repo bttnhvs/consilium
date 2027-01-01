@@ -1,6 +1,6 @@
 import type { DocType, Specialty } from './documents';
+import type { SymptomDto } from './symptoms';
 
-/** One entry; measurements and symptoms join with their own `kind` later. */
 export interface TimelineDocumentDto {
   kind: 'document';
   documentId: string;
@@ -15,7 +15,12 @@ export interface TimelineDocumentDto {
   outOfRange: number;
 }
 
+/** An entry of the symptom diary. */
+export type TimelineSymptomDto = SymptomDto & { kind: 'symptom' };
+
+export type TimelineItemDto = TimelineDocumentDto | TimelineSymptomDto;
+
 /** GET /timeline: newest first, undated entries at the end. */
 export interface TimelineDto {
-  items: TimelineDocumentDto[];
+  items: TimelineItemDto[];
 }

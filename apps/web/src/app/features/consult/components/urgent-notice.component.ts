@@ -14,6 +14,7 @@ import { LucideTriangleExclamationPoint } from '@lucide/angular';
       <div>
         <strong>{{ 'consult.urgent.' + kind() + '.title' | transloco }}</strong>
         <p>{{ 'consult.urgent.' + kind() + '.text' | transloco }}</p>
+        <ng-content />
       </div>
     </div>
   `,

@@ -131,6 +131,12 @@
       "suggestions": "Javasolt kérdések",
       "labs": "Mit mutatnak a legutóbbi laborleleteim?",
       "visit": "Mit kérdezzek az orvosomtól a következő kontrollon?"
+    },
+    "symptoms": {
+      "title": "Hogy vagy ma?",
+      "all": "Tünetnapló",
+      "text": "Jegyezd fel pár szóban, ha valamit tapasztalsz.",
+      "action": "Bejegyzés írása"
     }
   },
   "comingSoon": {
@@ -421,10 +427,10 @@
     "page": "{{n}}. oldal"
   },
   "timeline": {
-    "lead": "Minden leleted időrendben, a legfrissebbel kezdve.",
-    "filter": "Szűrés szakterület szerint",
+    "lead": "Leleteid és tünetnapló-bejegyzéseid időrendben, a legfrissebbel kezdve.",
+    "filter": "Szűrés",
     "all": "Mind",
-    "count": "{{count}} dokumentum",
+    "count": "{{count}} bejegyzés",
     "outOfRange": "{{count}} érték a tartományon kívül",
     "undated": {
       "title": "Dátum nélkül",
@@ -440,7 +446,8 @@
     "error": {
       "title": "Nem sikerült betölteni az idővonalat",
       "text": "A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra."
-    }
+    },
+    "symptoms": "Tünetek"
   },
   "profile": {
     "lead": "Ezek segítenek pontosabban értelmezni a leleteidet. Minden mező elhagyható.",
@@ -1079,6 +1086,51 @@
     },
     "error": {
       "title": "Nem sikerült betölteni az emlékeztetőket",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    }
+  },
+  "symptoms": {
+    "lead": "Pár szó naponta. A vizitre is kiviheted, és a szakértők is látják, ha kérdezel.",
+    "new": "Új bejegyzés",
+    "earlier": "Korábbi napok",
+    "filter": "Szűrés címke szerint",
+    "all": "Mind",
+    "today": "Ma",
+    "yesterday": "Tegnap",
+    "edit": "Bejegyzés szerkesztése: {{text}}",
+    "delete": "Bejegyzés törlése: {{text}}",
+    "editTitle": "Bejegyzés szerkesztése",
+    "saved": "Bejegyzés mentve.",
+    "deleted": "Bejegyzés törölve.",
+    "notWatched": "A bejegyzést elmentettük, de a napló nem figyeli az állapotodat, és senkinek nem szól.",
+    "severity": {
+      "mild": "Enyhe",
+      "moderate": "Közepes",
+      "severe": "Erős"
+    },
+    "form": {
+      "text": "Mit tapasztalsz?",
+      "textPlaceholder": "pl. délután fáradt voltam, edzés után szédültem",
+      "textError": "Írd le pár szóban, mit tapasztalsz.",
+      "severity": "Mennyire erős?",
+      "tags": "Címkék (elhagyható)",
+      "tagsPlaceholder": "pl. fáradtság, fejfájás",
+      "tagsHint": "Vesszővel válaszd el. Később ezek szerint szűrhetsz.",
+      "date": "Mikor?",
+      "dateError": "Válassz egy napot, legkésőbb a mait.",
+      "save": "Mentés"
+    },
+    "confirmDelete": {
+      "title": "Törlöd a bejegyzést?",
+      "text": "Végleg törlődik a naplódból.",
+      "confirm": "Törlés"
+    },
+    "empty": {
+      "title": "Még üres a naplód",
+      "text": "Írd le pár szóban, mit tapasztalsz ma."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a naplódat",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
   }

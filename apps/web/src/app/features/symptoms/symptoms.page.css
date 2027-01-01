@@ -1,0 +1,43 @@
+/* docs/ux/prototype/src/app.css: .sy-day */
+.entry {
+  display: grid;
+  gap: 12px;
+}
+
+.day {
+  padding: 14px 8px 8px 16px;
+}
+
+.day h3 {
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.day li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.text {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-sm);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+}

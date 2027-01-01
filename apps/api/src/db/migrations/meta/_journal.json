@@ -99,6 +99,13 @@
       "when": 1798813181364,
       "tag": "0013_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798813629923,
+      "tag": "0014_symptom_entries",
+      "breakpoints": true
     }
   ]
 }

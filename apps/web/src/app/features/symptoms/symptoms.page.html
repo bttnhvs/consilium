@@ -1,0 +1,116 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.symptoms' | transloco }}</h1>
+    <p>{{ 'symptoms.lead' | transloco }}</p>
+  </header>
+
+  <div class="two-col">
+    <section class="panel panel-pad entry" aria-labelledby="new-entry">
+      <h2 class="section-title" id="new-entry">
+        {{ 'symptoms.new' | transloco }}
+      </h2>
+      <hh-symptom-form />
+    </section>
+
+    <section class="stack" aria-labelledby="earlier-days">
+      <h2 class="section-title" id="earlier-days">
+        {{ 'symptoms.earlier' | transloco }}
+      </h2>
+      @if (store.status() === 'error') {
+        <hh-error-state
+          [heading]="'symptoms.error.title' | transloco"
+          [text]="'symptoms.error.text' | transloco"
+          (retry)="store.load()"
+        />
+      } @else if (store.data()) {
+        @if (tags().length) {
+          <div
+            class="chip-row"
+            role="group"
+            [attr.aria-label]="'symptoms.filter' | transloco"
+          >
+            <button
+              class="chip"
+              type="button"
+              [attr.aria-pressed]="tag() === null"
+              (click)="pick(null)"
+            >
+              {{ 'symptoms.all' | transloco }}
+              <span class="count">{{ total() }}</span>
+            </button>
+            @for (chip of tags(); track chip.tag) {
+              <button
+                class="chip"
+                type="button"
+                [attr.aria-pressed]="tag() === chip.tag"
+                (click)="pick(chip.tag)"
+              >
+                {{ chip.tag }} <span class="count">{{ chip.count }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (days().length) {
+          <div class="panel rows">
+            @for (day of days(); track day.date) {
+              <div class="day">
+                <h3>
+                  @if (day.nameKey) {
+                    {{ day.nameKey | transloco }}
+                  } @else {
+                    {{ day.date | huDate }}
+                  }
+                </h3>
+                <ul class="plain-list">
+                  @for (item of day.items; track item.id) {
+                    <li>
+                      <span class="text">
+                        <span>{{ item.text }}</span>
+                        <span class="meta">
+                          <hh-severity-tag [severity]="item.severity" />
+                          @for (name of item.tags; track name) {
+                            <span>{{ name }}</span>
+                          }
+                        </span>
+                      </span>
+                      <span class="actions">
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'symptoms.edit' | transloco: { text: item.text }
+                          "
+                          (click)="edit(item)"
+                        >
+                          <svg lucidePencil aria-hidden="true"></svg>
+                        </button>
+                        <button
+                          class="icon-btn"
+                          type="button"
+                          [attr.aria-label]="
+                            'symptoms.delete' | transloco: { text: item.text }
+                          "
+                          (click)="remove(item)"
+                        >
+                          <svg lucideX aria-hidden="true"></svg>
+                        </button>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        } @else {
+          <hh-empty-state
+            [icon]="icon"
+            [heading]="'symptoms.empty.title' | transloco"
+            [text]="'symptoms.empty.text' | transloco"
+          />
+        }
+      } @else {
+        <hh-skeleton [blocks]="skeleton" />
+      }
+    </section>
+  </div>
+</div>

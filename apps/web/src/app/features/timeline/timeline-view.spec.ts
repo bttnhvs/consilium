@@ -1,5 +1,5 @@
 import type { Specialty, TimelineDocumentDto } from '@consilium/shared';
-import { groupTimeline, parseSpecialty, specialtyChips } from './timeline-view';
+import { groupTimeline, parseFilter, filterChips } from './timeline-view';
 
 const item = (
   date: string | null,
@@ -40,11 +40,26 @@ it('filters by specialty, undated ones too', () => {
 });
 
 it('counts chips and keeps a selected empty one', () => {
-  expect(specialtyChips(items, 'cardiology')).toEqual([
-    { specialty: 'laboratory', count: 2 },
-    { specialty: 'dermatology', count: 1 },
-    { specialty: 'other', count: 1 },
-    { specialty: 'cardiology', count: 0 },
+  expect(filterChips(items, 'cardiology')).toEqual([
+    { filter: 'laboratory', count: 2 },
+    { filter: 'dermatology', count: 1 },
+    { filter: 'other', count: 1 },
+    { filter: 'cardiology', count: 0 },
   ]);
-  expect(parseSpecialty('nonsense')).toBeNull();
+  expect(parseFilter('nonsense')).toBeNull();
+});
+
+it('lists symptoms under their own filter', () => {
+  const symptom = {
+    kind: 'symptom' as const,
+    id: 's',
+    date: '2026-11-17',
+    text: 'Fejfájás',
+    severity: 'mild' as const,
+    tags: [],
+  };
+  const all = [symptom, ...items];
+  expect(filterChips(all, null)[0]).toEqual({ filter: 'symptoms', count: 1 });
+  expect(groupTimeline(all, 'symptoms').years[0]?.items).toEqual([symptom]);
+  expect(parseFilter('symptoms')).toBe('symptoms');
 });

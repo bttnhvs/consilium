@@ -31,19 +31,19 @@
             {{ 'timeline.all' | transloco }}
             <span class="count">{{ store.items().length }}</span>
           </button>
-          @for (chip of chips(); track chip.specialty) {
+          @for (chip of chips(); track chip.filter) {
             <button
               class="chip"
               type="button"
-              [attr.aria-pressed]="chip.specialty === selected()"
-              (click)="select(chip.specialty)"
+              [attr.aria-pressed]="chip.filter === selected()"
+              (click)="select(chip.filter)"
             >
               <i
                 class="dot"
                 aria-hidden="true"
-                [style.background]="color(chip.specialty)"
+                [style.background]="color(chip.filter)"
               ></i>
-              {{ 'documents.specialty.' + chip.specialty | transloco }}
+              {{ labelKey(chip.filter) | transloco }}
               <span class="count">{{ chip.count }}</span>
             </button>
           }
@@ -58,51 +58,79 @@
               }}</span>
             </h2>
             <ol class="timeline">
-              @for (item of group.items; track item.documentId) {
-                <li [style.--c]="color(item.specialty)">
-                  <time [attr.datetime]="item.date">{{
-                    item.date | huDate
-                  }}</time>
-                  <a
-                    class="card panel"
-                    [routerLink]="['/documents', item.documentId]"
-                  >
-                    <span class="card-main">
-                      <span class="card-title">{{ item.title }}</span>
-                      <span class="meta">
-                        <span class="sp-name">{{
-                          'documents.specialty.' + specialtyOf(item) | transloco
-                        }}</span>
-                        @if (item.institution) {
-                          <span>{{ item.institution }}</span>
+              @for (item of group.items; track $index) {
+                @if (item.kind === 'symptom') {
+                  <li [style.--c]="color('symptoms')">
+                    <time [attr.datetime]="item.date">{{
+                      item.date | huDate
+                    }}</time>
+                    <a class="card panel" routerLink="/symptoms">
+                      <span class="card-main">
+                        <span class="card-title">{{ item.text }}</span>
+                        <span class="meta">
+                          <span class="sp-name">{{
+                            'nav.symptoms' | transloco
+                          }}</span>
+                          <hh-severity-tag [severity]="item.severity" />
+                          @for (tag of item.tags; track tag) {
+                            <span>{{ tag }}</span>
+                          }
+                        </span>
+                      </span>
+                      <svg
+                        class="side"
+                        lucideChevronRight
+                        aria-hidden="true"
+                      ></svg>
+                    </a>
+                  </li>
+                } @else {
+                  <li [style.--c]="color(item.specialty)">
+                    <time [attr.datetime]="item.date">{{
+                      item.date | huDate
+                    }}</time>
+                    <a
+                      class="card panel"
+                      [routerLink]="['/documents', item.documentId]"
+                    >
+                      <span class="card-main">
+                        <span class="card-title">{{ item.title }}</span>
+                        <span class="meta">
+                          <span class="sp-name">{{
+                            'documents.specialty.' + specialtyOf(item)
+                              | transloco
+                          }}</span>
+                          @if (item.institution) {
+                            <span>{{ item.institution }}</span>
+                          }
+                        </span>
+                        @if (item.summary) {
+                          <span class="summary">{{ item.summary }}</span>
+                        }
+                        @if (item.outOfRange) {
+                          <span>
+                            <span class="tag tag-warn">
+                              <svg
+                                lucideTriangleExclamationPoint
+                                [size]="14"
+                                aria-hidden="true"
+                              ></svg>
+                              {{
+                                'timeline.outOfRange'
+                                  | transloco: { count: item.outOfRange }
+                              }}
+                            </span>
+                          </span>
                         }
                       </span>
-                      @if (item.summary) {
-                        <span class="summary">{{ item.summary }}</span>
-                      }
-                      @if (item.outOfRange) {
-                        <span>
-                          <span class="tag tag-warn">
-                            <svg
-                              lucideTriangleExclamationPoint
-                              [size]="14"
-                              aria-hidden="true"
-                            ></svg>
-                            {{
-                              'timeline.outOfRange'
-                                | transloco: { count: item.outOfRange }
-                            }}
-                          </span>
-                        </span>
-                      }
-                    </span>
-                    <svg
-                      class="side"
-                      lucideChevronRight
-                      aria-hidden="true"
-                    ></svg>
-                  </a>
-                </li>
+                      <svg
+                        class="side"
+                        lucideChevronRight
+                        aria-hidden="true"
+                      ></svg>
+                    </a>
+                  </li>
+                }
               }
             </ol>
           </section>

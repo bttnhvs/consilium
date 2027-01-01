@@ -131,6 +131,12 @@
       "suggestions": "Suggested questions",
       "labs": "What do my latest lab reports show?",
       "visit": "What should I ask my doctor at the next check-up?"
+    },
+    "symptoms": {
+      "title": "How are you today?",
+      "all": "Symptom diary",
+      "text": "Write a few words when you notice something.",
+      "action": "Write an entry"
     }
   },
   "comingSoon": {
@@ -421,10 +427,10 @@
     "page": "page {{n}}"
   },
   "timeline": {
-    "lead": "All your documents in order, newest first.",
-    "filter": "Filter by specialty",
+    "lead": "Your documents and symptom diary in order, newest first.",
+    "filter": "Filter",
     "all": "All",
-    "count": "Documents: {{count}}",
+    "count": "{{count}} entries",
     "outOfRange": "Out of range: {{count}}",
     "undated": {
       "title": "Without a date",
@@ -440,7 +446,8 @@
     "error": {
       "title": "Could not load the timeline",
       "text": "The server did not answer. Check your internet connection and try again."
-    }
+    },
+    "symptoms": "Symptoms"
   },
   "profile": {
     "lead": "These help to read your results more precisely. Every field is optional.",
@@ -1079,6 +1086,51 @@
     },
     "error": {
       "title": "Could not load the reminders",
+      "text": "Check your internet connection, then try again."
+    }
+  },
+  "symptoms": {
+    "lead": "A few words a day. You can take it to your doctor, and the specialists see it when you ask.",
+    "new": "New entry",
+    "earlier": "Earlier days",
+    "filter": "Filter by tag",
+    "all": "All",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "edit": "Edit entry: {{text}}",
+    "delete": "Delete entry: {{text}}",
+    "editTitle": "Edit entry",
+    "saved": "Entry saved.",
+    "deleted": "Entry deleted.",
+    "notWatched": "Your entry is saved, but nobody watches the diary and it alerts no one.",
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Strong"
+    },
+    "form": {
+      "text": "What do you notice?",
+      "textPlaceholder": "e.g. tired in the afternoon, dizzy after exercise",
+      "textError": "Describe in a few words what you notice.",
+      "severity": "How strong is it?",
+      "tags": "Tags (optional)",
+      "tagsPlaceholder": "e.g. tiredness, headache",
+      "tagsHint": "Separate them with commas. You can filter by them later.",
+      "date": "When?",
+      "dateError": "Choose a day, today at the latest.",
+      "save": "Save"
+    },
+    "confirmDelete": {
+      "title": "Delete this entry?",
+      "text": "It is removed from your diary for good.",
+      "confirm": "Delete"
+    },
+    "empty": {
+      "title": "Your diary is empty",
+      "text": "Describe in a few words how you feel today."
+    },
+    "error": {
+      "title": "Could not load your diary",
       "text": "Check your internet connection, then try again."
     }
   }
