@@ -85,6 +85,13 @@
       "when": 1798553955555,
       "tag": "0011_measurement_citations",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798812783818,
+      "tag": "0012_insights",
+      "breakpoints": true
     }
   ]
 }

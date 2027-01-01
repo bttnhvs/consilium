@@ -20,7 +20,12 @@
       "consult": "Consult",
       "measurements": "Readings",
       "labs": "Labs"
-    }
+    },
+    "insights": "Insights",
+    "symptoms": "Symptom diary",
+    "reminders": "Reminders",
+    "visit": "Visit summary",
+    "rehab": "Rehabilitation"
   },
   "languages": {
     "hu": "Magyar",
@@ -106,6 +111,9 @@
       "average": "30-day average: {{value}}",
       "change": "{{value}} {{unit}} in 30 days",
       "unchanged": "No change in 30 days"
+    },
+    "insight": {
+      "all": "All insights"
     }
   },
   "comingSoon": {
@@ -944,6 +952,45 @@
         "title": "How do you take it back?",
         "text": "You can disconnect the phone on the Devices page, or turn off the permission in Health Connect. Saved readings can be deleted on the Measurements page."
       }
+    }
+  },
+  "insights": {
+    "lead": "After a new document we compare your values with the earlier ones, and on Mondays we sum up your readings.",
+    "new": "New",
+    "changedTo": "changed to:",
+    "previous": "previous: {{date}}",
+    "showDoctor": "Worth showing to your GP.",
+    "openLabs": "Open lab trend",
+    "ask": "Ask the consilium",
+    "hide": "Hide",
+    "hidden": "Hidden. You can bring it back at the bottom of Insights.",
+    "hiddenGroup": "Hidden ({{count}})",
+    "show": "Bring back",
+    "shown": "The insight is back.",
+    "draft": "What is worth knowing about this change since my previous report: {{names}}?",
+    "title": {
+      "one": "{{name}}: {{note}}",
+      "many": "{{count}} values changed since your previous lab report"
+    },
+    "note": {
+      "left_range_low": "went below the range",
+      "left_range_high": "went above the range",
+      "left_range_abnormal": "left the range",
+      "back_in_range": "back in the range",
+      "big_change_up": "{{percent}}% higher than before",
+      "big_change_down": "{{percent}}% lower than before",
+      "steady_up": "rising over three readings",
+      "steady_down": "falling over three readings",
+      "still_outside": "still outside the range"
+    },
+    "footnote": "The program compares the numbers, not the AI. The range is always your own laboratory's. This is not a medical assessment.",
+    "empty": {
+      "title": "Nothing new to notice",
+      "text": "When something in a new document differs from the earlier ones, you will see it here."
+    },
+    "error": {
+      "title": "Could not load the insights",
+      "text": "Check your internet connection, then try again."
     }
   }
 }

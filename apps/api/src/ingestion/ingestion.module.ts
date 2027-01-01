@@ -13,6 +13,8 @@ import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentChunksRepository } from '../modules/documents/document-chunks.repository';
 import { DocumentQueue } from '../modules/documents/documents.service';
 import { EmbeddingService } from '../providers/embedding/embedding.service';
+import { InsightsModule } from '../modules/insights/insights.module';
+import { InsightsService } from '../modules/insights/insights.service';
 import { LabsBuilder } from '../modules/labs/labs-builder';
 import { LabsModule } from '../modules/labs/labs.module';
 import { DocumentIndexer, type IndexJob } from './document-indexer';
@@ -35,6 +37,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
     private readonly processor: DocumentProcessor,
     private readonly indexer: DocumentIndexer,
     private readonly labs: LabsBuilder,
+    private readonly insights: InsightsService,
     private readonly chunks: DocumentChunksRepository,
     private readonly queue: DocumentQueue,
     private readonly embeddings: EmbeddingService,
@@ -62,6 +65,13 @@ export class DocumentWorker implements OnApplicationBootstrap {
         if (job) await this.indexer.complete(job.data);
       },
     );
+    await this.boss.work<{ userId: string }>(
+      QUEUES.insightRefresh.name,
+      { batchSize: 1 },
+      async ([job]) => {
+        if (job) await this.insights.refreshLabs(job.data.userId);
+      },
+    );
     this.logger.log({ queue: name }, 'Document worker started');
     await this.enqueueMissing();
     await this.labs.rebuildOutdated();
@@ -86,7 +96,7 @@ export class DocumentWorker implements OnApplicationBootstrap {
 }
 
 @Module({
-  imports: [DocumentsModule, LabsModule],
+  imports: [DocumentsModule, InsightsModule, LabsModule],
   providers: [
     DocumentProcessor,
     DocumentIndexer,

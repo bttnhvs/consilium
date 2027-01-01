@@ -1,0 +1,75 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.insights' | transloco }}</h1>
+    <p>{{ 'insights.lead' | transloco }}</p>
+  </header>
+
+  @switch (store.status()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('error') {
+      <hh-error-state
+        [heading]="'insights.error.title' | transloco"
+        [text]="'insights.error.text' | transloco"
+        (retry)="store.retry()"
+      />
+    }
+    @case ('ready') {
+      @if (store.shown().length) {
+        <div class="list">
+          @for (item of store.shown(); track item.id) {
+            @if (item.kind === 'labs') {
+              <hh-lab-insight
+                [insight]="item"
+                (hide)="store.setStatus(item.id, 'dismissed')"
+              />
+            }
+          }
+        </div>
+      } @else {
+        <hh-empty-state
+          [icon]="icon"
+          [heading]="'insights.empty.title' | transloco"
+          [text]="'insights.empty.text' | transloco"
+        />
+      }
+      @if (store.hidden().length) {
+        <details class="panel fold">
+          <summary>
+            {{
+              'insights.hiddenGroup'
+                | transloco: { count: store.hidden().length }
+            }}
+            <svg lucideChevronDown aria-hidden="true"></svg>
+          </summary>
+          <ul class="rows item-list">
+            @for (item of store.hidden(); track item.id) {
+              <li>
+                @if (item.kind === 'labs') {
+                  <span class="item">
+                    <b>{{ text.title(item) }}</b>
+                    <span class="small muted">{{
+                      item.documentDate | huDate
+                    }}</span>
+                  </span>
+                }
+                <button
+                  class="btn btn-quiet btn-sm"
+                  type="button"
+                  (click)="store.setStatus(item.id, 'seen')"
+                >
+                  {{ 'insights.show' | transloco }}
+                </button>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+      <p class="footnote">
+        <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'insights.footnote' | transloco }}</span>
+      </p>
+    }
+  }
+</div>

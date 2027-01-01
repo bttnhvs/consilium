@@ -12,6 +12,7 @@ import { ConversationsModule } from '../modules/conversations/conversations.modu
 import { DocumentsModule } from '../modules/documents/documents.module';
 import { EmbeddingModule } from '../providers/embedding/embedding.module';
 import { SearchModule } from '../modules/search/search.module';
+import { InsightsModule } from '../modules/insights/insights.module';
 import { LabsModule } from '../modules/labs/labs.module';
 import { MeasurementsModule } from '../modules/measurements/measurements.module';
 import { ProfileModule } from '../modules/profile/profile.module';
@@ -36,6 +37,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     LabsModule,
     TimelineModule,
     MeasurementsModule,
+    InsightsModule,
     ProfileModule,
     ConversationsModule,
     ExplanationsModule,

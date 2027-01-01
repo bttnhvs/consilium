@@ -1,6 +1,6 @@
 import { FakeAgent } from './fake-agent';
 import { fakeConsilium } from './fake-consilium';
-import { FAKE_OUTPUTS } from './fake-outputs';
+import { FAKE_OUTPUTS, fakeEarlierReport } from './fake-outputs';
 import {
   LlmProvider,
   type LlmRequest,
@@ -22,7 +22,10 @@ export class FakeProvider extends LlmProvider {
       const answer = this.agent.respond(request);
       return { model: 'fake', usage: NO_USAGE, failure: null, ...answer };
     }
-    const output = fakeConsilium(request) ?? FAKE_OUTPUTS[request.agentId];
+    const output =
+      fakeConsilium(request) ??
+      fakeEarlierReport(request) ??
+      FAKE_OUTPUTS[request.agentId];
     if (output === undefined) {
       throw new LlmUnavailableError(`no fake output for ${request.agentId}`);
     }

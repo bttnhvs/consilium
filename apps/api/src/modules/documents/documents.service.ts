@@ -50,6 +50,9 @@ export abstract class DocumentQueue {
 
   /** Adds what is missing from the search index; no transcription. */
   abstract enqueueIndex(userId: string, documentId: string): Promise<void>;
+
+  /** Insights hold numbers of documents that changed or are gone. */
+  abstract enqueueInsights(userId: string): Promise<void>;
 }
 
 @Injectable()
@@ -157,6 +160,7 @@ export class DocumentsService {
       ...columns,
       userOverrides: overrides,
     });
+    if ('documentDate' in columns) await this.queue.enqueueInsights(userId);
     this.logger.log(
       { documentId: id, fields: Object.keys(columns) },
       'Document corrected',
@@ -191,6 +195,7 @@ export class DocumentsService {
     const row = await this.require(userId, id);
     await this.storage.delete(row.storageKey);
     await this.documents.delete(userId, id);
+    await this.queue.enqueueInsights(userId);
     this.logger.log({ documentId: id }, 'Document deleted');
   }
 

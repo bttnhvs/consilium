@@ -20,6 +20,13 @@ export const QUEUES = {
     retryDelay: 15,
     retryBackoff: true,
   },
+  /** Brings insights up to date after a correction or a deletion. */
+  insightRefresh: {
+    name: 'insight.refresh',
+    retryLimit: 3,
+    retryDelay: 15,
+    retryBackoff: true,
+  },
   /** Fills in missing vectors; patient, because it waits for a free quota. */
   documentIndex: {
     name: 'document.index',

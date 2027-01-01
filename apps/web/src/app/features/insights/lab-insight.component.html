@@ -1,0 +1,77 @@
+<article
+  class="panel panel-pad card"
+  [attr.aria-labelledby]="'insight-' + insight().id"
+>
+  <div class="head">
+    <span class="ico-wrap" [class.warn]="insight().status === 'new'">
+      <svg lucideTestTube aria-hidden="true"></svg>
+    </span>
+    <div>
+      <h2 [id]="'insight-' + insight().id">{{ text.title(insight()) }}</h2>
+      <p class="meta">
+        <span>{{ insight().documentDate | huDate }}</span>
+        @if (insight().institution; as institution) {
+          <span>{{ institution }}</span>
+        }
+        @if (insight().status === 'new') {
+          <span class="tag tag-info">{{ 'insights.new' | transloco }}</span>
+        }
+      </p>
+    </div>
+  </div>
+  <ul class="changes">
+    @for (row of rows(); track row.key) {
+      <li>
+        <span class="name">
+          <b>{{ row.label }}</b>
+          <span class="small muted"
+            >{{ row.note }};
+            {{
+              'insights.previous' | transloco: { date: (row.fromDate | huDate) }
+            }}</span
+          >
+        </span>
+        <span class="values tabular">
+          <span class="muted">{{ row.from | huNumber }}</span>
+          <svg lucideChevronRight [size]="16" aria-hidden="true"></svg>
+          <span class="sr-only">{{ 'insights.changedTo' | transloco }}</span>
+          <b>{{ row.to | huNumber }}</b>
+          <span class="small muted">{{ row.unit }}</span>
+        </span>
+        @if (row.tag) {
+          <span class="tag tag-warn">{{
+            'documents.flag.' + row.tag | transloco
+          }}</span>
+        }
+      </li>
+    }
+  </ul>
+  @if (worthShowing()) {
+    <p class="small">{{ 'insights.showDoctor' | transloco }}</p>
+  }
+  <div>
+    <hh-source-link
+      [documentId]="insight().documentId"
+      [title]="insight().documentTitle"
+      [page]="first()?.page ?? null"
+    />
+  </div>
+  <div class="buttons">
+    <a
+      class="btn btn-secondary btn-sm"
+      routerLink="/labs"
+      [queryParams]="{ analyte: first()?.key }"
+      >{{ 'insights.openLabs' | transloco }}</a
+    >
+    <button
+      class="btn btn-secondary btn-sm"
+      type="button"
+      (click)="text.ask(insight())"
+    >
+      {{ 'insights.ask' | transloco }}
+    </button>
+    <button class="btn btn-quiet btn-sm" type="button" (click)="hide.emit()">
+      {{ 'insights.hide' | transloco }}
+    </button>
+  </div>
+</article>

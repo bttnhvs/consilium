@@ -401,3 +401,122 @@
     }
   }
 }
+
+/* docs/ux/prototype/src/app.css: shared by the diaries of Phase 7 */
+@layer components {
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .small {
+    font-size: var(--hh-text-sm);
+  }
+
+  .tag-ok {
+    background: var(--hh-accent-soft);
+    color: var(--hh-accent-strong);
+  }
+
+  :root[data-theme='dark'] .tag-ok {
+    color: var(--hh-accent);
+  }
+
+  /* A quiet note with an icon at the bottom of a screen. */
+  .footnote {
+    display: flex;
+    gap: 8px;
+    max-width: 76ch;
+    color: var(--hh-ink-2);
+    font-size: var(--hh-text-sm);
+  }
+
+  .footnote svg {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  /* A fixed medical notice: always visible, never dismissed. */
+  .notice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--hh-radius-lg);
+    background: var(--hh-warn-soft);
+  }
+
+  .notice svg {
+    margin-top: 2px;
+    color: var(--hh-warn);
+  }
+
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 16px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--hh-ink-2);
+    font-size: var(--hh-text-sm);
+  }
+
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .fold > ul {
+    border-top: 1px solid var(--hh-line);
+  }
+
+  .item-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item-list > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 8px 10px 16px;
+  }
+
+  .item-list .item {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container app (min-width: 900px) {
+    .two-col {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+}

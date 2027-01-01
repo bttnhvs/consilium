@@ -8,3 +8,4 @@ export * from './lib/timeline';
 export * from './lib/consult';
 export * from './lib/agents';
 export * from './lib/measurements';
+export * from './lib/insights';

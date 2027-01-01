@@ -82,8 +82,11 @@ export async function pickPdf(page: Page, label?: string): Promise<void> {
 }
 
 /** Uploads the first document and accepts the first-use consent. */
-export async function uploadFirstDocument(page: Page): Promise<void> {
-  await pickPdf(page);
+export async function uploadFirstDocument(
+  page: Page,
+  label?: string,
+): Promise<void> {
+  await pickPdf(page, label);
 
   // First upload asks for consent to send content to the AI provider.
   const consent = page.getByRole('dialog', {

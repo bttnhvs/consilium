@@ -35,6 +35,10 @@ class PgBossDocumentQueue extends DocumentQueue {
       { singletonKey: documentId },
     );
   }
+
+  async enqueueInsights(userId: string): Promise<void> {
+    await this.boss.send(QUEUES.insightRefresh.name, { userId });
+  }
 }
 
 @Module({

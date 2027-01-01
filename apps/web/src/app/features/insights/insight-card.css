@@ -1,0 +1,95 @@
+/* docs/ux/prototype/src/app.css: .ins-card */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.head h2 {
+  font-size: var(--hh-text-md);
+}
+
+.ico-wrap {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--hh-surface-2);
+  color: var(--hh-ink-2);
+}
+
+.ico-wrap.warn {
+  background: var(--hh-warn-soft);
+  color: var(--hh-warn);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 2px;
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--hh-line);
+}
+
+.changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+}
+
+.changes li + li {
+  border-top: 1px solid var(--hh-line);
+}
+
+.name {
+  display: grid;
+  flex: 1 1 200px;
+}
+
+.values {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.digest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.digest dt {
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.digest dd {
+  display: grid;
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

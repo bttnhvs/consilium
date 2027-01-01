@@ -1,4 +1,5 @@
 import type { Extraction } from '@consilium/shared';
+import type { LlmRequest } from './llm.types';
 
 const at = <T>(value: T) => ({ value, page: 1, confidence: 'high' as const });
 
@@ -91,3 +92,31 @@ Javaslat: kontroll vérvétel 3 hónap múlva.`,
     ],
   },
 };
+
+/** A document with this text in it gets the values of half a year earlier. */
+const EARLIER = 'korabbi minta';
+
+const earlierExtraction: Extraction = {
+  ...extraction,
+  documentDate: at('2026-03-10'),
+  labValues: [
+    lab('Hemoglobin', 139, 'g/l', 120, 160, 'normal'),
+    lab('Ferritin', 21, 'µg/l', 15, 150, 'normal'),
+    lab('LDL-koleszterin', 3.1, 'mmol/l', null, 3.4, 'normal'),
+  ],
+  followUps: [],
+};
+
+/** Two reports that differ, so a change can be seen without a model. */
+export function fakeEarlierReport({ agentId, content }: LlmRequest): unknown {
+  const [input] = content;
+  if (agentId === 'ingestion.transcribe') {
+    return input?.kind === 'pdf' && input.data.includes(EARLIER)
+      ? { legibility: 'readable', markdown: `MINTAADAT, ${EARLIER}` }
+      : undefined;
+  }
+  return agentId === 'ingestion.extract' &&
+    content.some((c) => c.kind === 'text' && c.text.includes(EARLIER))
+    ? { isMedicalDocument: true, extraction: earlierExtraction }
+    : undefined;
+}

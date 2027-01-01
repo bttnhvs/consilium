@@ -7,3 +7,4 @@ export * from './conversations';
 export * from './lab-results';
 export * from './health-profile';
 export * from './measurements';
+export * from './insights';

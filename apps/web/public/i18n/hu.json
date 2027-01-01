@@ -20,7 +20,12 @@
       "consult": "Konzílium",
       "measurements": "Mérések",
       "labs": "Labor"
-    }
+    },
+    "insights": "Észrevételek",
+    "symptoms": "Tünetnapló",
+    "reminders": "Emlékeztetők",
+    "visit": "Vizit-felkészítő",
+    "rehab": "Rehabilitáció"
   },
   "languages": {
     "hu": "Magyar",
@@ -106,6 +111,9 @@
       "average": "30 napos átlag: {{value}}",
       "change": "{{value}} {{unit}} 30 nap alatt",
       "unchanged": "30 nap alatt nem változott"
+    },
+    "insight": {
+      "all": "Összes észrevétel"
     }
   },
   "comingSoon": {
@@ -944,6 +952,45 @@
         "title": "Hogyan vonod vissza?",
         "text": "Az Eszközök oldalon leválaszthatod a telefont, vagy a Health Connectben kikapcsolhatod az engedélyt. A már elmentett méréseket a Mérések oldalon törölheted."
       }
+    }
+  },
+  "insights": {
+    "lead": "Új lelet után összevetjük az értékeidet az előzőkkel, hétfőnként pedig összefoglaljuk a méréseidet.",
+    "new": "Új",
+    "changedTo": "változott erre:",
+    "previous": "előző: {{date}}",
+    "showDoctor": "Érdemes megmutatni a háziorvosodnak.",
+    "openLabs": "Labortrend megnyitása",
+    "ask": "Kérdezd a konzíliumot",
+    "hide": "Elrejtés",
+    "hidden": "Elrejtve. Az Észrevételek alján bármikor visszahozhatod.",
+    "hiddenGroup": "Elrejtve ({{count}})",
+    "show": "Visszahozom",
+    "shown": "Visszahoztuk az észrevételt.",
+    "draft": "Mit érdemes tudni arról, hogy ez változott az előző leletem óta: {{names}}?",
+    "title": {
+      "one": "{{name}}: {{note}}",
+      "many": "{{count}} érték változott az előző laborod óta"
+    },
+    "note": {
+      "left_range_low": "a tartomány alá került",
+      "left_range_high": "a tartomány fölé került",
+      "left_range_abnormal": "kikerült a tartományból",
+      "back_in_range": "újra a tartományban",
+      "big_change_up": "{{percent}}%-kal magasabb az előzőnél",
+      "big_change_down": "{{percent}}%-kal alacsonyabb az előzőnél",
+      "steady_up": "három mérés óta emelkedik",
+      "steady_down": "harmadik mérés óta csökken",
+      "still_outside": "továbbra is a tartományon kívül"
+    },
+    "footnote": "A számokat a program veti össze, nem az AI. A tartomány mindig a saját laborodé. Ez nem orvosi értékelés.",
+    "empty": {
+      "title": "Nincs új észrevétel",
+      "text": "Ha egy új leletedben valami megváltozott az előzőkhöz képest, itt jelezzük."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni az észrevételeket",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
   }
 }

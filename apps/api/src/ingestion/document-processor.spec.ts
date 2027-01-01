@@ -13,6 +13,7 @@ import type { UsersRepository } from '../modules/auth/users.repository';
 import type { StorageProvider } from '../providers/storage/storage.provider';
 import type { DocumentQueue } from '../modules/documents/documents.service';
 import { EmbeddingUnavailableError } from '../providers/embedding/embedding.types';
+import type { InsightsService } from '../modules/insights/insights.service';
 import type { LabsBuilder } from '../modules/labs/labs-builder';
 import type { DocumentIndexer } from './document-indexer';
 import { DocumentProcessor } from './document-processor';
@@ -144,6 +145,7 @@ function setup(
   const enqueueIndex = vi.fn().mockResolvedValue(undefined);
   const clock = { now: () => new Date('2026-11-29T12:00:00Z') };
 
+  const refreshLabs = vi.fn(async () => undefined);
   const processor = new DocumentProcessor(
     documents as unknown as DocumentsRepository,
     pages as unknown as DocumentPagesRepository,
@@ -162,6 +164,7 @@ function setup(
     } as unknown as UsersRepository,
     indexer as unknown as DocumentIndexer,
     labs as unknown as LabsBuilder,
+    { refreshLabs } as unknown as InsightsService,
     { enqueueIndex } as unknown as DocumentQueue,
     { LLM_PROVIDER: 'fake' } as AppConfig,
   );

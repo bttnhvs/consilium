@@ -9,6 +9,6 @@ import { LabsService } from './labs.service';
   imports: [DocumentsModule],
   controllers: [LabsController],
   providers: [LabsService, LabsRepository, LabsBuilder],
-  exports: [LabsService, LabsBuilder],
+  exports: [LabsService, LabsBuilder, LabsRepository],
 })
 export class LabsModule {}

@@ -73,7 +73,7 @@ export function toAnalytes(rows: NumericLab[]): LabAnalyteDto[] {
     );
 }
 
-function nameOf({ result }: NumericLab): LabAnalyteName {
+export function nameOf({ result }: NumericLab): LabAnalyteName {
   return (
     analyteName(result.analyteKey) ?? {
       hu: result.printedName,
