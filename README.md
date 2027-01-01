@@ -139,7 +139,7 @@ docker build -t consilium .
 
 ### Deploy the demo
 
-`render.yaml` describes the service for [Render](https://render.com) (free plan); the database is a free PostgreSQL on [Neon](https://neon.tech). Create the database, create a Blueprint on Render from this repository, and give it `DATABASE_URL` and `SOURCE_URL`. The encryption keys are generated there. At every start the app applies the migrations and adds the patient if it is missing. The free plan sleeps after 15 idle minutes, so the first visit can take about a minute.
+`render.yaml` describes the service for [Render](https://render.com) (free plan); the database is a free PostgreSQL on [Neon](https://neon.tech). Create the database, create a Blueprint on Render from this repository, and give it `DATABASE_URL`. The encryption keys are generated there. At every start the app applies the migrations and adds the patient if it is missing. The free plan sleeps after 15 idle minutes, so the first visit can take about a minute.
 
 `E2E_DEMO_URL=<address> pnpm exec playwright test demo` in `apps/web-e2e` runs the demo flows against a running instance.
 

@@ -21,7 +21,7 @@ services:
       - key: FILE_URL_SECRET
         generateValue: true
       - key: SOURCE_URL
-        sync: false
+        value: https://github.com/bttnhvs/consilium
       # Render's own proxy stands before the app.
       - key: TRUST_PROXY
         value: '1'
