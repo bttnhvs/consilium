@@ -1,0 +1,173 @@
+<div class="screen">
+  <a class="link back" routerLink="/photos">
+    <svg lucideChevronLeft [size]="16" aria-hidden="true"></svg>
+    {{ 'nav.photos' | transloco }}
+  </a>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'photos.error.title' | transloco"
+      [text]="'photos.error.text' | transloco"
+      (retry)="load()"
+    />
+  } @else if (store.data(); as data) {
+    <div class="head-row">
+      <header class="screen-head">
+        <h1 tabindex="-1">{{ data.title }}</h1>
+        <p>{{ data.bodyArea }}</p>
+      </header>
+      <button class="btn btn-primary" type="button" (click)="add()">
+        <svg lucideCamera aria-hidden="true"></svg>
+        {{ 'photos.addHere' | transloco }}
+      </button>
+    </div>
+
+    <div class="two-col">
+      @if (pair(); as shown) {
+        <section class="panel panel-pad stack" aria-labelledby="compare-title">
+          <h2 class="section-title" id="compare-title">
+            {{ 'photos.compare.title' | transloco }}
+          </h2>
+          <div class="pair">
+            <div class="field">
+              <label for="compare-left">{{
+                'photos.compare.left' | transloco
+              }}</label>
+              <select
+                id="compare-left"
+                class="input"
+                [ngModel]="shown.left.id"
+                (ngModelChange)="left.set($event)"
+              >
+                @for (photo of data.photos; track photo.id) {
+                  <option [value]="photo.id">
+                    {{ photo.takenOn | huDate }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="compare-right">{{
+                'photos.compare.right' | transloco
+              }}</label>
+              <select
+                id="compare-right"
+                class="input"
+                [ngModel]="shown.right.id"
+                (ngModelChange)="right.set($event)"
+              >
+                @for (photo of data.photos; track photo.id) {
+                  <option [value]="photo.id">
+                    {{ photo.takenOn | huDate }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="compare">
+            <img
+              class="shot whole"
+              [src]="shown.right.url"
+              [alt]="
+                'photos.photoOf'
+                  | transloco: { date: shown.right.takenOn | huDate }
+              "
+              (error)="renewLinks()"
+            />
+            <div
+              class="top"
+              [style.clip-path]="'inset(0 ' + (100 - cut()) + '% 0 0)'"
+            >
+              <img
+                class="shot whole"
+                [src]="shown.left.url"
+                [alt]="
+                  'photos.photoOf'
+                    | transloco: { date: shown.left.takenOn | huDate }
+                "
+                (error)="renewLinks()"
+              />
+            </div>
+            <span class="line" [style.left.%]="cut()" aria-hidden="true"></span>
+            <span class="date left" aria-hidden="true">{{
+              shown.left.takenOn | huDate
+            }}</span>
+            <span class="date right" aria-hidden="true">{{
+              shown.right.takenOn | huDate
+            }}</span>
+          </div>
+          <div class="field">
+            <label for="compare-cut">{{
+              'photos.compare.cut' | transloco
+            }}</label>
+            <input
+              id="compare-cut"
+              class="slider"
+              type="range"
+              min="0"
+              max="100"
+              [attr.aria-valuetext]="
+                'photos.compare.cutValue' | transloco: { percent: cut() }
+              "
+              [ngModel]="cut()"
+              (ngModelChange)="cut.set($event)"
+            />
+          </div>
+        </section>
+      } @else if (data.photos[0]; as only) {
+        <div class="panel panel-pad stack">
+          <img
+            class="shot whole"
+            [src]="only.url"
+            [alt]="
+              'photos.photoOf' | transloco: { date: only.takenOn | huDate }
+            "
+            (error)="renewLinks()"
+          />
+          <p class="small muted">{{ 'photos.compare.first' | transloco }}</p>
+        </div>
+      }
+
+      <section class="panel" aria-labelledby="list-title">
+        <h2 class="section-title panel-pad" id="list-title">
+          {{ 'photos.list' | transloco }}
+        </h2>
+        <ul class="rows item-list">
+          @for (photo of latestFirst(); track photo.id) {
+            <li>
+              <span class="photo">
+                <img
+                  class="shot"
+                  [src]="photo.thumbUrl"
+                  alt=""
+                  (error)="renewLinks()"
+                />
+                <span class="item">
+                  <b>{{ photo.takenOn | huDate }}</b>
+                  <span class="small muted">{{
+                    photo.note || ('photos.noNote' | transloco)
+                  }}</span>
+                </span>
+              </span>
+              <button
+                class="icon-btn"
+                type="button"
+                [disabled]="store.saving()"
+                [attr.aria-label]="
+                  'photos.deletePhoto'
+                    | transloco: { date: photo.takenOn | huDate }
+                "
+                (click)="remove(photo)"
+              >
+                <svg lucideX aria-hidden="true"></svg>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+  <hh-photo-notes />
+</div>

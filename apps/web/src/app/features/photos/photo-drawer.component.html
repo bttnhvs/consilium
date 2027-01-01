@@ -1,0 +1,168 @@
+<hh-drawer-frame
+  [heading]="
+    data.fixed
+      ? ('photos.form.titleFor' | transloco: { title: data.series[0]?.title })
+      : ('photos.form.title' | transloco)
+  "
+>
+  <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <div class="picker">
+        <b>{{ 'photos.form.fileTitle' | transloco }}</b>
+        <span class="hint">{{ 'photos.form.fileHint' | transloco }}</span>
+        <button
+          id="photo-file"
+          class="btn btn-secondary"
+          type="button"
+          cdkFocusInitial
+          [attr.aria-describedby]="errors().file ? 'photo-file-error' : null"
+          (click)="picker.click()"
+        >
+          <svg lucideCamera aria-hidden="true"></svg>
+          {{ 'photos.form.choose' | transloco }}
+        </button>
+        <span class="small name" role="status">
+          @if (file(); as chosen) {
+            {{ 'photos.form.chosen' | transloco: { name: chosen.name } }}
+          }
+        </span>
+        <!-- Opened by the button above; kept out of the tab order. -->
+        <input
+          #picker
+          class="sr-only"
+          type="file"
+          accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="pick($event)"
+        />
+      </div>
+      @if (errors().file; as key) {
+        <p class="error" id="photo-file-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    @if (!data.fixed && data.series.length) {
+      <div class="field">
+        <label for="photo-series">{{ 'photos.form.series' | transloco }}</label>
+        <select
+          id="photo-series"
+          class="input"
+          name="series"
+          [ngModel]="seriesId()"
+          (ngModelChange)="seriesId.set($event)"
+        >
+          @for (item of data.series; track item.id) {
+            <option [value]="item.id">{{ item.title }}</option>
+          }
+          <option value="">{{ 'photos.form.newSeries' | transloco }}</option>
+        </select>
+      </div>
+    }
+    @if (seriesId() === '') {
+      <div class="pair">
+        <div class="field">
+          <label for="photo-title">{{ 'photos.form.name' | transloco }}</label>
+          <input
+            id="photo-title"
+            class="input"
+            name="title"
+            maxlength="100"
+            autocomplete="off"
+            [placeholder]="'photos.form.namePlaceholder' | transloco"
+            [(ngModel)]="title"
+            [attr.aria-invalid]="!!errors().title"
+            [attr.aria-describedby]="
+              errors().title ? 'photo-title-error' : null
+            "
+          />
+          @if (errors().title; as key) {
+            <p class="error" id="photo-title-error">
+              <svg
+                lucideCircleExclamationPoint
+                [size]="16"
+                aria-hidden="true"
+              ></svg>
+              {{ key | transloco }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="photo-area">{{ 'photos.form.area' | transloco }}</label>
+          <input
+            id="photo-area"
+            class="input"
+            name="area"
+            maxlength="100"
+            autocomplete="off"
+            [placeholder]="'photos.form.areaPlaceholder' | transloco"
+            [(ngModel)]="area"
+            [attr.aria-invalid]="!!errors().area"
+            [attr.aria-describedby]="errors().area ? 'photo-area-error' : null"
+          />
+          @if (errors().area; as key) {
+            <p class="error" id="photo-area-error">
+              <svg
+                lucideCircleExclamationPoint
+                [size]="16"
+                aria-hidden="true"
+              ></svg>
+              {{ key | transloco }}
+            </p>
+          }
+        </div>
+      </div>
+    }
+    <div class="field">
+      <label for="photo-date">{{ 'photos.form.takenOn' | transloco }}</label>
+      <input
+        id="photo-date"
+        class="input"
+        name="takenOn"
+        type="date"
+        [max]="today"
+        [(ngModel)]="takenOn"
+        [attr.aria-invalid]="!!errors().date"
+        [attr.aria-describedby]="errors().date ? 'photo-date-error' : null"
+      />
+      @if (errors().date; as key) {
+        <p class="error" id="photo-date-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="photo-note">{{ 'photos.form.note' | transloco }}</label>
+      <input
+        id="photo-note"
+        class="input"
+        name="note"
+        maxlength="500"
+        autocomplete="off"
+        [placeholder]="'photos.form.notePlaceholder' | transloco"
+        [(ngModel)]="note"
+      />
+    </div>
+    <div class="buttons">
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving()"
+      >
+        {{ 'photos.form.save' | transloco }}
+      </button>
+    </div>
+  </form>
+</hh-drawer-frame>

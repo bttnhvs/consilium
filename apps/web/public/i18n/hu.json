@@ -1182,5 +1182,66 @@
       "title": "Nem sikerült betölteni az összefoglalót",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
     }
+  },
+  "photos": {
+    "lead": "Kövesd képeken egy anyajegy, seb vagy bőrelváltozás változását.",
+    "add": "Új fotó",
+    "addHere": "Új fotó ide",
+    "count": "{{count}} fotó, utoljára {{date}}",
+    "latest": "{{title}}, a legutóbbi fotó",
+    "photoOf": "Fotó: {{date}}",
+    "empty": {
+      "title": "Még nincs fotód",
+      "text": "Az első kép lesz a kiindulópont. Később ugyanonnan, ugyanolyan fényben készíts újat."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a fotókat",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "notice": {
+      "title": "Az app nem értékeli a képeket.",
+      "text": "Ha egy anyajegy megváltozik, vérzik vagy viszket, vagy egy seb gyulladtnak látszik, mutasd meg orvosnak. Ne várj a következő fotóig."
+    },
+    "privacy": "A fotóidat titkosítva tároljuk, a helyadatokat levesszük róluk, és AI-szolgáltatóhoz nem kerülnek. A szakértők csak a dátumot, a testtájat és a jegyzetedet látják.",
+    "compare": {
+      "title": "Összehasonlítás",
+      "left": "Bal oldalon",
+      "right": "Jobb oldalon",
+      "cut": "Húzd a határvonalat",
+      "cutValue": "A bal oldali kép {{percent}} százaléka látszik",
+      "first": "Ez az első kép. A következő után itt összehasonlíthatod őket."
+    },
+    "list": "Fotók",
+    "noNote": "Nincs jegyzet",
+    "deletePhoto": "{{date}} fotó törlése",
+    "deleted": "A fotót töröltük.",
+    "saved": "A fotót elmentettük.",
+    "confirmDelete": {
+      "title": "Törlöd ezt a fotót?",
+      "text": "A képet a tárolóból is töröljük, nem lehet visszahozni. Az utolsó fotóval a sorozat is törlődik.",
+      "confirm": "Végleges törlés"
+    },
+    "form": {
+      "title": "Új fotó",
+      "titleFor": "Új fotó: {{title}}",
+      "fileTitle": "Készíts vagy válassz képet",
+      "fileHint": "Jó fényben, ugyanabból a távolságból. Egy vonalzó a kép szélén segít a méretet követni.",
+      "choose": "Kép kiválasztása",
+      "chosen": "Kiválasztva: {{name}}",
+      "fileError": "Válassz ki egy képet.",
+      "series": "Melyik sorozatba?",
+      "newSeries": "Új sorozat",
+      "name": "Sorozat neve",
+      "namePlaceholder": "pl. anyajegy",
+      "nameError": "Írd be a sorozat nevét.",
+      "area": "Testtáj",
+      "areaPlaceholder": "pl. bal vállamon",
+      "areaError": "Írd be, hol van.",
+      "takenOn": "Mikor készült?",
+      "takenOnError": "Adj meg egy dátumot, ami nem a jövőben van.",
+      "note": "Jegyzet (elhagyható)",
+      "notePlaceholder": "pl. nem viszket, nem fáj",
+      "save": "Mentés"
+    }
   }
 }

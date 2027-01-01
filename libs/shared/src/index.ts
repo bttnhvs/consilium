@@ -12,3 +12,4 @@ export * from './lib/insights';
 export * from './lib/reminders';
 export * from './lib/symptoms';
 export * from './lib/visit';
+export * from './lib/photos';

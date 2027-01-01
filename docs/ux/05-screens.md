@@ -352,7 +352,7 @@ The numbers are compared by code, and the page says so. It states changes, never
 
 ## Fotónapló `/photos` and `/photos/:id` (Phase 7)
 
-**Job:** see how one spot changes. Series as cards; a series has a comparison of any two dates with a slider (a native range input, so it works from the keyboard) and the list of photos. Permanent notes: the app does not assess pictures, when to show a spot to a doctor, and that photos never reach an AI provider. The prototype uses drawings, no real photos.
+**Job:** see how one spot changes. Series as cards; a series has a comparison of any two dates with a slider (a native range input, so it works from the keyboard) and the list of photos. Permanent notes: the app does not assess pictures, when to show a spot to a doctor, and that photos never reach an AI provider. Opened from a series, the new photo form does not ask for the series. The prototype uses drawings, no real photos.
 
 ## Rehabilitáció `/rehab` (Phase 7)
 

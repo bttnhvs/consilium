@@ -11,3 +11,4 @@ export * from './insights';
 export * from './reminders';
 export * from './symptom-entries';
 export * from './visit-questions';
+export * from './photos';

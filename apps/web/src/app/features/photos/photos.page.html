@@ -1,0 +1,69 @@
+<div class="screen">
+  <div class="head-row">
+    <header class="screen-head">
+      <h1 tabindex="-1">{{ 'nav.photos' | transloco }}</h1>
+      <p>{{ 'photos.lead' | transloco }}</p>
+    </header>
+    @if (store.data()?.items?.length) {
+      <button class="btn btn-primary" type="button" (click)="add()">
+        <svg lucideCamera aria-hidden="true"></svg>
+        {{ 'photos.add' | transloco }}
+      </button>
+    }
+  </div>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'photos.error.title' | transloco"
+      [text]="'photos.error.text' | transloco"
+      (retry)="store.load()"
+    />
+  } @else if (store.data(); as data) {
+    @if (data.items.length) {
+      <ul class="series">
+        @for (series of data.items; track series.id) {
+          <li>
+            <a class="panel" [routerLink]="['/photos', series.id]">
+              <img
+                class="shot"
+                [src]="series.latest.thumbUrl"
+                [alt]="'photos.latest' | transloco: { title: series.title }"
+              />
+              <span class="series-text">
+                <b>{{ series.title }}</b>
+                <span class="small muted">{{ series.bodyArea }}</span>
+                <span class="small muted">{{
+                  'photos.count'
+                    | transloco
+                      : {
+                          count: series.count,
+                          date: series.latest.takenOn | huDate,
+                        }
+                }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <hh-empty-state
+        [icon]="icon"
+        [heading]="'photos.empty.title' | transloco"
+        [text]="'photos.empty.text' | transloco"
+      >
+        <button
+          hhStateAction
+          class="btn btn-primary"
+          type="button"
+          (click)="add()"
+        >
+          <svg lucideCamera aria-hidden="true"></svg>
+          {{ 'photos.add' | transloco }}
+        </button>
+      </hh-empty-state>
+    }
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+  <hh-photo-notes />
+</div>

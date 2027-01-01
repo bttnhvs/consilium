@@ -1,0 +1,25 @@
+/* docs/ux/prototype/src/app.css: .dropzone in the photo form */
+.picker {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 2px dashed var(--hh-line-control);
+  border-radius: var(--hh-radius-lg);
+  text-align: center;
+}
+
+.picker .hint {
+  color: var(--hh-ink-2);
+  font-size: var(--hh-text-sm);
+}
+
+.picker .name {
+  overflow-wrap: anywhere;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}

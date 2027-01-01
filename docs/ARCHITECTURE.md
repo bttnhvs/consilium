@@ -128,7 +128,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `measurement_imports` | file\_name | Egy CSV-import; törlése a belőle származó méréseket is törli. Magát a fájlt nem tároljuk. |
 | `device_connections` | provider, last\_sync\_at | Felhasználónként és szolgáltatónként egy. A Health Connecthez nem kell token; ha később felhő-API-s gyártó jön, a tokenek oszlopai alkalmazásszinten titkosítva kerülnek ide. |
 | `photo_series` | title, body\_area | Fotónapló: egy sorozat ugyanazt a helyet követi. Törlése a képeit és a fájljaikat is törli. |
-| `photos` | series\_id, taken\_at, storage\_key, note | Titkosítva tárolt kép. Feltöltéskor a helyadat és a többi EXIF-adat lekerül róla. AI-szolgáltatóhoz nem jut el. |
+| `photos` | series\_id, taken\_on, storage\_key, thumb\_key, note | Titkosítva tárolt kép. Feltöltéskor a helyadat és a többi EXIF-adat lekerül róla. AI-szolgáltatóhoz nem jut el. |
 | `symptom_entries` | entry\_date, text, tags, severity (mild, moderate, severe) | Tünetnapló. Naponta több bejegyzés is lehet. |
 | `rehab_plans` | title, started\_on, ended\_on, note, source\_document\_id | A felhasználó írja be az orvosa vagy gyógytornásza utasításai alapján; az app nem ajánl gyakorlatot. |
 | `rehab_exercises` | plan\_id, name, instructions, amount, times\_per\_day, position, ended\_on | Az `amount` szabad szöveg („3 × 10”), az app nem számol vele. |
@@ -362,7 +362,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Idővonal | `GET /timeline` | Dokumentumok, később mérések és tünetek egy listában, `kind` mezővel. A `from`, `to`, `kinds` szűrő a mérésekkel jön; addig a kliens szűr szakterületre. |
 | Észrevételek | `GET /insights`, `PATCH /insights/:id` | Proaktív észrevételek és heti összefoglalók, olvasottnak jelölés, elrejtés. |
 | Emlékeztetők | CRUD: `/reminders`, `POST /reminders/:id/done` | A lista a leletekben talált, még fel nem vett kontrollokat is javasolja. |
-| Fotók | CRUD: `/photo-series`, `/photo-series/:id/photos` | A kép rövid életű aláírt címen érhető el. |
+| Fotók | `GET /photo-series`, `GET /photo-series/:id`, `POST /photos`, `DELETE /photos/:id`, `GET /photos/:id/:size` | Az első kép hozza létre a sorozatot, az utolsó törlése viszi magával. A kép rövid életű aláírt címen érhető el. |
 | Tünetek | CRUD: `/symptoms` |  |
 | Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
 | Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |

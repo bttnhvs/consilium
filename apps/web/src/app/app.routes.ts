@@ -20,6 +20,7 @@ const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
         'reminders',
         'symptoms',
         'visit',
+        'photos',
       ].includes(item.id),
   )
   .map((item) => ({
@@ -159,6 +160,20 @@ export const appRoutes: Route[] = [
         data: { titleKey: 'nav.visit' },
         loadComponent: () =>
           import('./features/visit/visit.page').then((m) => m.VisitPage),
+      },
+      {
+        path: 'photos',
+        data: { titleKey: 'nav.photos' },
+        loadComponent: () =>
+          import('./features/photos/photos.page').then((m) => m.PhotosPage),
+      },
+      {
+        path: 'photos/:id',
+        data: { titleKey: 'nav.photos' },
+        loadComponent: () =>
+          import('./features/photos/photo-series.page').then(
+            (m) => m.PhotoSeriesPage,
+          ),
       },
       ...comingSoonRoutes,
     ],

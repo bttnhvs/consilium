@@ -1182,5 +1182,66 @@
       "title": "Could not load the summary",
       "text": "Check your internet connection, then try again."
     }
+  },
+  "photos": {
+    "lead": "Follow how a mole, wound or skin change looks over time.",
+    "add": "New photo",
+    "addHere": "Add a photo here",
+    "count": "{{count}} photos, last on {{date}}",
+    "latest": "{{title}}, the latest photo",
+    "photoOf": "Photo: {{date}}",
+    "empty": {
+      "title": "No photos yet",
+      "text": "The first picture is the starting point. Take later ones from the same place, in the same light."
+    },
+    "error": {
+      "title": "Could not load the photos",
+      "text": "Check your internet connection, then try again."
+    },
+    "notice": {
+      "title": "The app does not assess pictures.",
+      "text": "If a mole changes, bleeds or itches, or a wound looks inflamed, show it to a doctor. Do not wait for the next photo."
+    },
+    "privacy": "Your photos are stored encrypted, we remove the location from them, and they never go to an AI provider. The specialists see only the date, the body area and your note.",
+    "compare": {
+      "title": "Comparison",
+      "left": "On the left",
+      "right": "On the right",
+      "cut": "Move the dividing line",
+      "cutValue": "{{percent}} percent of the left picture is visible",
+      "first": "This is the first picture. After the next one you can compare them here."
+    },
+    "list": "Photos",
+    "noNote": "No note",
+    "deletePhoto": "Delete the photo of {{date}}",
+    "deleted": "The photo was deleted.",
+    "saved": "The photo was saved.",
+    "confirmDelete": {
+      "title": "Delete this photo?",
+      "text": "The picture is deleted from the storage too and cannot be brought back. With its last photo the series is deleted as well.",
+      "confirm": "Delete for good"
+    },
+    "form": {
+      "title": "New photo",
+      "titleFor": "New photo: {{title}}",
+      "fileTitle": "Take or choose a picture",
+      "fileHint": "In good light, from the same distance. A ruler at the edge of the picture helps to follow the size.",
+      "choose": "Choose a picture",
+      "chosen": "Chosen: {{name}}",
+      "fileError": "Choose a picture.",
+      "series": "Which series?",
+      "newSeries": "New series",
+      "name": "Name of the series",
+      "namePlaceholder": "e.g. mole",
+      "nameError": "Write the name of the series.",
+      "area": "Body area",
+      "areaPlaceholder": "e.g. on my left shoulder",
+      "areaError": "Write where it is.",
+      "takenOn": "When was it taken?",
+      "takenOnError": "Give a date that is not in the future.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. no itching, no pain",
+      "save": "Save"
+    }
   }
 }

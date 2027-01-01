@@ -31,6 +31,15 @@ export function documentFileKey(userId: string, documentId: string): string {
   return `users/${userId}/documents/${documentId}/original.pdf`;
 }
 
+/** A photo of the photo diary, whole or small. */
+export function photoFileKey(
+  userId: string,
+  photoId: string,
+  size: 'full' | 'thumb',
+): string {
+  return `users/${userId}/photos/${photoId}/${size}.jpg`;
+}
+
 @Injectable()
 export class EncryptedS3Storage
   extends StorageProvider

@@ -18,6 +18,7 @@ import { MeasurementsModule } from '../modules/measurements/measurements.module'
 import { RemindersModule } from '../modules/reminders/reminders.module';
 import { SymptomsModule } from '../modules/symptoms/symptoms.module';
 import { VisitModule } from '../modules/visit/visit.module';
+import { PhotosModule } from '../modules/photos/photos.module';
 import { ProfileModule } from '../modules/profile/profile.module';
 import { TimelineModule } from '../modules/timeline/timeline.module';
 import { LlmModule } from '../providers/llm/llm.module';
@@ -43,6 +44,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     InsightsModule,
     RemindersModule,
     SymptomsModule,
+    PhotosModule,
     VisitModule,
     ProfileModule,
     ConversationsModule,
