@@ -82,8 +82,11 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Post('demo')
   @HttpCode(HttpStatus.OK)
-  async enterDemo(@Res({ passthrough: true }) res: Response): Promise<UserDto> {
-    const { user, session } = await this.auth.enterDemo();
+  async enterDemo(
+    @Body(new ZodValidationPipe(localeInputSchema)) { locale }: LocaleInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserDto> {
+    const { user, session } = await this.auth.enterDemo(locale);
     this.cookies.write(res, session);
     return user;
   }

@@ -38,9 +38,9 @@ export class AuthApi {
     );
   }
 
-  enterDemo(): Promise<UserDto> {
+  enterDemo(locale: Locale): Promise<UserDto> {
     return firstValueFrom(
-      this.http.post<UserDto>(`${API_BASE}/auth/demo`, null),
+      this.http.post<UserDto>(`${API_BASE}/auth/demo`, { locale }),
     );
   }
 

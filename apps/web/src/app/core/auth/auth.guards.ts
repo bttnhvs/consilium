@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { type CanActivateFn, Router } from '@angular/router';
+import { type CanActivateFn, type CanMatchFn, Router } from '@angular/router';
 import { AuthStore } from './auth.store';
 
 /** Signed-in users only; others go to /login and come back afterwards. */
@@ -30,4 +30,11 @@ export const guestGuard: CanActivateFn = async (route) => {
   return router.createUrlTree([demo ? '/start' : '/login'], {
     queryParams: route.queryParams,
   });
+};
+
+/** A page the demo has in another form. */
+export const demoMatch: CanMatchFn = async () => {
+  const auth = inject(AuthStore);
+  await auth.ensureSession();
+  return auth.isDemo();
 };

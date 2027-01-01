@@ -104,7 +104,7 @@ export const AuthStore = signalStore(
 
         async enterDemo(): Promise<void> {
           try {
-            signedIn(await api.enterDemo());
+            signedIn(await api.enterDemo(language.locale()));
           } catch (error) {
             throw toClientError(error);
           }
@@ -131,8 +131,12 @@ export const AuthStore = signalStore(
         /** Switches at once; rejects when it was not saved to the account. */
         async setLocale(locale: Locale): Promise<void> {
           language.use(locale);
-          if (store.isDemo()) return;
           try {
+            if (store.isDemo()) {
+              // Each language has its own patient.
+              signedIn(await api.enterDemo(locale));
+              return;
+            }
             patchState(store, { user: await api.setLocale(locale) });
           } catch (error) {
             throw toClientError(error);

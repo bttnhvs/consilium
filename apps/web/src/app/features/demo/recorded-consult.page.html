@@ -1,0 +1,112 @@
+<div class="screen consult-screen">
+  <header class="screen-head">
+    <div>
+      <h1 tabindex="-1">{{ 'nav.consult' | transloco }}</h1>
+      <p>{{ 'demo.consult.lead' | transloco }}</p>
+    </div>
+    @if (current()) {
+      <div class="actions">
+        <button
+          class="btn btn-secondary btn-sm"
+          type="button"
+          (click)="open(null)"
+        >
+          <svg lucideMessageSquare [size]="16" aria-hidden="true"></svg>
+          {{ 'demo.consult.other' | transloco }}
+        </button>
+      </div>
+    }
+  </header>
+
+  <div class="thread">
+    @if (status() === 'loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    } @else if (status() === 'error') {
+      <hh-error-state
+        [heading]="'consult.error.title' | transloco"
+        [text]="'consult.error.text' | transloco"
+        (retry)="load()"
+      />
+    } @else if (current(); as recording) {
+      <p class="recorded">
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+        <span
+          ><b>{{ 'demo.consult.answer.title' | transloco }}</b>
+          {{ 'demo.consult.answer.text' | transloco }}</span
+        >
+      </p>
+      <h2 class="question">
+        <span class="sr-only">{{ 'consult.yourQuestion' | transloco }}</span>
+        {{ recording.question }}
+      </h2>
+      @if (interrupted()) {
+        <hh-error-state
+          [heading]="'demo.consult.interrupted.title' | transloco"
+          [text]="'demo.consult.interrupted.text' | transloco"
+          (retry)="play(recording)"
+        />
+      } @else {
+        <hh-activity
+          [answer]="turn()?.answer ?? null"
+          [asked]="recording"
+          [live]="turn() ? null : rows()"
+        />
+        <section
+          class="panel answer"
+          [attr.aria-label]="'consult.answer.label' | transloco"
+        >
+          @if (turn()?.answer; as answer) {
+            <hh-answer [answer]="answer" (opened)="openSource($event)" />
+          } @else {
+            <p class="waiting">
+              {{ 'consult.waiting.' + recording.mode | transloco }}
+            </p>
+          }
+        </section>
+      }
+    } @else {
+      <p class="recorded">
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+        <span
+          ><b>{{ 'demo.consult.list.title' | transloco }}</b>
+          {{ 'demo.consult.list.text' | transloco }}</span
+        >
+      </p>
+      <ul class="panel questions">
+        @for (item of questions(); track item.id) {
+          <li>
+            <button type="button" (click)="open(item.id)">
+              @if (item.specialistId) {
+                <hh-specialist-cap [agentId]="item.specialistId" />
+              } @else {
+                <span class="team" aria-hidden="true">
+                  <svg lucideRoute [size]="18"></svg>
+                </span>
+              }
+              <span class="text">
+                <b>{{ item.question }}</b>
+                <span>{{
+                  item.name ?? ('demo.consult.team' | transloco)
+                }}</span>
+              </span>
+              <svg lucideChevronRight aria-hidden="true"></svg>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <p class="sr-only" role="status">
+    @if (turn()) {
+      {{ 'consult.announce.answered' | transloco }}
+    }
+  </p>
+
+  <div class="dock">
+    <div class="disclaimer">
+      <svg lucideInfo [size]="16" aria-hidden="true"></svg>
+      <span>{{ 'consult.disclaimer' | transloco }}</span>
+    </div>
+  </div>
+</div>

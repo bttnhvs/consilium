@@ -1513,6 +1513,23 @@
       "enter": "Open the demo",
       "note": "All data is fictional. The app informs, it gives no medical advice.",
       "source": "Source code on GitHub"
+    },
+    "consult": {
+      "lead": "Choose a question and watch how the AI specialists work on it.",
+      "other": "Another question",
+      "team": "Consilium, several specialists",
+      "list": {
+        "title": "These are recorded answers.",
+        "text": "In your own account you can ask anything; in the demo you choose from this list."
+      },
+      "answer": {
+        "title": "Recorded answer.",
+        "text": "The AI answered beforehand, from Eszter’s fictional documents. No AI is running now."
+      },
+      "interrupted": {
+        "title": "The playback stopped",
+        "text": "Check your internet connection and start it again."
+      }
     }
   }
 }

@@ -5,6 +5,7 @@ import { ConfigModule } from '../config/config.module';
 import { DatabaseModule } from '../db/database.module';
 import { ExplanationsModule } from '../modules/explanations/explanations.module';
 import { HealthModule } from '../health/health.module';
+import { DemoModule } from '../demo/demo.module';
 import { LoggingModule } from '../logging/logging.module';
 import { AccountModule } from '../modules/account/account.module';
 import { EmergencyCardModule } from '../modules/emergency-card/emergency-card.module';
@@ -57,6 +58,7 @@ import { StorageModule } from '../providers/storage/storage.module';
     AccountModule,
     SharesModule,
     EmergencyCardModule,
+    DemoModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],

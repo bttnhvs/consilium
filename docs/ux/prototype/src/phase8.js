@@ -27,7 +27,7 @@ function renderDemoConsult() {
   const on = S.gp.turns > 0;
   if (on) {
     const html = renderConsult(false).replace(/<form class="composer"[\s\S]*?<\/form>/, '').replace(/<div class="consult-actions">[\s\S]*?<\/div>/, `<button class="btn btn-secondary" data-action="demo-qs">${icon('chat')}Másik kérdés</button>`).replace(/<aside class="consult-side[\s\S]*?<\/aside>/, '');
-    return html.replace('<div class="thread">', `<div class="thread"><p class="demo-note small">${icon('clock', 'sm')}<span><b>Felvett válasz.</b> Az AI előre válaszolt, 2026. nov. 17-én, Eszter kitalált leletei alapján. Most nem fut AI.</span></p>`);
+    return html.replace('<div class="thread">', `<div class="thread"><p class="demo-note small">${icon('clock', 'sm')}<span><b>Felvett válasz.</b> Az AI előre válaszolt, Eszter kitalált leletei alapján. Most nem fut AI.</span></p>`);
   }
   return `<div class="screen">${head7('Konzultáció', 'Válassz egy kérdést, és nézd végig, hogyan dolgoznak rajta az AI-szakértők.')}
     <div class="demo-qs"><p class="demo-note small">${icon('clock', 'sm')}<span><b>Ezek felvett válaszok.</b> Saját fiókban bármit kérdezhetsz, a demóban ebből a listából választhatsz.</span></p>

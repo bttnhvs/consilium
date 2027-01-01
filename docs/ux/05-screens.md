@@ -364,13 +364,13 @@ The sentence about questions ends "…leletrészletek, mérések és naplóbejeg
 
 ## Demo (Phase 8)
 
-**Entrance `/login` on the public site:** one button, "Demó megnyitása". No registration and no password form there. The language switch is on this page, because many visitors read English; the link to the source code is next to it.
+**Entrance `/start` on the public site:** one button, "Demó megnyitása". No registration and no password form there. The language switch is on this page, because many visitors read English; the link to the source code is next to it.
 
 **Band:** every page carries "Demó. Szabó Eszter kitalált páciens, itt semmi nem menthető." above the top bar.
 
 **Nothing is saved:** forms open and can be filled, but a note stands in place of the save button and of the upload area. Small row actions (tick, delete, hide) answer with a toast. The server refuses every write on its own (403 `demo_read_only`); the client is only the polite half. Language and theme work and stay in the browser.
 
-**Konzultáció:** a list of 8 to 10 recorded questions instead of the composer. The recorded run plays with the same progress steps as a live one. "Felvett válasz" with its date stands above the answer. Each question is recorded in Hungarian and in English. Links such as "Kérdezd a konzíliumot" lead to this list. Explanations of documents are shown ready-made.
+**Konzultáció:** a list of 8 to 10 recorded questions instead of the composer. The recorded run plays with the same progress steps as a live one. "Felvett válasz" stands above the answer. The list is at `/consult`, a recording at `/consult?q=`. Each question is recorded in Hungarian and in English. Links such as "Kérdezd a konzíliumot" lead to this list. Explanations of documents are shown ready-made.
 
 ## Beállítások `/settings` (Phase 8)
 

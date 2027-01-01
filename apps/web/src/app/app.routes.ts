@@ -1,5 +1,5 @@
 import type { Route } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, demoMatch } from './core/auth/auth.guards';
 
 export const appRoutes: Route[] = [
   {
@@ -93,6 +93,15 @@ export const appRoutes: Route[] = [
         data: { titleKey: 'nav.profile' },
         loadComponent: () =>
           import('./features/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'consult',
+        canMatch: [demoMatch],
+        data: { titleKey: 'nav.consult' },
+        loadComponent: () =>
+          import('./features/demo/recorded-consult.page').then(
+            (m) => m.RecordedConsultPage,
+          ),
       },
       {
         path: 'consult',

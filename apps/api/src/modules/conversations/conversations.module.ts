@@ -10,5 +10,6 @@ import { ConversationsService } from './conversations.service';
   imports: [AgentsModule, MeasurementsModule],
   controllers: [ConversationsController],
   providers: [ConversationsService, ConversationsRepository, Clock],
+  exports: [ConversationsService],
 })
 export class ConversationsModule {}

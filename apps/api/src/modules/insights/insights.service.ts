@@ -72,13 +72,12 @@ export class InsightsService {
    * at every start, so a week is not lost when the machine was off; a second
    * run only refreshes the numbers.
    */
-  async makeDigests(): Promise<number> {
-    const week = lastWeek(dayOf(this.clock.now()));
+  async makeDigests(onlyFor?: string, now = this.clock.now()): Promise<number> {
+    const week = lastWeek(dayOf(now));
     const bounds = weekBounds(week.from);
-    const users = await this.measurements.usersMeasured(
-      bounds.start,
-      bounds.end,
-    );
+    const users = onlyFor
+      ? [onlyFor]
+      : await this.measurements.usersMeasured(bounds.start, bounds.end);
     for (const userId of users) await this.makeDigest(userId, week, bounds);
     return users.length;
   }

@@ -4,7 +4,7 @@ import {
   type AiProvider,
   type Locale,
 } from '@consilium/shared';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import { type NewUserRow, type UserRow, users } from '../../db/schema';
 
@@ -36,11 +36,12 @@ export class UsersRepository {
     return row;
   }
 
-  async findDemo(): Promise<UserRow | undefined> {
+  /** The demo has one patient in each language. */
+  async findDemo(locale: Locale): Promise<UserRow | undefined> {
     const [row] = await this.db
       .select()
       .from(users)
-      .where(eq(users.isDemo, true))
+      .where(and(eq(users.isDemo, true), eq(users.locale, locale)))
       .limit(1);
     return row;
   }

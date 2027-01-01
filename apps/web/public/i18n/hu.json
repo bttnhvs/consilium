@@ -1513,6 +1513,23 @@
       "enter": "Demó megnyitása",
       "note": "Minden adat kitalált. Az app tájékoztat, nem ad orvosi tanácsot.",
       "source": "Forráskód a GitHubon"
+    },
+    "consult": {
+      "lead": "Válassz egy kérdést, és nézd végig, hogyan dolgoznak rajta az AI-szakértők.",
+      "other": "Másik kérdés",
+      "team": "Konzílium, több szakértő",
+      "list": {
+        "title": "Ezek felvett válaszok.",
+        "text": "Saját fiókban bármit kérdezhetsz, a demóban ebből a listából választhatsz."
+      },
+      "answer": {
+        "title": "Felvett válasz.",
+        "text": "Az AI előre válaszolt, Eszter kitalált leletei alapján. Most nem fut AI."
+      },
+      "interrupted": {
+        "title": "A lejátszás megszakadt",
+        "text": "Ellenőrizd az internetkapcsolatot, és indítsd újra."
+      }
     }
   }
 }

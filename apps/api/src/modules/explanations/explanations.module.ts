@@ -7,5 +7,6 @@ import { ExplanationsService } from './explanations.service';
   imports: [DocumentsModule],
   controllers: [ExplanationsController],
   providers: [ExplanationsService],
+  exports: [ExplanationsService],
 })
 export class ExplanationsModule {}

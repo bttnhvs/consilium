@@ -61,7 +61,12 @@ const eslintConfig = [
   {
     // Health data must not reach the log; the logger is for ids and metrics.
     files: ['**/src/**/*.ts'],
-    ignores: ['**/src/eval/**'],
+    // Command-line scripts of fictional data talk to the terminal.
+    ignores: [
+      '**/src/eval/**',
+      '**/src/demo/{seed,record}.ts',
+      '**/src/migrate.ts',
+    ],
     rules: { 'no-console': 'error' },
   },
 ];

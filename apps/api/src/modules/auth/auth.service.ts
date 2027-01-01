@@ -95,12 +95,16 @@ export class AuthService {
   }
 
   /** Lets a visitor of the public demo in as the fictional patient. */
-  async enterDemo(): Promise<AuthResult> {
+  async enterDemo(locale: Locale): Promise<AuthResult> {
     const row =
-      this.config.DEMO_MODE === 'on' ? await this.users.findDemo() : undefined;
+      this.config.DEMO_MODE === 'on'
+        ? await this.users.findDemo(locale)
+        : undefined;
     if (!row) {
       throw new ApiException(HttpStatus.NOT_FOUND, 'not_found', 'No demo here');
     }
+    // Visitors rarely sign out, so old sessions are cleared on the way in.
+    await this.sessions.deleteExpired(this.clock.now());
     return { user: this.toDto(row), session: await this.startSession(row.id) };
   }
 

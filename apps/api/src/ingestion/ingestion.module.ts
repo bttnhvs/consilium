@@ -50,7 +50,8 @@ export class DocumentWorker implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    if (this.config.WORKER_MODE === 'off') {
+    // Nothing is uploaded in the demo, and a quiet database can sleep.
+    if (this.config.WORKER_MODE === 'off' || this.config.DEMO_MODE === 'on') {
       return;
     }
     const { name, retryLimit } = QUEUES.documentProcess;
@@ -127,5 +128,6 @@ export class DocumentWorker implements OnApplicationBootstrap {
     { provide: TranscriptionStep, useClass: ModelTranscription },
     { provide: ExtractionStep, useClass: ModelExtraction },
   ],
+  exports: [DocumentIndexer],
 })
 export class IngestionModule {}
