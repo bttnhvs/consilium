@@ -79,12 +79,12 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy cserélhető AI-szolgá
 | Adatbázis | PostgreSQL 16+ pgvector kiterjesztéssel | Relációs adat, teljes szöveges keresés magyar szótövezéssel és vektorkeresés egy helyen. |
 | ORM | Drizzle ORM | Típusos SQL, a pgvector és a tsvector oszlopokat is kezeli. |
 | Háttérfeladatok | pg-boss | Postgres-alapú sor, nem kell Redis. |
-| Fájltárolás | S3-kompatibilis (lokálisan RustFS, élesben Cloudflare R2 vagy hasonló). A MinIO közösségi kiadása 2025 végén archiválódott, hivatalos Docker image nem jelenik meg belőle, ezért lokálisan a RustFS fut (Apache-2.0) | Titkosított objektumok, aláírt, lejáró URL-ek. |
+| Fájltárolás | S3-kompatibilis (lokálisan RustFS, éles, saját adatos példányhoz Cloudflare R2 vagy hasonló; a nyilvános demó kitalált fájljai titkosítva az app csomagjában vannak, ahhoz nem kell tárhely). A MinIO közösségi kiadása 2025 végén archiválódott, hivatalos Docker image nem jelenik meg belőle, ezért lokálisan a RustFS fut (Apache-2.0) | Titkosított objektumok, aláírt, lejáró URL-ek. |
 | LLM | `LlmProvider` interfész mögött, az `LLM_PROVIDER` választja ki: `gemini` (alapértelmezett, `@google/genai`), `anthropic` (választható, `@anthropic-ai/sdk`), `fake` (előre megírt mintaadat; élesben tiltott) | A Gemininek van ingyenes kerete, PDF-et ért és sémás kimenetet ad. A fake mód kulcs nélkül is végigviszi a feldolgozást (fejlesztés, CI, e2e). A választ minden szolgáltatónál Zod ellenőrzi. |
 | Embedding | Külön szolgáltató egy `EmbeddingProvider` interfész mögött, az `EMBEDDING_PROVIDER` választja ki: `gemini` (`gemini-embedding-2`, 768 dimenzió) vagy `fake`; ha üres, az `LLM_PROVIDER`-t követi (a Claude-nak nincs embeddingje, mellé `gemini` jár) | Van ingyenes kerete, jól kezeli a magyart, és nem kell hozzá új függőség vagy új szolgáltató. |
 | Auth | NestJS saját `SessionGuard`, argon2id, szerveroldali munkamenet httpOnly sütiben | Egyszerű, saját kezű, jól elmagyarázható interjún. Passport nem kell: egyetlen stratégia van (e-mail + jelszó), amit egy rövid guard átláthatóbban kezel. |
 | Tesztek | Vitest (backend logika), Playwright (néhány végigvitt folyamat) | Kevés, de értékes teszt: parserek, guardrailek, fő felhasználói utak. |
-| Futtatás | Docker Compose lokálisan; élesben egy kis VPS vagy konténer-hoszting + menedzselt Postgres | A meglévő megosztott tárhely Node-ot és Postgrest nem futtat, a statikus frontend viszont mehet rá. |
+| Futtatás | Docker Compose lokálisan; a nyilvános demó egy konténerben (API és web egy originen) a Render ingyenes csomagján, az adatbázisa a Neon ingyenes csomagján | Nem kerül pénzbe. A Render 15 perc tétlenség után elaltatja a szolgáltatást, ezért az első megnyitás kb. egy perc. |
 
 ### Miért sima modell-API és nem Agent SDK
 
@@ -141,7 +141,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `agent_runs` | user\_id, conversation\_id, message\_id, document\_id, agent\_id, model, status, input\_tokens, output\_tokens, cache\_read\_tokens, cache\_write\_tokens, duration\_ms, tool\_calls (jsonb), error | Megfigyelhetőség és költségkövetés; az 1. fázistól (a feldolgozás is hív modellt, pl. `ingestion.transcribe`). Promptot, dokumentumszöveget és modellkimenetet nem tárol. |
 | `insights` | kind, dedupe\_key, data (jsonb), document\_id, status (new, seen, dismissed) | Proaktív észrevételek és heti összefoglalók. A `data` a számokat tárolja, a szöveget a kliens írja ki a felhasználó nyelvén. A (user\_id, dedupe\_key) egyedi, így az újrafuttatott feladat nem duplikál; a dokumentum törlése az észrevételt is törli. |
 | `reminders` | kind (checkup, screening, other), title, note, due\_on, repeat\_months, done\_at, source\_document\_id | Kontrollok és szűrések. Elvégzéskor az ismétlődő emlékeztető a következő dátummal új sort kap. Leletből csak javaslat készül. Az appon belül jelenik meg, értesítést nem küld. |
-| `share_links` | token\_hash, document\_ids, expires\_at, revoked\_at | Megosztás orvossal. |
+| `share_links` | token\_hash, label, document\_ids, expires\_at, revoked\_at, opened\_count, last\_opened\_at | Megosztás orvossal: 1, 7 vagy 30 napos link a kiválasztott eredeti fájlokhoz. Csak a token hash-e van meg, ezért a link egyszer látszik. A `label` csak a tulajdonosnak jelenik meg. |
 | `audit_log` | actor, action, entity, entity\_id, at, ip | Ki mit nézett meg, töltött le, osztott meg. |
 
 ### A `measurements.metric` értékei
@@ -283,7 +283,7 @@ Az észrevételeket a program számolja, nem nyelvi modell: így nem fogyasztjá
 
 Az ingyenes Gemini-keret modellenkénti (2026 decemberében mérve: `gemini-4-hydrogen` napi 20 hívás, `gemini-3.5-flash-lite` percenként 15), ezért a szakértők alapmodellje a könnyebb, és a hívások ehhez a percenkénti kerethez igazodnak: a `LLM_REQUESTS_PER_MINUTE` (alapból 15) fölöttiek sorban várnak, nem hibáznak. Egy konzílium egy kérdésnek számít a napi keretben.
 
-Kérdésenként legfeljebb 3 szakértő, szakértőnként legfeljebb 6 eszközkör, a rendszerpromptok prompt cachinggel futnak. A napi tokenkeret felhasználónként állítható, a demo felhasználóé alacsony, és a beállítások oldal mutatja a fogyasztást az `agent_runs` alapján.
+Kérdésenként legfeljebb 3 szakértő, szakértőnként legfeljebb 6 eszközkör, a rendszerpromptok prompt cachinggel futnak. A napi tokenkeret felhasználónként állítható, a demóban nincs élő modellhívás, és a beállítások oldal mutatja a fogyasztást az `agent_runs` alapján.
 
 ## Okoseszköz-integrációk
 
@@ -332,7 +332,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Terület | Végpont | Mit csinál |
 | --- | --- | --- |
 | Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be. |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be, csak a demó példányon. |
 |  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted: true, provider }` vagy `{ granted: false }`; ha a szolgáltató közben megváltozott, 409 `conflict`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés és az újrafeldolgozás le van tiltva, és a worker sem küld ki tartalmat (`consent_required`). |
 | AI | `GET /ai/provider` | A beállított modellszolgáltató (`{ provider }`), a hozzájárulás szövegéhez. |
 | Profil | `GET/PUT /profile`; `POST /profile/suggestions/dismiss`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái (a `GET /profile` a listákat és a leletekből olvasott diagnózis- és gyógyszerjavaslatokat is adja). Magától semmi nem kerül a profilba; az elutasított javaslat nem jön elő újra. |
@@ -365,8 +365,8 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Tünetek | CRUD: `/symptoms` |  |
 | Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `/rehab-exercises/:id`; `POST /rehab-plans/:id/close`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
 | Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |
-| Megosztás | `POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token` | Lejáró link létrehozása, visszavonása, megnyitása. |
-| Export | `POST /export/visit-summary`, `POST /export/all`, `DELETE /account` | Vizit-PDF, teljes ZIP, fiók törlése. |
+| Megosztás | `GET/POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token` | Lejáró linkek listája, létrehozása, visszavonása, megnyitása. |
+| Export | `POST /export/visit-summary`, `POST /export/emergency-card`, `POST /export/all`, `DELETE /account` | Vizit-PDF, sürgősségi kártya, teljes ZIP, fiók törlése (jelszóval). A kártyára beírt nevet és értesítendő személyt nem tároljuk és nem naplózzuk. |
 | Használat | `GET /usage` | Tokenfogyasztás és költségbecslés. |
 
 ### Az SSE-események formátuma
@@ -399,7 +399,9 @@ Funkciónként lazy-loadolt route, standalone komponensek, az állapot signalokb
 | `/rehab` | Rehabilitáció | Mai gyakorlatok pipálással, heti kép, kontrollok. |
 | `/photos` | Fotónapló | Sorozatok testtáj szerint, két fotó egymás mellett csúszkával. |
 | `/profile` | Profil | Alapadatok, állapotok, allergiák, gyógyszerek, sürgősségi kártya. |
-| `/settings` | Beállítások | Nyelv, téma, használat, export, fiók törlése. |
+| `/settings` | Beállítások | Nyelv, téma, AI-hozzájárulás visszavonása, használat, export, fiók törlése. |
+| `/shares`, `/s/:token` | Megosztás, megosztott leletek | Lejáró linkek kezelése; a link címzettjének oldala bejelentkezés nélkül. |
+| `/emergency-card` | Sürgősségi kártya | Kétnyelvű, nyomtatható lap a profilból. |
 
 ### A konzultációs képernyő részletei
 
@@ -454,11 +456,16 @@ Az egészségügyi adat a GDPR szerint különleges kategória, ezért az app ú
 
 A dokumentumok tartalma feldolgozáskor az LLM- és az embedding-szolgáltatóhoz kerül. A beállítások oldal ezt kimondja, felsorolja a szolgáltatókat, és az első feltöltés előtt hozzájárulást kér. A szolgáltatók adatkezelési feltételeit (megőrzési idő, tanításra használják-e) élesítés előtt ellenőrizni kell az aktuális dokumentációjukban.
 
-A Gemini feltételei (2026. március 23-tól hatályos változat, 2026 novemberében ellenőrizve) szerint az EGT-ben az ingyenes keretre is a fizetős adatkezelés vonatkozik (a tartalmat nem használják fejlesztésre), viszont EGT-beli, svájci vagy brit felhasználóknak elérhetővé tett alkalmazás csak fizetős szolgáltatást használhat. Ezért az ingyenes kulcs csak helyi fejlesztésre való, kitalált dokumentumokkal; a nyilvános demó szolgáltatójáról a 8. fázis előtt dönteni kell.
+A Gemini feltételei (2026. március 23-tól hatályos változat, 2026 novemberében ellenőrizve) szerint az EGT-ben az ingyenes keretre is a fizetős adatkezelés vonatkozik (a tartalmat nem használják fejlesztésre), viszont EGT-beli, svájci vagy brit felhasználóknak elérhetővé tett alkalmazás csak fizetős szolgáltatást használhat. Ezért az ingyenes kulcs csak helyi fejlesztésre való, kitalált dokumentumokkal; a nyilvános demóban nem fut élő modell (döntés: 2027. január 1.).
 
 ### Demo mód
 
-A nyilvános demó külön adatbázis-seedből épül: egy kitalált páciens 15–20 generált, valósághű magyar és angol dokumentummal és fél évnyi szimulált méréssel. A demo felhasználó nem tölthet fel, nem köthet össze eszközt, és napi kérdéskerete van. A saját adataid egy másik, nem nyilvános példányban élnek.
+A nyilvános demó külön adatbázis-seedből épül: egy kitalált páciens 15–20 generált, valósághű magyar és angol dokumentummal és fél évnyi szimulált méréssel. A saját adataid egy másik, nem nyilvános példányban élnek.
+
+- **Csak demó.** A nyilvános példányon nincs regisztráció és jelszavas belépés, csak a `/auth/demo`. Így idegen egészségügyi adata nem kerülhet bele.
+- **Írásvédelem a szerveren.** A demo felhasználó minden módosító kérését egy közös guard utasítja el (403 `demo_read_only`), nem az egyes modulok. Kivétel a kijelentkezés, a vizit-PDF és a felvett konzílium lejátszása.
+- **Felvett konzíliumok.** 8–10 kérdésre valódi modell válaszolt előre, a kitalált páciens adataiból, a teljes folyamattal (koordinátor, szakértők, összegzés, biztonsági ellenőrzés). A demó ezeket játssza le ugyanazokkal az SSE-eseményekkel, és mindenhol kiírja, hogy felvett válasz. Saját kérdés nem írható be.
+- **Rögzített nap.** A demó egy megadott napon áll, hogy a dátumok és a felvett válaszok mindig egyezzenek.
 
 ### Orvosi korlátok
 
@@ -621,7 +628,8 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 
 ## Demo mode
 - A seeded fictional patient with generated documents and simulated
-  measurements. The demo user is read-only and has a low daily question limit.
+  measurements. The demo user is read-only and replays recorded consultations;
+  the public demo runs no live model.
 - Every feature must work for the demo user without manual setup.
 
 ## Testing

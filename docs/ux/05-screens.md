@@ -361,3 +361,31 @@ The numbers are compared by code, and the page says so. It states changes, never
 ## AI consent, version 5 (Phase 7)
 
 The sentence about questions ends "…leletrészletek, mérések és naplóbejegyzések. A fotónaplód képei nem kerülnek hozzá." The note at the top names the symptom diary, the rehabilitation plan and the notes of the photo diary. The diaries work without consent.
+
+## Demo (Phase 8)
+
+**Entrance `/login` on the public site:** one button, "Demó megnyitása". No registration and no password form there. The language switch is on this page, because many visitors read English; the link to the source code is next to it.
+
+**Band:** every page carries "Demó. Szabó Eszter kitalált páciens, itt semmi nem menthető." above the top bar.
+
+**Nothing is saved:** forms open and can be filled, but a note stands in place of the save button and of the upload area. Small row actions (tick, delete, hide) answer with a toast. The server refuses every write on its own (403 `demo_read_only`); the client is only the polite half. Language and theme work and stay in the browser.
+
+**Konzultáció:** a list of 8 to 10 recorded questions instead of the composer. The recorded run plays with the same progress steps as a live one. "Felvett válasz" with its date stands above the answer. Each question is recorded in Hungarian and in English. Links such as "Kérdezd a konzíliumot" lead to this list. Explanations of documents are shown ready-made.
+
+## Beállítások `/settings` (Phase 8)
+
+**Job:** appearance, privacy and the user's own data. Blocks: language, theme (system, light, dark), AI consent with its date and provider, usage this month by purpose, link to Megosztás, data download, account.
+
+- Withdrawing the consent asks for confirmation: uploads and questions stop, what was made so far stays.
+- The ZIP holds documents, photos, measurements, diaries and conversations. A note says that the downloaded file is not encrypted.
+- Deleting the account asks for the password. It removes every row and file and ends the shared links.
+
+## Megosztás `/shares` (Phase 8)
+
+**Job:** show chosen documents to a doctor for a limited time. The form asks for the documents (none is ticked at first), 1, 7 or 30 days, and an optional name that only the owner sees. The link is shown once, since only its hash is stored. Live links show their expiry and how often they were opened, and can be revoked; old ones stay in a folded list.
+
+**What the recipient sees, `/s/:token`:** the original files with view and download, and the expiry. No extracted data, AI answers, profile or measurements. An expired, revoked or unknown link gives the same page: "Ez a link már nem él". The page is not indexed by search engines.
+
+## Sürgősségi kártya `/emergency-card` (Phase 8)
+
+**Job:** one printable page for the wallet, opened from Profil. Every label is in Hungarian and English. Allergies, medication, conditions and blood type come from the profile; blood type is marked as self-reported. The name and the contact person are typed in only for the page and are not stored; left empty, a line to write on is printed. Missing data reads "Nincs megadva", never "nincs allergia". In the Android app the page can be read but not downloaded as a PDF.

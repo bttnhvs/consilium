@@ -113,7 +113,8 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 
 ## Demo mode
 - A seeded fictional patient with generated documents and simulated
-  measurements. The demo user is read-only and has a low daily question limit.
+  measurements. The demo user is read-only and replays recorded consultations;
+  the public demo runs no live model.
 - Every feature must work for the demo user without manual setup.
 
 ## Testing

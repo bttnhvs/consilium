@@ -12,7 +12,7 @@ Five primary destinations, the same on every device. Secondary screens live one 
 | Mérések | `/measurements` | Mérések | Device data |
 | Labortrendek | `/labs` | Labor | Lab values over time |
 
-Secondary: Keresés `/search`, Észrevételek `/insights`, Idővonal `/timeline`, Tünetnapló `/symptoms`, Emlékeztetők `/reminders`, Vizit-felkészítő `/visit`, Fotónapló `/photos`, Rehabilitáció `/rehab`, Eszközök `/devices`, Profil `/profile`, Beállítások `/settings`.
+Secondary: Keresés `/search`, Észrevételek `/insights`, Idővonal `/timeline`, Tünetnapló `/symptoms`, Emlékeztetők `/reminders`, Vizit-felkészítő `/visit`, Fotónapló `/photos`, Rehabilitáció `/rehab`, Eszközök `/devices`, Profil `/profile`, Megosztás `/shares`, Beállítások `/settings`. Sürgősségi kártya `/emergency-card` opens from Profil.
 
 ## Layout by container width
 

@@ -60,6 +60,10 @@
   <div class="proto-group"><span id="ps">Állapot</span><div class="seg" role="group" aria-labelledby="ps"><button data-proto="state:normal">Normál</button><button data-proto="state:empty">Üres</button><button data-proto="state:loading">Betöltés</button><button data-proto="state:error">Hiba</button></div></div>
   <div class="proto-group"><span id="pk">Példa</span><div class="seg" role="group" aria-labelledby="pk"><button data-proto="example:none">Nincs</button><button data-proto="example:urgent">Sürgős</button><button data-proto="example:deleted">Törölt forrás</button><button data-proto="example:limit">Betelt keret</button><button data-proto="example:partial">Hiányzó szakértő</button><button data-proto="example:reviewed">Ellenőr javított</button><button data-proto="example:unchecked">Nem ellenőrizhető</button><button data-proto="example:measures">Mérésekből</button></div></div>
   <div class="proto-group"><span id="pd">Hol nyitod meg</span><div class="seg" role="group" aria-labelledby="pd"><button data-proto="phone:web">Böngésző</button><button data-proto="phone:app">Android app</button><button data-proto="phone:first">App, első indítás</button><button data-proto="phone:denied">App, engedély nélkül</button></div></div>
+  <div class="proto-group"><span id="pm">Fiók</span><div class="seg" role="group" aria-labelledby="pm"><button data-proto="demo:own">Saját</button><button data-proto="demo:demo">Demó</button></div></div>
+  <div class="proto-group"><span id="pl">Megosztott link</span><div class="seg" role="group" aria-labelledby="pl"><button data-proto="share:live">Él</button><button data-proto="share:over">Lejárt</button></div></div>
+  <a class="proto-link" href="#start">Demó belépője</a>
+  <a class="proto-link" href="#shared">Amit az orvos lát</a>
   <a class="proto-link" href="#consent">AI-hozzájárulás</a>
   <a class="proto-link" href="#welcome">Regisztráció utáni lépés</a>
   <span class="proto-note">Kitalált demo-adatok</span>
@@ -68,6 +72,7 @@
 <div class="stage" id="stage" data-view="desktop">
   <div class="frame">
     <a class="skip" href="#main">Ugrás a tartalomra</a>
+    <div id="demo-slot" hidden></div>
     <div class="app">
       <aside class="sidebar" aria-label="Fő navigáció">
         <div class="brand"><span class="brand-mark"><svg class="i sm" aria-hidden="true"><use href="#i-tube"/></svg></span>Consilium</div>
@@ -89,6 +94,8 @@
           <a class="nav-link" href="#rehab" data-nav="rehab"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>Rehabilitáció</a>
           <a class="nav-link" href="#devices" data-nav="devices"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Eszközök</a>
           <a class="nav-link" href="#profile" data-nav="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</a>
+          <a class="nav-link" href="#shares" data-nav="shares"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Megosztás</a>
+          <a class="nav-link" href="#settings" data-nav="settings"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg>Beállítások</a>
         </nav>
         <div class="sidebar-foot"><span class="avatar-user" aria-hidden="true">SE</span><span><b class="small">Szabó Eszter</b><small>Demo páciens</small></span></div>
       </aside>

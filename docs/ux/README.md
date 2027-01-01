@@ -43,6 +43,11 @@ Things to try:
 13. Tünetnapló → write "mellkasi fájdalom" → save: the fixed emergency notice appears.
 14. Fotónapló → "Anyajegy" → drag the slider; Rehabilitáció → tick an occasion; Vizit-felkészítő → untick a part.
 
+15. "Demó belépője" → "Demó megnyitása" → Konzultáció → the first question: a recorded consultation plays. Try to save anything.
+16. Beállítások → withdraw the AI consent, download the data, delete the account.
+17. Megosztás → "Új link"; then "Amit az orvos lát" in the top bar, with "Megosztott link" set to Lejárt as well.
+18. Profil → "Sürgősségi kártya" → type a name.
+
 All data is fictional. The demo patient, institutions, doctors and values are invented.
 
 ## Approval checklist
@@ -63,4 +68,4 @@ Approved on: ____________ by: ____________
 - Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
 - Very high blood pressure (180/110): confirm the limit and the wording before release.
 - Whether OMRON connect and Zepp Life write to Health Connect has to be checked on the phone; the Devices screen offers a file or manual entry if not.
-- Screens not designed yet: settings, multi-page capture in the Android app. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, devices, import and measurement sources in Phase 6, insights, reminders, symptom diary, visit summary, photo diary and rehabilitation in Phase 7, see `05-screens.md`.
+- Screens not designed yet: multi-page capture in the Android app. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, devices, import and measurement sources in Phase 6, insights, reminders, symptom diary, visit summary, photo diary and rehabilitation in Phase 7, demo entrance, settings, sharing and the emergency card in Phase 8, see `05-screens.md`.

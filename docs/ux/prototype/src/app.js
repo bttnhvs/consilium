@@ -40,6 +40,7 @@ const S = {
   symTag: 'all', symUrgent: false, cmp: { a: 0, b: null, cut: 50 },
   visit: { basics: true, conditions: true, meds: true, labs: true, readings: true, symptoms: true, questions: true },
   example: 'none', explain: {},
+  demo: 'own', share: 'live', lang: 'hu', themePick: 'light', consent: true, zip: false, em: { name: '', kin: '', tel: '' },
   /* `mode` and `expert` belong to the conversation: chosen when it starts, then fixed. */
   gp: { mode: 'consilium', expert: 'gp', turns: 1, q: '', open: null, run: null, id: 'c1', draft: '' }
 };
@@ -185,6 +186,9 @@ function stateView(screen, kind) {
   }
   if (kind === 'error' && screen === 'consult') return renderConsult();
   if (kind === 'empty' && PHASE7.includes(screen)) return emptyOf(screen);
+  if (kind === 'empty' && screen === 'settings') return renderSettings();
+  if (kind === 'empty' && screen === 'shares') return renderShares([]);
+  if (kind === 'empty' && screen === 'consult' && inDemo()) return renderDemoConsult();
   const c = (STATE_COPY[screen] || { error: ['Nem sikerült betölteni az oldalt', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] })[kind];
   if (kind === 'empty' && screen === 'consult') return renderConsult(true);
   if (kind === 'empty' && screen === 'measurements') return renderMeasurements(true);
@@ -308,7 +312,7 @@ function renderDocuments() {
   const byYear = {}; list.forEach(d => { const y = D(d.date || TODAY).getFullYear(); (byYear[y] = byYear[y] || []).push(d); });
   const ready = docs.filter(d => d.status === 'ready').length;
   return `<div class="screen">
-    <div class="screen-head"><div><h1 tabindex="-1">Dokumentumok</h1><p>${ready} dokumentum, a legrégebbi ${fmtDate('2025-08-28')}.</p></div></div>
+    <div class="screen-head"><div><h1 tabindex="-1">Dokumentumok</h1><p>${ready} dokumentum, a legrégebbi ${fmtDate('2025-08-28')}</p></div></div>
     <div class="dropzone" data-drop>
       <span class="ico-wrap" style="color:var(--hh-accent)">${icon('upload')}</span>
       <b>Lelet hozzáadása</b>
@@ -903,7 +907,7 @@ function renderProfile() {
   const form = `<form data-action="save-basics" class="pf-form">${basicsFields(p, true)}<div class="pf-buttons"><button class="btn btn-primary">Mentés</button><button class="btn btn-quiet" type="button" data-action="cancel-basics">Mégse</button></div></form>`;
   const empty = t => `<p class="muted small pf-empty">${t}</p>`;
   return `<div class="screen">
-    <div class="screen-head"><div><h1 tabindex="-1">Profil</h1><p>Ezek segítenek pontosabban értelmezni a leleteidet. Minden mező elhagyható.</p></div></div>
+    <div class="screen-head"><div><h1 tabindex="-1">Profil</h1><p>Ezek segítenek pontosabban értelmezni a leleteidet. Minden mező elhagyható.</p></div><a class="btn btn-secondary" href="#emergency">${icon('alert')}Sürgősségi kártya</a></div>
     ${p.suggestions.slice(0, 1).map((s, i) => `<section class="pf-suggest" aria-labelledby="sg-${i}"><span class="ico">${icon('file')}</span><div>
         <h2 id="sg-${i}">${s.kind === 'med' ? 'Szeded ezt?' : 'Felvegyük az állapotaid közé?'}</h2>
         <p><b>${esc(s.name)}</b>${s.code ? ` (BNO: ${s.code})` : s.dose ? `, ${esc(s.dose)}` : ''} szerepel az egyik leletedben.${p.suggestions.length > 1 ? ` <span class="muted">Utána még ${p.suggestions.length - 1} javaslat van.</span>` : ''}</p>
@@ -968,8 +972,14 @@ function renderWelcome() {
 
 /* ---------- router ---------- */
 /*PHASE7*/
+/*PHASE8*/
 
 const ROUTES = {
+  start: { title: 'Demó', nav: '', bare: true, render: renderStart },
+  shared: { title: 'Megosztott leletek', nav: '', bare: true, render: renderShared },
+  settings: { title: 'Beállítások', nav: 'settings', render: renderSettings },
+  shares: { title: 'Megosztás', nav: 'shares', render: renderShares },
+  emergency: { title: 'Sürgősségi kártya', nav: 'profile', render: renderEmergency },
   insights: { title: 'Észrevételek', nav: 'insights', render: renderInsights },
   reminders: { title: 'Emlékeztetők', nav: 'reminders', render: renderReminders },
   symptoms: { title: 'Tünetnapló', nav: 'symptoms', render: renderSymptoms },
@@ -979,7 +989,7 @@ const ROUTES = {
   dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
   documents: { title: 'Dokumentumok', nav: 'documents', render: renderDocuments },
   search: { title: 'Keresés', nav: 'search', render: renderSearch },
-  consult: { title: 'Konzultáció', nav: 'consult', render: () => renderConsult(false) },
+  consult: { title: 'Konzultáció', nav: 'consult', render: () => (inDemo() ? renderDemoConsult() : renderConsult(false)) },
   measurements: { title: 'Mérések', nav: 'measurements', render: renderMeasurements },
   devices: { title: 'Eszközök', nav: 'devices', render: renderDevices },
   consent: { title: 'AI-hozzájárulás', nav: '', render: renderConsent },
@@ -998,9 +1008,9 @@ let lastKey = null;
 function render(opts = {}) {
   const r = currentRoute();
   S._charts = {};
-  const html = S.state !== 'normal' && r.key !== 'welcome' ? stateView(r.key, S.state) : r.render();
-  $('#stage').classList.toggle('no-shell', r.key === 'welcome');
-  $('#screen').innerHTML = html;
+  const html = S.state !== 'normal' && !r.bare && r.key !== 'welcome' && r.key !== 'emergency' ? stateView(r.key, S.state) : r.render();
+  $('#stage').classList.toggle('no-shell', r.key === 'welcome' || !!r.bare);
+  $('#screen').innerHTML = html; afterRender();
   $('#topbar-title').textContent = r.title;
   document.title = `${r.title}: Consilium prototípus`;
   $$('[data-nav]').forEach(a => { if (a.dataset.nav === r.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1016,6 +1026,7 @@ function openDrawer(title, body, foot = '') {
   lastFocus = document.activeElement;
   $('#drawer-title').textContent = title; $('#drawer-body').innerHTML = body; $('#drawer-foot').innerHTML = foot;
   $('#drawer-foot').hidden = !foot;
+  if (inDemo()) demoForms($('#drawer'));
   $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
   setTimeout(() => $('#drawer-close').focus(), 30);
 }
@@ -1087,6 +1098,7 @@ document.addEventListener('click', e => {
   if (ds.later) { e.preventDefault(); toast(`${el.textContent.trim()}: ez a képernyő a prototípus következő körében készül el.`); closeDrawer(); return; }
   if (ds.proto) {
     const [k, v] = ds.proto.split(':'); S[k] = v;
+    if (k === 'demo' || k === 'share') { setProto(k, v); return; }
     if (k === 'view') $('#stage').dataset.view = v;
     if (k === 'theme') document.documentElement.dataset.theme = v;
     $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === ds.proto));
@@ -1160,10 +1172,10 @@ document.addEventListener('dragover', e => { const z = e.target.closest?.('[data
 document.addEventListener('dragleave', e => { const z = e.target.closest?.('[data-drop]'); if (z) z.classList.remove('drag'); });
 document.addEventListener('drop', e => { const z = e.target.closest?.('[data-drop]'); if (!z) return; e.preventDefault(); z.classList.remove('drag'); Array.from(e.dataTransfer.files).forEach(f => simulateUpload(f.name)); });
 
-function setProto(k, v) { S[k] = v; $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `${k}:${v}`)); render(); }
+function setProto(k, v) { S[k] = v; if (k === 'demo') Object.assign(S.gp, { turns: v === 'demo' ? 0 : 1, run: null, q: '' }); $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `${k}:${v}`)); render(); }
 
 function openMenu() {
-  const items = [['search', 'Keresés', 'search'], ['info', 'Észrevételek', 'insights'], ['timeline', 'Idővonal', 'timeline'], ['edit', 'Tünetnapló', 'symptoms'], ['clock', 'Emlékeztetők', 'reminders'], ['file', 'Vizit-felkészítő', 'visit'], ['image', 'Fotónapló', 'photos'], ['route', 'Rehabilitáció', 'rehab'], ['phone', 'Eszközök', 'devices'], ['user', 'Profil', 'profile'], ['settings', 'Beállítások']];
+  const items = [['search', 'Keresés', 'search'], ['info', 'Észrevételek', 'insights'], ['timeline', 'Idővonal', 'timeline'], ['edit', 'Tünetnapló', 'symptoms'], ['clock', 'Emlékeztetők', 'reminders'], ['file', 'Vizit-felkészítő', 'visit'], ['image', 'Fotónapló', 'photos'], ['route', 'Rehabilitáció', 'rehab'], ['phone', 'Eszközök', 'devices'], ['user', 'Profil', 'profile'], ['link', 'Megosztás', 'shares'], ['settings', 'Beállítások', 'settings']];
   openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l, go]) => (go ? `<button class="nav-link" data-go="${go}">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
 }
 const LIMITS = { sys: [60, 260], dia: [30, 160], pulse: [30, 220], weight: [20, 300], fat: [3, 70] };
