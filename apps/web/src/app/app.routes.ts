@@ -24,6 +24,13 @@ export const appRoutes: Route[] = [
       import('./features/profile/welcome.page').then((m) => m.WelcomePage),
   },
   {
+    // Whoever has the link, signed in or not.
+    path: 's/:token',
+    data: { titleKey: 'shares.public.title' },
+    loadComponent: () =>
+      import('./features/shares/shared.page').then((m) => m.SharedPage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -149,6 +156,12 @@ export const appRoutes: Route[] = [
         data: { titleKey: 'nav.rehab' },
         loadComponent: () =>
           import('./features/rehab/rehab.page').then((m) => m.RehabPage),
+      },
+      {
+        path: 'shares',
+        data: { titleKey: 'nav.shares' },
+        loadComponent: () =>
+          import('./features/shares/shares.page').then((m) => m.SharesPage),
       },
       {
         path: 'settings',

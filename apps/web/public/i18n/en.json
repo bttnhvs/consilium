@@ -25,7 +25,8 @@
     "symptoms": "Symptom diary",
     "reminders": "Reminders",
     "visit": "Visit summary",
-    "rehab": "Rehabilitation"
+    "rehab": "Rehabilitation",
+    "shares": "Sharing"
   },
   "languages": {
     "hu": "Magyar",
@@ -1396,6 +1397,77 @@
       "done": "The ZIP is ready.",
       "inBrowser": "The phone app cannot save files. Open Consilium in a browser.",
       "note": "The downloaded file is no longer encrypted. Save it where only you have access."
+    },
+    "shares": {
+      "text": "Give a doctor an expiring link to the documents you choose.",
+      "action": "Manage links"
+    }
+  },
+  "shares": {
+    "lead": "An expiring link to the documents you choose. Whoever gets it can open it without an account.",
+    "add": "New link",
+    "live": "Live links",
+    "past": "Earlier links ({{count}})",
+    "unnamed": "Unnamed link",
+    "expires": "Expires: {{date}}",
+    "opened": "Opened {{count}} times",
+    "neverOpened": "Not opened yet",
+    "state": {
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "footnote": "The link shows only the documents you chose. Your profile, measurements and conversations stay hidden. Anyone who gets the link can open it, so send it only to the person it is for.",
+    "empty": {
+      "title": "No live links",
+      "text": "Choose which documents to show, and for how long."
+    },
+    "error": {
+      "title": "The links could not be loaded",
+      "text": "Check your internet connection, then try again."
+    },
+    "revoke": {
+      "title": "Revoke this link?",
+      "text": "It stops working at once. Whoever has it can no longer open it.",
+      "confirm": "Revoke",
+      "done": "The link no longer works."
+    },
+    "form": {
+      "title": "New link",
+      "documents": "Which documents does it show?",
+      "noDocuments": "You have no documents to share yet.",
+      "missing": "Choose at least one document.",
+      "days": "How long should it work?",
+      "day": "Days: {{count}}",
+      "label": "Who is it for? (optional)",
+      "labelPlaceholder": "e.g. family doctor",
+      "labelHint": "Only you see this, so you recognise the link later.",
+      "submit": "Create link"
+    },
+    "created": {
+      "title": "Your link is ready",
+      "text": "Copy it now. For safety we cannot show it again later, only revoke it.",
+      "link": "Link",
+      "anyone": "Anyone who gets the link can open it.",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "copyByHand": "The link is selected, copy it by hand.",
+      "preview": "See what they see"
+    },
+    "public": {
+      "title": "Shared documents",
+      "lead": "Their owner shared these documents with you.",
+      "open": "Open",
+      "download": "Download",
+      "fileError": "The file could not be opened. Try again.",
+      "note": "These are the original files. Data extracted by Consilium and AI answers are not included.",
+      "error": {
+        "title": "The documents could not be loaded",
+        "text": "Check your internet connection, then try again."
+      }
+    },
+    "gone": {
+      "title": "This link no longer works",
+      "text": "It expired, or its owner revoked it. Ask them for a new one."
     }
   }
 }

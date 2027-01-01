@@ -8,6 +8,7 @@ import {
   LucideHouse,
   LucideImages,
   LucideLightbulb,
+  LucideLink,
   LucideNotebookPen,
   LucideRoute,
   LucideSearch,
@@ -116,6 +117,7 @@ export const SECONDARY_NAV: readonly NavItem[] = [
     labelKey: 'nav.profile',
     icon: LucideUser,
   },
+  { id: 'shares', path: '/shares', labelKey: 'nav.shares', icon: LucideLink },
   {
     id: 'settings',
     path: '/settings',

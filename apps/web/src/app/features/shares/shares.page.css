@@ -1,0 +1,12 @@
+/* docs/ux/prototype/src/app.css: .share8 */
+.narrow {
+  max-width: 760px;
+}
+
+.item-list > li {
+  flex-wrap: wrap;
+}
+
+.item-list .item {
+  flex: 1 1 200px;
+}

@@ -1,0 +1,125 @@
+<hh-drawer-frame
+  [heading]="
+    (created() ? 'shares.created.title' : 'shares.form.title') | transloco
+  "
+>
+  @if (created(); as share) {
+    <div class="panel item-form created">
+      <p>{{ 'shares.created.text' | transloco }}</p>
+      <div class="field">
+        <label for="share-url">{{ 'shares.created.link' | transloco }}</label>
+        <input
+          #link
+          id="share-url"
+          class="input"
+          readonly
+          [value]="share.url"
+          (focus)="link.select()"
+        />
+        <p class="hint">
+          {{
+            'shares.expires'
+              | transloco: { date: (share.expiresAt | huDate: 'long') }
+          }}
+        </p>
+      </div>
+      <p class="small muted">{{ 'shares.created.anyone' | transloco }}</p>
+      <div class="buttons">
+        <button class="btn btn-primary" type="button" (click)="copy(share.url)">
+          {{ 'shares.created.copy' | transloco }}
+        </button>
+        <a class="btn btn-quiet" [routerLink]="share.path" target="_blank">{{
+          'shares.created.preview' | transloco
+        }}</a>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <hh-error-state
+      [heading]="'documents.error.title' | transloco"
+      [text]="'documents.error.text' | transloco"
+      (retry)="load()"
+    />
+  } @else if (documents(); as items) {
+    @if (items.length === 0) {
+      <p class="panel item-form">{{ 'shares.form.noDocuments' | transloco }}</p>
+    } @else {
+      <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+        <fieldset [attr.aria-describedby]="missing() ? 'share-error' : null">
+          <legend>{{ 'shares.form.documents' | transloco }}</legend>
+          <div class="pick">
+            @for (item of items; track item.id) {
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="picked().has(item.id)"
+                  [disabled]="picked().size >= max && !picked().has(item.id)"
+                  (change)="toggle(item.id)"
+                />
+                <span>
+                  {{ item.title }}
+                  <span class="small muted">{{
+                    item.documentDate | huDate
+                  }}</span>
+                </span>
+              </label>
+            }
+          </div>
+          @if (missing()) {
+            <p class="error" id="share-error" role="alert">
+              <svg
+                lucideCircleExclamationPoint
+                [size]="16"
+                aria-hidden="true"
+              ></svg>
+              {{ 'shares.form.missing' | transloco }}
+            </p>
+          }
+        </fieldset>
+        <fieldset>
+          <legend>{{ 'shares.form.days' | transloco }}</legend>
+          <div class="radios">
+            @for (option of days; track option) {
+              <label>
+                <input
+                  type="radio"
+                  name="days"
+                  [value]="option"
+                  [(ngModel)]="day"
+                />
+                {{ 'shares.form.day' | transloco: { count: option } }}
+              </label>
+            }
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="share-label">{{ 'shares.form.label' | transloco }}</label>
+          <input
+            id="share-label"
+            class="input"
+            name="label"
+            autocomplete="off"
+            [maxlength]="labelMax"
+            [placeholder]="'shares.form.labelPlaceholder' | transloco"
+            [(ngModel)]="label"
+            aria-describedby="share-label-hint"
+          />
+          <p class="hint" id="share-label-hint">
+            {{ 'shares.form.labelHint' | transloco }}
+          </p>
+        </div>
+        <div class="buttons">
+          <button
+            class="btn btn-primary"
+            type="submit"
+            [disabled]="store.saving()"
+            [attr.aria-busy]="store.saving()"
+          >
+            {{ 'shares.form.submit' | transloco }}
+          </button>
+        </div>
+      </form>
+    }
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</hh-drawer-frame>

@@ -22,6 +22,7 @@ import {
   rehabLog,
   rehabPlans,
   reminders,
+  shareLinks,
   symptomEntries,
   users,
   visitQuestions,
@@ -50,6 +51,7 @@ const exported = {
   conversations,
   messages,
   messageCitations,
+  shareLinks,
 } satisfies Record<string, AnyPgTable & { userId: AnyPgColumn }>;
 
 /** Of no use outside the server. */

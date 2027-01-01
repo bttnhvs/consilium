@@ -4,9 +4,15 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
 
-/** Path without the query string: queries can hold search terms about health. */
+/**
+ * Path without the query string (queries can hold search terms about health)
+ * and without the token of a shared link, which would open the documents.
+ */
 export function pathOnly(url: string | undefined): string {
-  return (url ?? '').split('?')[0] ?? '';
+  return ((url ?? '').split('?')[0] ?? '').replace(
+    /^(\/s|.*\/public\/shares)\/[^/]+/i,
+    '$1/…',
+  );
 }
 
 /**

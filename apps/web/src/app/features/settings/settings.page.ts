@@ -5,7 +5,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { type Locale, locales } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCheck, LucideShieldCheck } from '@lucide/angular';
@@ -30,6 +30,7 @@ import { SettingsStore } from './settings.store';
 @Component({
   selector: 'hh-settings-page',
   imports: [
+    RouterLink,
     TranslocoPipe,
     HuDatePipe,
     HuNumberPipe,

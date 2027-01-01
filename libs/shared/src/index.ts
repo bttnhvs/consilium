@@ -15,3 +15,4 @@ export * from './lib/visit';
 export * from './lib/photos';
 export * from './lib/rehab';
 export * from './lib/account';
+export * from './lib/shares';

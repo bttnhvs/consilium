@@ -142,7 +142,7 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `insights` | kind, dedupe\_key, data (jsonb), document\_id, status (new, seen, dismissed) | Proaktív észrevételek és heti összefoglalók. A `data` a számokat tárolja, a szöveget a kliens írja ki a felhasználó nyelvén. A (user\_id, dedupe\_key) egyedi, így az újrafuttatott feladat nem duplikál; a dokumentum törlése az észrevételt is törli. |
 | `reminders` | kind (checkup, screening, other), title, note, due\_on, repeat\_months, done\_at, source\_document\_id | Kontrollok és szűrések. Elvégzéskor az ismétlődő emlékeztető a következő dátummal új sort kap. Leletből csak javaslat készül. Az appon belül jelenik meg, értesítést nem küld. |
 | `share_links` | token\_hash, label, document\_ids, expires\_at, revoked\_at, opened\_count, last\_opened\_at | Megosztás orvossal: 1, 7 vagy 30 napos link a kiválasztott eredeti fájlokhoz. Csak a token hash-e van meg, ezért a link egyszer látszik. A `label` csak a tulajdonosnak jelenik meg. |
-| `audit_log` | actor, action, entity, entity\_id, at, ip | Ki mit nézett meg, töltött le, osztott meg. |
+| `audit_log` (később) | actor, action, entity, entity\_id, at, ip | Ki mit nézett meg, töltött le, osztott meg. Nem készült el: egy fióknak egy felhasználója van, a megosztásoknál a `share_links` megnyitás-számlálója ad választ. |
 
 ### A `measurements.metric` értékei
 
@@ -365,7 +365,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Tünetek | CRUD: `/symptoms` |  |
 | Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `/rehab-exercises/:id`; `POST /rehab-plans/:id/close`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
 | Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |
-| Megosztás | `GET/POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token` | Lejáró linkek listája, létrehozása, visszavonása, megnyitása. |
+| Megosztás | `GET/POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token`, `GET /public/shares/:token/documents/:id/file` | Lejáró linkek listája, létrehozása, visszavonása, megnyitása. A címzett ugyanazt az 5 perces aláírt fájllinket kapja, mint a tulajdonos. A token nem kerül naplóba. |
 | Export | `POST /export/visit-summary`, `POST /export/emergency-card`, `POST /export/all`, `DELETE /account` | Vizit-PDF, sürgősségi kártya, teljes ZIP, fiók törlése (jelszóval). A kártyára beírt nevet és értesítendő személyt nem tároljuk és nem naplózzuk. |
 | Használat | `GET /usage` | Tokenfogyasztás és költségbecslés. |
 

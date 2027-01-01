@@ -1,0 +1,100 @@
+<main id="main" tabindex="-1">
+  <p class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg lucideTestTube [size]="16"></svg>
+    </span>
+    {{ 'app.name' | transloco }}
+  </p>
+
+  @switch (status()) {
+    @case ('loading') {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+    @case ('gone') {
+      <hh-empty-state
+        [icon]="goneIcon"
+        [headingLevel]="1"
+        [heading]="'shares.gone.title' | transloco"
+        [text]="'shares.gone.text' | transloco"
+      />
+    }
+    @case ('error') {
+      <hh-error-state
+        [heading]="'shares.public.error.title' | transloco"
+        [text]="'shares.public.error.text' | transloco"
+        (retry)="load()"
+      />
+    }
+    @case ('ready') {
+      @if (share(); as shared) {
+        <div class="panel">
+          <header class="panel-pad">
+            <h1 tabindex="-1">{{ 'shares.public.title' | transloco }}</h1>
+            <p class="muted">
+              {{ 'shares.public.lead' | transloco }}
+              {{
+                'shares.expires'
+                  | transloco: { date: (shared.expiresAt | huDate: 'long') }
+              }}
+            </p>
+          </header>
+          <ul class="rows item-list">
+            @for (doc of shared.documents; track doc.id) {
+              <li>
+                <div class="item">
+                  <b>{{ doc.title }}</b>
+                  <span class="small muted meta">
+                    <span>{{
+                      'documents.type.' + (doc.docType ?? 'unknown') | transloco
+                    }}</span>
+                    @if (doc.documentDate; as date) {
+                      <span>{{ date | huDate }}</span>
+                    }
+                    @if (doc.institution; as institution) {
+                      <span>{{ institution }}</span>
+                    }
+                  </span>
+                </div>
+                <div class="actions">
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    type="button"
+                    [disabled]="busy()"
+                    [attr.aria-expanded]="open()?.id === doc.id"
+                    (click)="show(doc)"
+                  >
+                    {{
+                      (open()?.id === doc.id
+                        ? 'shell.close'
+                        : 'shares.public.open'
+                      ) | transloco
+                    }}
+                    <span class="sr-only">{{ doc.title }}</span>
+                  </button>
+                  <button
+                    class="btn btn-quiet btn-sm"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="download(doc)"
+                  >
+                    {{ 'shares.public.download' | transloco }}
+                    <span class="sr-only">{{ doc.title }}</span>
+                  </button>
+                </div>
+                @if (open()?.id === doc.id && open(); as file) {
+                  <hh-pdf-viewer
+                    class="viewer"
+                    [url]="file.url"
+                    [(page)]="page"
+                    (failed)="failed()"
+                  />
+                }
+              </li>
+            }
+          </ul>
+        </div>
+        <p class="small muted">{{ 'shares.public.note' | transloco }}</p>
+      }
+    }
+  }
+</main>

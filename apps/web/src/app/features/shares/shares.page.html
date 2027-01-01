@@ -1,0 +1,95 @@
+<div class="screen">
+  <div class="head-row">
+    <header class="screen-head">
+      <h1 tabindex="-1">{{ 'nav.shares' | transloco }}</h1>
+      <p>{{ 'shares.lead' | transloco }}</p>
+    </header>
+    <button class="btn btn-primary" type="button" (click)="add()">
+      <svg lucidePlus aria-hidden="true"></svg>
+      {{ 'shares.add' | transloco }}
+    </button>
+  </div>
+
+  <div class="stack narrow">
+    @if (store.status() === 'error') {
+      <hh-error-state
+        [heading]="'shares.error.title' | transloco"
+        [text]="'shares.error.text' | transloco"
+        (retry)="store.load()"
+      />
+    } @else if (store.data()) {
+      @if (live().length) {
+        <section class="panel" aria-labelledby="live-title">
+          <h2 class="section-title panel-pad" id="live-title">
+            {{ 'shares.live' | transloco }}
+          </h2>
+          <ul class="rows item-list">
+            @for (share of live(); track share.id) {
+              <li>
+                <div class="item">
+                  <b>{{ share.label ?? ('shares.unnamed' | transloco) }}</b>
+                  <span class="small">{{ titles(share) }}</span>
+                  <span class="small muted">
+                    {{
+                      'shares.expires'
+                        | transloco: { date: (share.expiresAt | huDate) }
+                    }}
+                    ·
+                    {{
+                      share.openedCount
+                        ? ('shares.opened'
+                          | transloco: { count: share.openedCount })
+                        : ('shares.neverOpened' | transloco)
+                    }}
+                  </span>
+                </div>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  type="button"
+                  [disabled]="store.saving()"
+                  (click)="revoke(share)"
+                >
+                  {{ 'shares.revoke.confirm' | transloco }}
+                  <span class="sr-only">{{ share.label }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      } @else {
+        <hh-empty-state
+          [icon]="icon"
+          [heading]="'shares.empty.title' | transloco"
+          [text]="'shares.empty.text' | transloco"
+        />
+      }
+      @if (past().length) {
+        <details class="panel fold">
+          <summary>
+            {{ 'shares.past' | transloco: { count: past().length } }}
+            <svg lucideChevronDown aria-hidden="true"></svg>
+          </summary>
+          <ul class="rows item-list">
+            @for (share of past(); track share.id) {
+              <li>
+                <div class="item">
+                  <b>{{ share.label ?? ('shares.unnamed' | transloco) }}</b>
+                  <span class="small muted">{{ titles(share) }}</span>
+                </div>
+                <span class="tag tag-neutral">{{
+                  'shares.state.' + share.state | transloco
+                }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+      <p class="footnote">
+        <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'shares.footnote' | transloco }}</span>
+      </p>
+    } @else {
+      <hh-skeleton [blocks]="skeleton" />
+    }
+  </div>
+</div>

@@ -25,7 +25,8 @@
     "symptoms": "Tünetnapló",
     "reminders": "Emlékeztetők",
     "visit": "Vizit-felkészítő",
-    "rehab": "Rehabilitáció"
+    "rehab": "Rehabilitáció",
+    "shares": "Megosztás"
   },
   "languages": {
     "hu": "Magyar",
@@ -1396,6 +1397,77 @@
       "done": "Elkészült a ZIP.",
       "inBrowser": "A telefonos app nem tud fájlt menteni. Nyisd meg a Consiliumot böngészőben.",
       "note": "A letöltött fájl már nincs titkosítva. Olyan helyre mentsd, amihez csak te férsz hozzá."
+    },
+    "shares": {
+      "text": "Lejáró linket adhatsz egy orvosnak a kiválasztott leleteidhez.",
+      "action": "Megosztások kezelése"
+    }
+  },
+  "shares": {
+    "lead": "Lejáró link a kiválasztott leleteidhez. Aki megkapja, regisztráció nélkül megnyithatja.",
+    "add": "Új link",
+    "live": "Élő linkek",
+    "past": "Korábbi linkek ({{count}})",
+    "unnamed": "Névtelen link",
+    "expires": "Lejár: {{date}}",
+    "opened": "{{count}} megnyitás",
+    "neverOpened": "Még nem nyitották meg",
+    "state": {
+      "expired": "Lejárt",
+      "revoked": "Visszavonva"
+    },
+    "footnote": "A link csak a kiválasztott leleteket mutatja. A profilod, a méréseid és a beszélgetéseid nem látszanak. Bárki megnyithatja, akihez eljut, ezért csak annak küldd el, akinek szánod.",
+    "empty": {
+      "title": "Nincs élő linked",
+      "text": "Válaszd ki, melyik leletet mutatnád meg, és meddig."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a megosztásokat",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "revoke": {
+      "title": "Visszavonod a linket?",
+      "text": "Azonnal megszűnik. Aki megkapta, többet nem tudja megnyitni.",
+      "confirm": "Visszavonás",
+      "done": "A link megszűnt."
+    },
+    "form": {
+      "title": "Új link",
+      "documents": "Melyik leleteket mutatja?",
+      "noDocuments": "Még nincs leleted, amit megoszthatnál.",
+      "missing": "Válassz legalább egy leletet.",
+      "days": "Meddig éljen?",
+      "day": "{{count}} nap",
+      "label": "Kinek adod? (elhagyható)",
+      "labelPlaceholder": "pl. háziorvos",
+      "labelHint": "Csak te látod, hogy később felismerd a linket.",
+      "submit": "Link készítése"
+    },
+    "created": {
+      "title": "Elkészült a link",
+      "text": "Másold ki most. Biztonsági okból később nem tudjuk újra megmutatni, csak visszavonni.",
+      "link": "Link",
+      "anyone": "Bárki megnyithatja, akihez eljut.",
+      "copy": "Másolás",
+      "copied": "Link kimásolva.",
+      "copyByHand": "Kijelöltük a linket, másold ki kézzel.",
+      "preview": "Megnézem, mit lát"
+    },
+    "public": {
+      "title": "Megosztott leletek",
+      "lead": "A leleteket a tulajdonosuk osztotta meg veled.",
+      "open": "Megnyitás",
+      "download": "Letöltés",
+      "fileError": "Nem sikerült megnyitni a fájlt. Próbáld újra.",
+      "note": "Az eredeti fájlokat látod. A Consilium által kiolvasott adatok és AI-válaszok nincsenek köztük.",
+      "error": {
+        "title": "Nem sikerült betölteni a leleteket",
+        "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+      }
+    },
+    "gone": {
+      "title": "Ez a link már nem él",
+      "text": "Lejárt, vagy a tulajdonosa visszavonta. Kérj tőle újat."
     }
   }
 }

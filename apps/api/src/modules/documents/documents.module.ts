@@ -53,6 +53,7 @@ class PgBossDocumentQueue extends DocumentQueue {
     { provide: DocumentQueue, useClass: PgBossDocumentQueue },
   ],
   exports: [
+    DocumentsService,
     DocumentsRepository,
     DocumentPagesRepository,
     DocumentChunksRepository,
