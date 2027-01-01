@@ -1,0 +1,259 @@
+<div class="screen">
+  <div class="head-row">
+    <header class="screen-head">
+      <h1 tabindex="-1">{{ 'nav.rehab' | transloco }}</h1>
+      <p>
+        @if (view(); as shown) {
+          {{
+            'rehab.planLead'
+              | transloco: { title: shown.plan.title, week: shown.weekNumber }
+          }}
+        } @else {
+          {{ 'rehab.lead' | transloco }}
+        }
+      </p>
+    </header>
+    @if (view(); as shown) {
+      <button
+        class="btn btn-secondary"
+        type="button"
+        (click)="editExercise(shown.plan.id, null)"
+      >
+        <svg lucidePlus aria-hidden="true"></svg>
+        {{ 'rehab.addExercise' | transloco }}
+      </button>
+    }
+  </div>
+
+  @if (store.status() === 'error') {
+    <hh-error-state
+      [heading]="'rehab.error.title' | transloco"
+      [text]="'rehab.error.text' | transloco"
+      (retry)="store.load()"
+    />
+  } @else if (store.data(); as data) {
+    @if (view(); as shown) {
+      <div class="two-col">
+        <section class="panel" aria-labelledby="today-title">
+          <div class="panel-pad">
+            <div class="section-head">
+              <h2 class="section-title" id="today-title">
+                {{ 'rehab.today' | transloco }}
+              </h2>
+              <b class="tabular">{{ shown.done }} / {{ shown.target }}</b>
+            </div>
+            @if (shown.target) {
+              <div
+                class="progress"
+                role="progressbar"
+                [attr.aria-label]="'rehab.progress' | transloco"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="shown.target"
+                [attr.aria-valuenow]="shown.done"
+              >
+                <i [style.width.%]="(shown.done / shown.target) * 100"></i>
+              </div>
+            } @else {
+              <p class="small muted">{{ 'rehab.noExercises' | transloco }}</p>
+            }
+          </div>
+          <ul class="rows plain-list">
+            @for (item of shown.exercises; track item.id) {
+              <li class="exercise">
+                <span class="text">
+                  <b>{{ item.name }}</b>
+                  <span class="small">{{
+                    'rehab.perDay'
+                      | transloco
+                        : { amount: item.amount, times: item.timesPerDay }
+                  }}</span>
+                  @if (item.instructions) {
+                    <span class="small muted">{{ item.instructions }}</span>
+                  }
+                </span>
+                <span class="side">
+                  <span
+                    class="ticks"
+                    role="group"
+                    [attr.aria-label]="
+                      'rehab.doneOf'
+                        | transloco
+                          : {
+                              name: item.name,
+                              done: item.doneToday,
+                              times: item.timesPerDay,
+                            }
+                    "
+                  >
+                    @for (tick of item.ticks; track tick.n) {
+                      <button
+                        class="tick"
+                        type="button"
+                        [attr.aria-pressed]="tick.done"
+                        [attr.aria-label]="
+                          'rehab.occasion' | transloco: { n: tick.n }
+                        "
+                        (click)="tap(item, tick.n)"
+                      >
+                        <svg lucideCheck aria-hidden="true"></svg>
+                      </button>
+                    }
+                  </span>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    [attr.aria-label]="
+                      'rehab.editExercise' | transloco: { name: item.name }
+                    "
+                    (click)="editExercise(shown.plan.id, item)"
+                  >
+                    <svg lucidePencil aria-hidden="true"></svg>
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <div class="stack">
+          <section class="panel panel-pad" aria-labelledby="week-title">
+            <h2 class="section-title" id="week-title">
+              {{ 'rehab.week' | transloco }}
+            </h2>
+            <ul class="week">
+              @for (bar of shown.bars; track bar.day) {
+                <li>
+                  <span class="bar" aria-hidden="true"
+                    ><i [style.height.%]="bar.percent"></i
+                  ></span>
+                  <b class="tabular"
+                    >{{ bar.times
+                    }}<span class="sr-only">
+                      {{ 'rehab.occasions' | transloco }}</span
+                    ></b
+                  >
+                  <span class="small muted">{{
+                    bar.label ?? ('rehab.dayNow' | transloco)
+                  }}</span>
+                </li>
+              }
+            </ul>
+            @if (shown.target) {
+              <p class="small muted">
+                {{ 'rehab.target' | transloco: { count: shown.target } }}
+              </p>
+            }
+          </section>
+
+          <section class="panel panel-pad stack" aria-labelledby="plan-title">
+            <h2 class="section-title" id="plan-title">
+              {{ 'rehab.plan.title' | transloco }}
+            </h2>
+            <p>
+              {{
+                'rehab.plan.started'
+                  | transloco: { date: shown.plan.startedOn | huDate }
+              }}
+            </p>
+            @if (shown.plan.note) {
+              <p class="note">{{ shown.plan.note }}</p>
+            }
+            @if (shown.plan.sourceDocumentId; as documentId) {
+              <hh-source-link
+                [documentId]="documentId"
+                [title]="shown.plan.sourceTitle ?? ''"
+                [page]="null"
+              />
+            } @else {
+              <p class="small muted">
+                {{ 'rehab.plan.noSource' | transloco }}
+              </p>
+            }
+            <p class="small muted">{{ 'rehab.plan.own' | transloco }}</p>
+            <a class="link small to-reminders" routerLink="/reminders">{{
+              'rehab.plan.reminders' | transloco
+            }}</a>
+            <div class="buttons">
+              <button
+                class="btn btn-secondary"
+                type="button"
+                (click)="editPlan(shown.plan)"
+              >
+                {{ 'rehab.plan.edit' | transloco }}
+              </button>
+              <button
+                class="btn btn-quiet"
+                type="button"
+                [disabled]="store.saving()"
+                (click)="close(shown.plan.id)"
+              >
+                {{ 'rehab.plan.close' | transloco }}
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="notice">
+        <svg lucideInfo aria-hidden="true"></svg>
+        <div>
+          <b>{{ 'rehab.notice.title' | transloco }}</b>
+          <p class="small">{{ 'rehab.notice.text' | transloco }}</p>
+        </div>
+      </div>
+    } @else {
+      <hh-empty-state
+        [icon]="icon"
+        [heading]="'rehab.empty.title' | transloco"
+        [text]="'rehab.empty.text' | transloco"
+      >
+        <button
+          hhStateAction
+          class="btn btn-primary"
+          type="button"
+          (click)="editPlan(null)"
+        >
+          <svg lucidePlus aria-hidden="true"></svg>
+          {{ 'rehab.addPlan' | transloco }}
+        </button>
+      </hh-empty-state>
+    }
+    @if (data.closed.length) {
+      <details class="panel fold">
+        <summary>
+          {{ 'rehab.closed' | transloco: { count: data.closed.length } }}
+          <svg lucideChevronDown aria-hidden="true"></svg>
+        </summary>
+        <ul class="rows item-list">
+          @for (plan of data.closed; track plan.id) {
+            <li>
+              <span class="item">
+                <b>{{ plan.title }}</b>
+                <span class="small muted">{{
+                  'rehab.period'
+                    | transloco
+                      : {
+                          from: plan.startedOn | huDate,
+                          to: plan.endedOn | huDate,
+                        }
+                }}</span>
+              </span>
+              <button
+                class="icon-btn"
+                type="button"
+                [disabled]="store.saving()"
+                [attr.aria-label]="
+                  'rehab.deletePlan' | transloco: { title: plan.title }
+                "
+                (click)="remove(plan.id)"
+              >
+                <svg lucideX aria-hidden="true"></svg>
+              </button>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  } @else {
+    <hh-skeleton [blocks]="skeleton" />
+  }
+</div>

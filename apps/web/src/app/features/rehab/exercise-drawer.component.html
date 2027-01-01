@@ -1,0 +1,107 @@
+<hh-drawer-frame
+  [heading]="
+    (item ? 'rehab.form.editTitle' : 'rehab.form.addTitle') | transloco
+  "
+>
+  <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+    <p class="small muted">{{ 'rehab.form.hint' | transloco }}</p>
+    <div class="field">
+      <label for="exercise-name">{{ 'rehab.form.name' | transloco }}</label>
+      <input
+        id="exercise-name"
+        class="input"
+        name="name"
+        maxlength="100"
+        autocomplete="off"
+        cdkFocusInitial
+        [(ngModel)]="name"
+        [attr.aria-invalid]="!!errors().name"
+        [attr.aria-describedby]="errors().name ? 'exercise-name-error' : null"
+      />
+      @if (errors().name; as key) {
+        <p class="error" id="exercise-name-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="exercise-amount">{{ 'rehab.form.amount' | transloco }}</label>
+      <input
+        id="exercise-amount"
+        class="input"
+        name="amount"
+        maxlength="100"
+        autocomplete="off"
+        [placeholder]="'rehab.form.amountPlaceholder' | transloco"
+        [(ngModel)]="amount"
+        [attr.aria-invalid]="!!errors().amount"
+        [attr.aria-describedby]="
+          errors().amount ? 'exercise-amount-error' : null
+        "
+      />
+      @if (errors().amount; as key) {
+        <p class="error" id="exercise-amount-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="exercise-times">{{
+        'rehab.form.timesPerDay' | transloco
+      }}</label>
+      <select
+        id="exercise-times"
+        class="input"
+        name="timesPerDay"
+        [(ngModel)]="timesPerDay"
+      >
+        @for (n of times; track n) {
+          <option [ngValue]="n">{{ n }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="exercise-instructions">{{
+        'rehab.form.instructions' | transloco
+      }}</label>
+      <textarea
+        id="exercise-instructions"
+        class="input"
+        name="instructions"
+        rows="3"
+        maxlength="500"
+        [(ngModel)]="instructions"
+      ></textarea>
+    </div>
+    <div class="buttons">
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="store.saving()"
+        [attr.aria-busy]="store.saving()"
+      >
+        {{ 'rehab.form.save' | transloco }}
+      </button>
+      @if (item; as existing) {
+        <button
+          class="btn btn-quiet"
+          type="button"
+          [disabled]="store.saving()"
+          (click)="end(existing.id)"
+        >
+          {{ 'rehab.form.end' | transloco }}
+        </button>
+      }
+    </div>
+  </form></hh-drawer-frame
+>

@@ -12,3 +12,4 @@ export * from './reminders';
 export * from './symptom-entries';
 export * from './visit-questions';
 export * from './photos';
+export * from './rehab';

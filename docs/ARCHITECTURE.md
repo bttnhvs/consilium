@@ -130,8 +130,8 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 | `photo_series` | title, body\_area | Fotónapló: egy sorozat ugyanazt a helyet követi. Törlése a képeit és a fájljaikat is törli. |
 | `photos` | series\_id, taken\_on, storage\_key, thumb\_key, note | Titkosítva tárolt kép. Feltöltéskor a helyadat és a többi EXIF-adat lekerül róla. AI-szolgáltatóhoz nem jut el. |
 | `symptom_entries` | entry\_date, text, tags, severity (mild, moderate, severe) | Tünetnapló. Naponta több bejegyzés is lehet. |
-| `rehab_plans` | title, started\_on, ended\_on, note, source\_document\_id | A felhasználó írja be az orvosa vagy gyógytornásza utasításai alapján; az app nem ajánl gyakorlatot. |
-| `rehab_exercises` | plan\_id, name, instructions, amount, times\_per\_day, position, ended\_on | Az `amount` szabad szöveg („3 × 10”), az app nem számol vele. |
+| `rehab_plans` | title, started\_on, ended\_on, note, source\_document\_id | A felhasználó írja be az orvosa vagy gyógytornásza utasításai alapján; az app nem ajánl gyakorlatot. Egyszerre egy terv fut. |
+| `rehab_exercises` | plan\_id, name, instructions, amount, times\_per\_day, ended\_on | Az `amount` szabad szöveg („3 × 10”), az app nem számol vele. |
 | `rehab_log` | exercise\_id, day, times | Hányszor végezte el aznap; gyakorlatonként és naponként egy sor. |
 | `visit_questions` | text, from\_consult | Kérdések a következő vizitre, felvételük sorrendjében. Kétszer felvéve is egy. |
 | `conversations` | title, mode (single, consilium), specialist\_id |  |
@@ -364,7 +364,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Emlékeztetők | CRUD: `/reminders`, `POST /reminders/:id/done` | A lista a leletekben talált, még fel nem vett kontrollokat is javasolja. |
 | Fotók | `GET /photo-series`, `GET /photo-series/:id`, `POST /photos`, `DELETE /photos/:id`, `GET /photos/:id/:size` | Az első kép hozza létre a sorozatot, az utolsó törlése viszi magával. A kép rövid életű aláírt címen érhető el. |
 | Tünetek | CRUD: `/symptoms` |  |
-| Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
+| Rehabilitáció | CRUD: `/rehab-plans`, `/rehab-plans/:id/exercises`, `/rehab-exercises/:id`; `POST /rehab-plans/:id/close`, `PUT /rehab-exercises/:id/log/:day` | A napi pipálás ismételhető, a végső darabszámot küldi. |
 | Vizit-felkészítő | `GET /visit-summary`, `POST /visit-questions`, `DELETE /visit-questions/:id` | A lap szövege és a kérdések. Az előnézet és a PDF ugyanebből a szövegből készül. |
 | Megosztás | `POST /shares`, `DELETE /shares/:id`, `GET /public/shares/:token` | Lejáró link létrehozása, visszavonása, megnyitása. |
 | Export | `POST /export/visit-summary`, `POST /export/all`, `DELETE /account` | Vizit-PDF, teljes ZIP, fiók törlése. |

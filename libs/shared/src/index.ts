@@ -13,3 +13,4 @@ export * from './lib/reminders';
 export * from './lib/symptoms';
 export * from './lib/visit';
 export * from './lib/photos';
+export * from './lib/rehab';

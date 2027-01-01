@@ -356,7 +356,7 @@ The numbers are compared by code, and the page says so. It states changes, never
 
 ## Rehabilitáció `/rehab` (Phase 7)
 
-**Job:** keep up the exercises given by a doctor or physiotherapist. Today's exercises with one round button per occasion, the last seven days as bars with numbers, the source document, and a fixed note to stop and ask if pain, swelling or numbness grows. The app suggests no exercise; the user enters the plan.
+**Job:** keep up the exercises given by a doctor or physiotherapist. Today's exercises with one round button per occasion, the last seven days as bars with numbers, the source document, and a fixed note to stop and ask if pain, swelling or numbness grows. The app suggests no exercise; the user enters the plan. One plan runs at a time; a closed one stays in a folded list at the bottom. The plan's own block holds its start, source, note, a link to the reminders, and the edit and close buttons.
 
 ## AI consent, version 5 (Phase 7)
 

@@ -1243,5 +1243,92 @@
       "notePlaceholder": "pl. nem viszket, nem fáj",
       "save": "Mentés"
     }
+  },
+  "rehab": {
+    "lead": "Az orvosodtól vagy gyógytornászodtól kapott gyakorlatok követése.",
+    "planLead": "{{title}}, {{week}}. hét",
+    "addExercise": "Gyakorlat",
+    "addPlan": "Terv felvétele",
+    "empty": {
+      "title": "Még nincs terved",
+      "text": "Írd be azokat a gyakorlatokat, amelyeket az orvosodtól vagy a gyógytornászodtól kaptál."
+    },
+    "error": {
+      "title": "Nem sikerült betölteni a tervedet",
+      "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "today": "Mai gyakorlatok",
+    "progress": "Mai teljesítés",
+    "noExercises": "Még nincs gyakorlat a terven. Vedd fel az elsőt.",
+    "perDay": "{{amount}}, naponta {{times}}×",
+    "doneOf": "{{name}}: ma {{done}} / {{times}}",
+    "occasion": "{{n}}. alkalom",
+    "editExercise": "{{name}} szerkesztése",
+    "week": "Az elmúlt 7 nap",
+    "dayNow": "Ma",
+    "occasions": "alkalom",
+    "target": "Naponta {{count}} alkalom a terved.",
+    "plan": {
+      "title": "A tervről",
+      "started": "Kezdés: {{date}}",
+      "noSource": "Nincs hozzá dokumentum kapcsolva.",
+      "own": "A gyakorlatokat te írtad be. Az app nem ajánl és nem módosít gyakorlatot.",
+      "reminders": "Kontrollok az emlékeztetők között",
+      "edit": "Terv szerkesztése",
+      "close": "Terv lezárása"
+    },
+    "closed": "Lezárt tervek ({{count}})",
+    "period": "{{from}} – {{to}}",
+    "deletePlan": "Terv törlése: {{title}}",
+    "notice": {
+      "title": "Erősödő fájdalom, duzzanat vagy új zsibbadás esetén",
+      "text": "hagyd abba a gyakorlatot, és beszélj a gyógytornászoddal vagy az orvosoddal."
+    },
+    "confirmClose": {
+      "title": "Lezárod ezt a tervet?",
+      "text": "A lezárt tervet nem lehet folytatni, de utána újat vehetsz fel.",
+      "confirm": "Lezárás"
+    },
+    "confirmDelete": {
+      "title": "Törlöd ezt a tervet?",
+      "text": "A gyakorlatai és minden bejelölt alkalom is törlődik.",
+      "confirm": "Végleges törlés"
+    },
+    "confirmEnd": {
+      "title": "Leveszed a tervről?",
+      "text": "Nem kerül többé a napi listára. Amit eddig elvégeztél belőle, megmarad.",
+      "confirm": "Levétel"
+    },
+    "saved": "Elmentettük.",
+    "closedDone": "A tervet lezártuk.",
+    "deleted": "A tervet töröltük.",
+    "ended": "A gyakorlat lekerült a tervről.",
+    "planForm": {
+      "addTitle": "Új terv",
+      "editTitle": "Terv szerkesztése",
+      "title": "Mire való a terv?",
+      "titlePlaceholder": "pl. jobb csukló",
+      "titleError": "Írd be, mire való a terv.",
+      "startedOn": "Mikor kezdted?",
+      "startedOnError": "Adj meg egy dátumot, ami nem a jövőben van.",
+      "source": "Melyik dokumentumból származik? (elhagyható)",
+      "noSource": "Egyikből sem",
+      "note": "Jegyzet (elhagyható)",
+      "save": "Mentés"
+    },
+    "form": {
+      "addTitle": "Új gyakorlat",
+      "editTitle": "Gyakorlat szerkesztése",
+      "hint": "Írd be úgy, ahogy az orvosodtól vagy a gyógytornászodtól kaptad.",
+      "name": "Gyakorlat neve",
+      "nameError": "Írd be a gyakorlat nevét.",
+      "amount": "Mennyit egyszerre?",
+      "amountPlaceholder": "pl. 3 × 10",
+      "amountError": "Írd be, mennyit egyszerre.",
+      "timesPerDay": "Naponta hányszor?",
+      "instructions": "Hogyan? (elhagyható)",
+      "save": "Mentés",
+      "end": "Levétel a tervről"
+    }
   }
 }

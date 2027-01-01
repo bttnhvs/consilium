@@ -1243,5 +1243,92 @@
       "notePlaceholder": "e.g. no itching, no pain",
       "save": "Save"
     }
+  },
+  "rehab": {
+    "lead": "Keep up the exercises your doctor or physiotherapist gave you.",
+    "planLead": "{{title}}, week {{week}}",
+    "addExercise": "Exercise",
+    "addPlan": "Add a plan",
+    "empty": {
+      "title": "No plan yet",
+      "text": "Write in the exercises you got from your doctor or physiotherapist."
+    },
+    "error": {
+      "title": "Could not load your plan",
+      "text": "Check your internet connection, then try again."
+    },
+    "today": "Today's exercises",
+    "progress": "Done today",
+    "noExercises": "No exercise on the plan yet. Add the first one.",
+    "perDay": "{{amount}}, {{times}}× a day",
+    "doneOf": "{{name}}: {{done}} / {{times}} today",
+    "occasion": "Time {{n}}",
+    "editExercise": "Edit {{name}}",
+    "week": "Last 7 days",
+    "dayNow": "Today",
+    "occasions": "times",
+    "target": "Your plan is {{count}} times a day.",
+    "plan": {
+      "title": "About the plan",
+      "started": "Started: {{date}}",
+      "noSource": "No document is linked to it.",
+      "own": "You wrote the exercises in. The app does not suggest or change any exercise.",
+      "reminders": "Check-ups among the reminders",
+      "edit": "Edit the plan",
+      "close": "Close the plan"
+    },
+    "closed": "Closed plans ({{count}})",
+    "period": "{{from}} – {{to}}",
+    "deletePlan": "Delete plan: {{title}}",
+    "notice": {
+      "title": "If pain or swelling grows, or there is new numbness,",
+      "text": "stop the exercise and talk to your physiotherapist or doctor."
+    },
+    "confirmClose": {
+      "title": "Close this plan?",
+      "text": "A closed plan cannot be continued, but you can add a new one after it.",
+      "confirm": "Close"
+    },
+    "confirmDelete": {
+      "title": "Delete this plan?",
+      "text": "Its exercises and everything ticked are deleted too.",
+      "confirm": "Delete for good"
+    },
+    "confirmEnd": {
+      "title": "Take it off the plan?",
+      "text": "It will not be on the daily list any more. What you have done of it stays.",
+      "confirm": "Take off"
+    },
+    "saved": "Saved.",
+    "closedDone": "The plan was closed.",
+    "deleted": "The plan was deleted.",
+    "ended": "The exercise was taken off the plan.",
+    "planForm": {
+      "addTitle": "New plan",
+      "editTitle": "Edit the plan",
+      "title": "What is the plan for?",
+      "titlePlaceholder": "e.g. right wrist",
+      "titleError": "Write what the plan is for.",
+      "startedOn": "When did you start?",
+      "startedOnError": "Give a date that is not in the future.",
+      "source": "Which document is it from? (optional)",
+      "noSource": "None of them",
+      "note": "Note (optional)",
+      "save": "Save"
+    },
+    "form": {
+      "addTitle": "New exercise",
+      "editTitle": "Edit the exercise",
+      "hint": "Write it as you got it from your doctor or physiotherapist.",
+      "name": "Name of the exercise",
+      "nameError": "Write the name of the exercise.",
+      "amount": "How much at a time?",
+      "amountPlaceholder": "e.g. 3 × 10",
+      "amountError": "Write how much at a time.",
+      "timesPerDay": "How many times a day?",
+      "instructions": "How? (optional)",
+      "save": "Save",
+      "end": "Take off the plan"
+    }
   }
 }

@@ -1,0 +1,99 @@
+<hh-drawer-frame
+  [heading]="
+    (plan ? 'rehab.planForm.editTitle' : 'rehab.planForm.addTitle') | transloco
+  "
+>
+  <form class="panel item-form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="plan-title">{{ 'rehab.planForm.title' | transloco }}</label>
+      <input
+        id="plan-title"
+        class="input"
+        name="title"
+        maxlength="100"
+        autocomplete="off"
+        cdkFocusInitial
+        [placeholder]="'rehab.planForm.titlePlaceholder' | transloco"
+        [(ngModel)]="title"
+        [attr.aria-invalid]="!!errors().title"
+        [attr.aria-describedby]="errors().title ? 'plan-title-error' : null"
+      />
+      @if (errors().title; as key) {
+        <p class="error" id="plan-title-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    <div class="field">
+      <label for="plan-date">{{
+        'rehab.planForm.startedOn' | transloco
+      }}</label>
+      <input
+        id="plan-date"
+        class="input"
+        name="startedOn"
+        type="date"
+        [max]="today"
+        [(ngModel)]="startedOn"
+        [attr.aria-invalid]="!!errors().date"
+        [attr.aria-describedby]="errors().date ? 'plan-date-error' : null"
+      />
+      @if (errors().date; as key) {
+        <p class="error" id="plan-date-error">
+          <svg
+            lucideCircleExclamationPoint
+            [size]="16"
+            aria-hidden="true"
+          ></svg>
+          {{ key | transloco }}
+        </p>
+      }
+    </div>
+    @if (documents().length) {
+      <div class="field">
+        <label for="plan-source">{{
+          'rehab.planForm.source' | transloco
+        }}</label>
+        <select
+          id="plan-source"
+          class="input"
+          name="source"
+          [(ngModel)]="sourceDocumentId"
+        >
+          <option [ngValue]="null">
+            {{ 'rehab.planForm.noSource' | transloco }}
+          </option>
+          @for (item of documents(); track item.id) {
+            <option [ngValue]="item.id">{{ item.title }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="field">
+      <label for="plan-note">{{ 'rehab.planForm.note' | transloco }}</label>
+      <input
+        id="plan-note"
+        class="input"
+        name="note"
+        maxlength="500"
+        autocomplete="off"
+        [(ngModel)]="note"
+      />
+    </div>
+    <div class="buttons">
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="store.saving()"
+        [attr.aria-busy]="store.saving()"
+      >
+        {{ 'rehab.planForm.save' | transloco }}
+      </button>
+    </div>
+  </form></hh-drawer-frame
+>

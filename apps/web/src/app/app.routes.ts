@@ -21,6 +21,7 @@ const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
         'symptoms',
         'visit',
         'photos',
+        'rehab',
       ].includes(item.id),
   )
   .map((item) => ({
@@ -174,6 +175,12 @@ export const appRoutes: Route[] = [
           import('./features/photos/photo-series.page').then(
             (m) => m.PhotoSeriesPage,
           ),
+      },
+      {
+        path: 'rehab',
+        data: { titleKey: 'nav.rehab' },
+        loadComponent: () =>
+          import('./features/rehab/rehab.page').then((m) => m.RehabPage),
       },
       ...comingSoonRoutes,
     ],
