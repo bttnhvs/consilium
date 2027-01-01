@@ -4,7 +4,9 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 8 (public demo).** The features of phases 0–7 are done; the demo is ready to deploy. The Android app is built and tested against a simulated Health Connect, and has not been tried on a real phone yet. The plan and the roadmap are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**[Try the live demo](https://consilium-demo.onrender.com)** (no sign-up; the free server sleeps when idle, so the first visit can take about a minute) · [90-second video](docs/demo.webm)
+
+> **Status: phases 0–8 are done** and the demo is live. The Android app is built and tested against a simulated Health Connect, and has not been tried on a real phone yet. The plan and the roadmap are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## What it does
 
@@ -124,7 +126,7 @@ The phone reaches `localhost:4320` through the encrypted adb connection, so the 
 
 ## The demo
 
-The public demo needs no account: one button opens the record of Eszter Szabó, a fictional patient with 19 generated documents and half a year of measurements, in Hungarian and in English. It is read-only, which the server enforces, and it always shows the same day. No model runs in it: the consultations were recorded with a real model from the same data, through the whole pipeline, and are replayed step by step.
+The [public demo](https://consilium-demo.onrender.com) needs no account: one button opens the record of Eszter Szabó, a fictional patient with 19 generated documents and half a year of measurements, in Hungarian and in English. It is read-only, which the server enforces, and it always shows the same day. No model runs in it: the consultations were recorded with a real model from the same data, through the whole pipeline, and are replayed step by step.
 
 ```bash
 pnpm db:seed:demo         # the patient, in your local database
