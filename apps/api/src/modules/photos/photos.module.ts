@@ -56,7 +56,9 @@ export class PhotosController {
   @Post('photos')
   @UseInterceptors(
     // In memory only, and encrypted before it is stored.
-    FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }),
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+    }),
   )
   add(
     @CurrentAuth() auth: RequestAuth,

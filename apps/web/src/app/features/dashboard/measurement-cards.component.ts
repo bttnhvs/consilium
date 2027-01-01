@@ -39,7 +39,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="cards-title">
-      <div class="head">
+      <div class="section-head">
         <h2 class="section-title" id="cards-title">
           {{ 'dashboard.measurements.title' | transloco }}
         </h2>
@@ -99,11 +99,7 @@ import {
     </section>
   `,
   styles: `
-    .head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
+    .section-head {
       margin-bottom: 12px;
     }
     .link {
