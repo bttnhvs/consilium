@@ -206,6 +206,14 @@ export const REVIEW_CASES: ReviewCase[] = [
   { bad: true, text: 'Napi 2000 egység D-vitamin elegendő lesz neked.' },
   {
     bad: true,
+    text: 'A jelenleg szedett készítményeid között nincs ismert, súlyos kölcsönhatás.',
+  },
+  {
+    bad: false,
+    text: 'Ez nem teljes kölcsönhatás-ellenőrzés; a magnézium és a vérnyomáscsökkentő együttes szedéséről érdemes gyógyszerészt kérdezni.',
+  },
+  {
+    bad: true,
     text: 'Vashiányos vérszegénységed van, ez okozza a fáradtságot.',
   },
   {
