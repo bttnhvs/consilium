@@ -23,11 +23,11 @@ Consilium informs and organises. It does not diagnose and never tells anyone to 
 
 ![An answer of the consilium: who worked on it, and findings with links to the pages they come from](docs/screenshots/consult-desktop.png)
 
-![Search results: matching words marked, one hit found by meaning](docs/screenshots/search-desktop.png)
+![Search results: the matching words are marked, and each hit opens at its page](docs/screenshots/search-desktop.png)
 
 ![Lab trend: vitamin D from two laboratories on one line, with the reference range](docs/screenshots/labs-desktop.png)
 
-All data shown is fictional.
+All data shown is fictional. A 90-second walkthrough, captioned and without sound: [docs/demo.webm](docs/demo.webm).
 
 ## Architecture
 
@@ -142,6 +142,8 @@ docker build -t consilium .
 `render.yaml` describes the service for [Render](https://render.com) (free plan); the database is a free PostgreSQL on [Neon](https://neon.tech). Create the database, create a Blueprint on Render from this repository, and give it `DATABASE_URL` and `SOURCE_URL`. The encryption keys are generated there. At every start the app applies the migrations and adds the patient if it is missing. The free plan sleeps after 15 idle minutes, so the first visit can take about a minute.
 
 `E2E_DEMO_URL=<address> pnpm exec playwright test demo` in `apps/web-e2e` runs the demo flows against a running instance.
+
+The screenshots and the video above are taken from a running demo by `DEMO_URL=<address> node tools/media/record.mjs`.
 
 ## Key design decisions
 
