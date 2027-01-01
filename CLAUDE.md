@@ -149,7 +149,12 @@ LLM_MODEL_DEEP. Never hardcode a model ID.
 - pnpm android build          (Android APK; needs JDK 21 and the Android SDK.
                                pair / connect <address:port> and install put it
                                on a phone, see README)
-- pnpm db:seed:demo           (Phase 8, not yet available)
+- pnpm db:seed:demo           (the demo patient, in Hungarian and in English)
+- pnpm demo:files             (draws the demo's PDFs and photos again)
+- pnpm demo:record            (records the demo's answers with the configured
+                               real model, only what is missing; one anew:
+                               pnpm demo:record hu:labs)
+- docker build -t consilium . (the release: API and web app in one image)
 Keep this list correct when scripts change.
 
 ## README

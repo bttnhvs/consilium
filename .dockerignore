@@ -1,0 +1,14 @@
+**/node_modules
+**/.git
+.env
+.env.*
+!.env.example
+.nx
+.angular
+.claude
+dist
+tmp
+docs
+!docs/ux/design-tokens
+apps/web/android
+apps/web-e2e

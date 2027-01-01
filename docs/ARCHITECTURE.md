@@ -332,7 +332,8 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Terület | Végpont | Mit csinál |
 | --- | --- | --- |
 | Állapot | `GET /health` | Életjel a Docker Compose, a CI és a hoszting számára. |
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me` | Süti alapú munkamenet; a `/auth/demo` a fiktív páciensként léptet be, csak a demó példányon. |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/demo`; `GET /auth/me`, `/auth/options` | Süti alapú munkamenet; az `/auth/options` belépés előtt megmondja, demó-e a példány; a `/auth/demo` a fiktív páciensként léptet be, csak a demó példányon. |
+| Felvételek | `GET /recordings`, `POST /recordings/:id/play` (SSE) | Csak a demo felhasználónak; ugyanazok az események, mint élő kérdésnél. |
 |  | `PUT /auth/ai-consent` | Hozzájárulás megadása vagy visszavonása (`{ granted: true, provider }` vagy `{ granted: false }`; ha a szolgáltató közben megváltozott, 409 `conflict`): a dokumentumok tartalma az LLM- és az embedding-szolgáltatóhoz kerül. Nélküle a feltöltés és az újrafeldolgozás le van tiltva, és a worker sem küld ki tartalmat (`consent_required`). |
 | AI | `GET /ai/provider` | A beállított modellszolgáltató (`{ provider }`), a hozzájárulás szövegéhez. |
 | Profil | `GET/PUT /profile`; `POST /profile/suggestions/dismiss`; CRUD: `/conditions`, `/allergies`, `/medications` | Egészségprofil és listái (a `GET /profile` a listákat és a leletekből olvasott diagnózis- és gyógyszerjavaslatokat is adja). Magától semmi nem kerül a profilba; az elutasított javaslat nem jön elő újra. |
@@ -462,10 +463,13 @@ A Gemini feltételei (2026. március 23-tól hatályos változat, 2026 november�
 
 A nyilvános demó külön adatbázis-seedből épül: egy kitalált páciens 15–20 generált, valósághű magyar és angol dokumentummal és fél évnyi szimulált méréssel. A saját adataid egy másik, nem nyilvános példányban élnek.
 
+- **Bekapcsolás.** `DEMO_MODE=on`. Indításkor az app maga tölti be a pácienst (`apps/api/src/demo/`), ha hiányzik vagy változott; a fájljai az app csomagjában jönnek, és titkosítva a helyi lemezre kerülnek, így objektumtár nem kell. Modell-kulcs és háttérfeladat sincs, ezért az adatbázis aludni tud.
+- **Két nyelv, két páciens.** Ugyanaz a történet magyarul és angolul is megvan (profil, naplók, emlékeztetők, összefoglalók, magyarázatok); a nyelvváltó a másikba lép át. A leletek a saját nyelvükön maradnak.
 - **Csak demó.** A nyilvános példányon nincs regisztráció és jelszavas belépés, csak a `/auth/demo`. Így idegen egészségügyi adata nem kerülhet bele.
-- **Írásvédelem a szerveren.** A demo felhasználó minden módosító kérését egy közös guard utasítja el (403 `demo_read_only`), nem az egyes modulok. Kivétel a kijelentkezés, a vizit-PDF és a felvett konzílium lejátszása.
+- **Írásvédelem a szerveren.** A demo felhasználó minden módosító kérését egy közös guard utasítja el (403 `demo_read_only`), nem az egyes modulok. Kivétel (`@AllowInDemo`) a belépés a demóba, a kijelentkezés, a vizit-PDF, a sürgősségi kártya PDF-je és a felvett konzílium lejátszása.
 - **Felvett konzíliumok.** 8–10 kérdésre valódi modell válaszolt előre, a kitalált páciens adataiból, a teljes folyamattal (koordinátor, szakértők, összegzés, biztonsági ellenőrzés). A demó ezeket játssza le ugyanazokkal az SSE-eseményekkel, és mindenhol kiírja, hogy felvett válasz. Saját kérdés nem írható be.
-- **Rögzített nap.** A demó egy megadott napon áll, hogy a dátumok és a felvett válaszok mindig egyezzenek.
+- **Élesítés.** Egy Docker image az API-val és a webes felülettel, egy címen; indításkor lefutnak a migrációk. Hoszting: Render ingyenes csomag és Neon ingyenes Postgres (`render.yaml`).
+- **Rögzített nap.** A demó egy megadott napon áll (`DEMO_NOW`, 2026. november 17. reggel), hogy a dátumok és a felvett válaszok mindig egyezzenek.
 
 ### Orvosi korlátok
 
@@ -659,6 +663,6 @@ Recruiters read the README first.
 
 ### Hogyan indítsd el az Opusszal
 
-1. Hozz létre egy üres repót a `C:\bettina\Portfolio\Projects` alatt, tedd bele a `CLAUDE.md`-t és a `docs/ARCHITECTURE.md`-t.
+1. Hozz létre egy üres repót, tedd bele a `CLAUDE.md`-t és a `docs/ARCHITECTURE.md`-t.
 2. Első üzenet: „Olvasd el a CLAUDE.md-t és a docs/ARCHITECTURE.md-t, majd készítsd el a UI/UX tervet az ütemterv első lépése szerint. Alkalmazáskódot még ne írj.”
 3. A terv jóváhagyása után egy fázis egy beszélgetés; a fázis végén próbáld ki kézzel a „Kész, ha” feltételt, és csak utána lépj tovább.

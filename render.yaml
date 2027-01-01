@@ -1,0 +1,30 @@
+# The public demo on Render's free plan (README, "Deploy the demo").
+# Render builds the Dockerfile and deploys after every push whose checks pass.
+services:
+  - type: web
+    name: consilium-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DEMO_MODE
+        value: 'on'
+      - key: API_PORT
+        value: '10000'
+      # Postgres with pgvector on Neon; typed in on Render, never in here.
+      - key: DATABASE_URL
+        sync: false
+      - key: FILE_ENCRYPTION_KEY
+        generateValue: true
+      - key: FILE_URL_SECRET
+        generateValue: true
+      - key: SOURCE_URL
+        sync: false
+      # Render's own proxy stands before the app.
+      - key: TRUST_PROXY
+        value: '1'
+      # Demo entrances and replays per minute and address; an office shares one.
+      - key: AUTH_RATE_LIMIT
+        value: '60'

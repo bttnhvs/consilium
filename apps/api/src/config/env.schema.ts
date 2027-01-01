@@ -47,6 +47,10 @@ export const envSchema = z
       (v) => (v === '' ? undefined : v),
       z.url({ protocol: /^https$/ }).optional(),
     ),
+    /** Folder of the built web app, when the API hands it out (release). */
+    WEB_DIST: z.string().min(1).optional(),
+    /** How many proxies stand before the API; 0 when none. */
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     WEB_ORIGIN: z.url().default('http://localhost:4320'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     /** Sliding session lifetime: each use extends it by this many days. */

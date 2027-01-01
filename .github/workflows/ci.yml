@@ -87,3 +87,51 @@ jobs:
           name: playwright-report
           path: dist/.playwright
           retention-days: 7
+
+  release:
+    name: Release image, demo flows
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: consilium
+          POSTGRES_PASSWORD: consilium
+          POSTGRES_DB: consilium
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U consilium -d consilium"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t consilium .
+      # As on the hosting: an empty database, and keys made for this run only.
+      - name: Start the demo
+        run: |
+          docker run -d --name demo --network host \
+            -e DEMO_MODE=on -e API_PORT=3200 -e WEB_ORIGIN=http://localhost:3200 \
+            -e AUTH_RATE_LIMIT=1000 \
+            -e DATABASE_URL=postgres://consilium:consilium@localhost:5432/consilium \
+            -e FILE_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            -e FILE_URL_SECRET="$(openssl rand -hex 32)" \
+            consilium
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors \
+            http://localhost:3200/api/v1/health
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test demo.spec.ts
+        working-directory: apps/web-e2e
+        env:
+          E2E_DEMO_URL: http://localhost:3200
+          E2E_EXTERNAL_SERVER: '1'
+          NX_DAEMON: 'false'
+      - if: failure()
+        run: docker logs demo

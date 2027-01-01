@@ -4,7 +4,18 @@ A personal health record with a team of AI specialists. You upload medical docum
 
 Consilium informs and organises. It does not diagnose and never tells anyone to start, stop or change a medication.
 
-> **Status: Phase 7 (proactive features) of phases 0–8.** You can sign up, upload a PDF or phone photos, follow the processing live, read the extracted fields and summary next to the original, and correct them by hand. You can search all of it by exact words or by describing what you are looking for, and open the hit at its page. Lab values become trends across laboratories, documents line up on a timeline, and a short health profile holds the basics, conditions, allergies and medicines. Questions go to a consilium: a router picks up to three of nine specialists, they read the documents in parallel, one answer sums them up with a source behind every claim about your data, and a safety reviewer reads it before you do. You can also ask one specialist, or have a document explained in plain words. Blood pressure, pulse, weight and body fat can be typed in, imported from a CSV file or read from Health Connect by the Android app; they become charts, and the specialists see them. The Android app is built and tested against a simulated Health Connect, and has not been tried on a real phone yet. After a new lab report the app points out by itself what changed, sums up the week's readings, and offers reminders for the follow-ups a document recommends. A symptom diary, a photo diary with a slider to compare two dates, and a rehabilitation plan with daily ticks hold what happens between visits, and one page of it all can be downloaded as a PDF for the doctor. The public demo is next (see the roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). There is no public demo yet; it arrives in Phase 8.
+> **Status: Phase 8 (public demo).** The features of phases 0–7 are done; the demo is ready to deploy. The Android app is built and tested against a simulated Health Connect, and has not been tried on a real phone yet. The plan and the roadmap are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## What it does
+
+- **Documents.** Upload a PDF or phone photos and follow the processing live. The app transcribes them, reads the date, institution, diagnoses, medicines and lab values, and shows them next to the original, where you can correct them. Any document can be explained in plain words.
+- **Search** by exact words or by describing what you are looking for; the hit opens at its page.
+- **Consilium.** A router picks up to three of nine specialists, they read your documents in parallel, one answer sums them up with a source behind every claim, and a safety reviewer reads it before you do. You can also ask one specialist.
+- **Lab trends** join values from different laboratories; a timeline and a short health profile hold the rest.
+- **Measurements.** Blood pressure, pulse, weight and body fat, typed in, imported from CSV or read from Health Connect by the Android app.
+- **Between visits.** Notices of what changed in a new lab report, weekly digests, reminders for recommended follow-ups, a symptom diary, a photo diary and a rehabilitation plan.
+- **At the doctor.** A one-page summary and a bilingual emergency card as PDF, and links to chosen documents that expire.
+- **Your data is yours.** Everything can be downloaded as a ZIP, and deleting the account deletes every row and file. Hungarian and English, light and dark.
 
 | Desktop                                                       | Mobile, dark theme                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -60,7 +71,7 @@ Built so far: the web app, the Android app, the API with auth and documents, mea
 | Android  | Capacitor 9 around the web app, Health Connect (read only)                                                                                                          |
 | API      | NestJS 12, REST + SSE, Zod validation shared with the web app                                                                                                       |
 | Data     | PostgreSQL 18 with pgvector, Drizzle ORM and migrations                                                                                                             |
-| Storage  | S3-compatible (RustFS locally, Cloudflare R2 planned)                                                                                                               |
+| Storage  | S3-compatible (RustFS locally; the demo carries its files in the image)                                                                                             |
 | AI       | Swappable `LlmProvider`: Gemini API (default), Claude API, or a keyless fake for dev and tests; Gemini embeddings behind an `EmbeddingProvider`                     |
 | Tests    | Vitest (unit), Playwright (end to end), GitHub Actions                                                                                                              |
 
@@ -111,7 +122,30 @@ pnpm android install                  # builds, installs, links the phone to thi
 
 The phone reaches `localhost:4320` through the encrypted adb connection, so the server stays closed to the network. After the connection is lost, `pnpm android connect` restores it. For a deployed server build with `CAPACITOR_SERVER_URL=https://… pnpm android build`.
 
+## The demo
+
+The public demo needs no account: one button opens the record of Eszter Szabó, a fictional patient with 19 generated documents and half a year of measurements, in Hungarian and in English. It is read-only, which the server enforces, and it always shows the same day. No model runs in it: the consultations were recorded with a real model from the same data, through the whole pipeline, and are replayed step by step.
+
+```bash
+pnpm db:seed:demo         # the patient, in your local database
+pnpm demo:record          # records missing answers; needs LLM_PROVIDER=gemini and a key
+```
+
+The release is one Docker image with the API and the web app. To try it locally as a demo:
+
+```bash
+docker build -t consilium .
+```
+
+### Deploy the demo
+
+`render.yaml` describes the service for [Render](https://render.com) (free plan); the database is a free PostgreSQL on [Neon](https://neon.tech). Create the database, create a Blueprint on Render from this repository, and give it `DATABASE_URL` and `SOURCE_URL`. The encryption keys are generated there. At every start the app applies the migrations and adds the patient if it is missing. The free plan sleeps after 15 idle minutes, so the first visit can take about a minute.
+
+`E2E_DEMO_URL=<address> pnpm exec playwright test demo` in `apps/web-e2e` runs the demo flows against a running instance.
+
 ## Key design decisions
+
+- **The demo cannot be written to by mistake.** One global guard refuses everything that is not a read, unless the handler is marked; a new endpoint is safe without anybody thinking of it. Replayed answers are labelled as recorded wherever they appear.
 
 - **Insights are calculated, not generated.** What changed in a lab report, the weekly digest and the summary for the doctor are made by code from stored values, so they cost nothing and cannot invent a number.
 - **Photos of the body never reach an AI provider.** They are written anew on upload, which drops the place and the device, stored encrypted and served through signed links that live for five minutes. Agents see only the date, the body area and the user's note.
@@ -119,7 +153,7 @@ The phone reaches `localhost:4320` through the encrypted adb connection, so the 
 - **Coordinator pattern, not free-talking agents.** A router picks at most three specialists, they work in parallel with read-only tools, a synthesiser writes one answer and a separate safety review checks it. Runs are bounded and every model call is logged with tokens and duration. A specialist is one config file; the UI gets its name and colour from the API. If one of them fails, the answer is given without it and says so.
 - **The synthesiser cannot invent.** It sees only findings whose sources were already verified and refers to them by id. Sources, the "general knowledge" mark and the specialists' names are attached by code; a value or claim that rests on nothing goes back once, then it is dropped.
 - **The safety review fails closed.** A separate model call reads every sentence the user would see, in the summary and in each specialist's part, and has medication advice or a diagnosis stated as fact reworded or removed. If the review cannot run, there is no answer. `pnpm eval:consult review` checks it with deliberately bad and deliberately fine sentences.
-- **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Hungarian endings defeat a stemmer alone ("ferritin" and "ferritint" get different stems), so words also match by unaccented prefix. A similarity threshold, measured with `pnpm eval:search`, keeps unrelated questions at zero results. Without consent or quota the search falls back to words and says so. Agents will use the same search function as the UI.
+- **Hybrid search.** Full-text (Hungarian stemming) and vector search are merged with Reciprocal Rank Fusion, so exact terms (drug names, ICD codes) and paraphrases both work. Hungarian endings defeat a stemmer alone ("ferritin" and "ferritint" get different stems), so words also match by unaccented prefix. A similarity threshold, measured with `pnpm eval:search`, keeps unrelated questions at zero results. Without consent or quota the search falls back to words and says so. Agents use the same search function as the UI.
 - **Lab values are joined by a dictionary, not by a model.** Laboratories print different names and units for the same test ("D3-vitamin (25-OH)" in nmol/l, "25-OH-D-vitamin" in ng/ml). A versioned dictionary in code maps the names and holds the conversions, so the result is free, repeatable and tested. When it is not sure (unknown name, no known conversion, urine instead of blood) it keeps two trends rather than one wrong one. Each value is judged by the range its own laboratory printed. A newer dictionary re-normalises old documents at start, without any model call.
 - **Diagnoses and medicines are suggested, never recorded.** One read from a document is offered for the profile with its source; the user decides, and a refused one stays refused.
 - **Home measurements are calculated by code.** Averages, extremes and the change over a period are computed on the server and handed to the specialist as finished sentences; an answer cites the period, and the source opens the readings behind it.
