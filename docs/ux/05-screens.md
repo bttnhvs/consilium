@@ -273,7 +273,7 @@ Same frame as sign-in: no navigation, one card, max 460 px. Shown once, right af
 
 ## Not in the prototype yet
 
-Photo diary, Settings and the multi-page camera of the Android app. Their flows are in `01-user-flows.md`; their screens come in the next design round or are built straight from the component set.
+Settings and the multi-page camera of the Android app. Their flows are in `01-user-flows.md`; their screens come in a later design round or are built straight from the component set.
 
 ---
 
@@ -317,3 +317,47 @@ The sentence about questions names the medication list: "…és amikor kérdezel
 ## AI consent, version 4 (Phase 6)
 
 The sentence about questions ends "…és a válaszhoz szükséges leletrészletek és mérések." A note at the top says why it is asked again: "A szakértők mostantól a méréseidet is látják." Readings can be stored and viewed without consent; declining only turns off the AI features.
+
+---
+
+## Overview additions (Phase 7)
+
+- The insight block shows the newest unread insight and gains "Összes észrevétel".
+- "Hogy vagy ma?" card with "Bejegyzés írása" opens the symptom diary.
+- "Közelgő" shows the next three open reminders with how far away they are; overdue ones in the `warn` colour and in words ("7 napja esedékes").
+
+## Észrevételek `/insights` (Phase 7)
+
+**Job:** see what a new document changed, and how last week went.
+
+| Block | Content |
+| --- | --- |
+| Lab change | Title with the change, document date and laboratory, one row per value (before, now, unit, flag), source tab, "Labortrend megnyitása", "Kérdezd a konzíliumot", "Elrejtés" |
+| A múlt heted | Weekly averages next to the week before, outliers, what is due |
+| Elrejtve | Hidden ones, can be brought back |
+
+The numbers are compared by code, and the page says so. It states changes, never causes. Empty: "Nincs új észrevétel".
+
+## Emlékeztetők `/reminders` (Phase 7)
+
+**Job:** no check-up is forgotten. Groups: within 30 days (overdue first), later, done (folded). "Megvolt" closes one; a repeating one gets its next date. A check-up found in a document is offered with its source and never added by itself. The note at the bottom says that the phone gives no notification, and that the doctor decides which screening is needed.
+
+## Tünetnapló `/symptoms` (Phase 7)
+
+**Job:** write down a symptom in seconds. Form: text, strength (Enyhe, Közepes, Erős), tags, day. Entries are grouped by day and filtered by tag. Words of an emergency (same list as for questions) show a fixed notice: call 112, and that nobody watches the diary. The entry is saved either way. Entries also join the timeline under their own filter.
+
+## Vizit-felkészítő `/visit` (Phase 7)
+
+**Job:** one page for the doctor. Left: own questions, and what goes on the page; right: a live preview and "PDF letöltése". The page carries only stored data, each lab value with its date and laboratory, and says that it is the patient's own summary. In an answer of the consilium, each question for the doctor can be added with one tap.
+
+## Fotónapló `/photos` and `/photos/:id` (Phase 7)
+
+**Job:** see how one spot changes. Series as cards; a series has a comparison of any two dates with a slider (a native range input, so it works from the keyboard) and the list of photos. Permanent notes: the app does not assess pictures, when to show a spot to a doctor, and that photos never reach an AI provider. The prototype uses drawings, no real photos.
+
+## Rehabilitáció `/rehab` (Phase 7)
+
+**Job:** keep up the exercises given by a doctor or physiotherapist. Today's exercises with one round button per occasion, the last seven days as bars with numbers, the source document, and a fixed note to stop and ask if pain, swelling or numbness grows. The app suggests no exercise; the user enters the plan.
+
+## AI consent, version 5 (Phase 7)
+
+The sentence about questions ends "…leletrészletek, mérések és naplóbejegyzések. A fotónaplód képei nem kerülnek hozzá." The note at the top names the symptom diary, the rehabilitation plan and the notes of the photo diary. The diaries work without consent.

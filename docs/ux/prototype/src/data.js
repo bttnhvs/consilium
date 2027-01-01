@@ -116,10 +116,40 @@ const SOURCES = {
 };
 
 const REMINDERS = [
-  { date: '2026-12-03', title: 'Kézsebészeti kontroll', sub: 'Fővárosi Kézsebészeti Centrum, 6 hónapos kontroll', sp: 'hand' },
-  { date: '2027-01-12', title: 'Kontroll labor esedékes', sub: 'A háziorvosod 3 hónapos kontrollt javasolt', sp: 'lab' },
-  { date: '2027-08-30', title: 'Anyajegyszűrés', sub: 'Éves kontroll a bőrgyógyászati lelet szerint', sp: 'derm' }
+  { id: 'r1', kind: 'checkup', date: '2026-12-03', title: 'Kézsebészeti kontroll', sub: 'Fővárosi Kézsebészeti Centrum', repeat: 0 },
+  { id: 'r2', kind: 'screening', date: '2026-11-10', title: 'Fogászati szűrés', sub: '', repeat: 6 },
+  { id: 'r3', kind: 'screening', date: '2027-08-30', title: 'Anyajegyszűrés', sub: 'Dermacentrum Rendelő', repeat: 12 },
+  { id: 'r4', kind: 'checkup', date: '2026-10-14', title: 'Kontroll labor', sub: 'Belvárosi Labor Kft.', repeat: 0, done: true }
 ];
+/* Check-ups read from documents; nothing becomes a reminder without a tap. */
+const REMINDER_TIPS = [{ title: 'Kontroll labor', sub: 'Belvárosi Labor Kft.', date: '2027-01-14', doc: 'lab-2026-10' }];
+
+/* Phase 7. Calculated by code from stored values, no model involved. */
+const INSIGHTS = [
+  { id: 'i1', kind: 'lab', fresh: true, title: 'Két érték csökkent az előző laborod óta', when: '2026. okt. 14., Belvárosi Labor Kft.', doc: 'lab-2026-10', hl: 'ferritin',
+    rows: [{ name: 'Ferritin', from: 22, to: 15, unit: 'µg/l', flag: 'in', note: 'harmadszor alacsonyabb, a tartomány alján' }, { name: 'D-vitamin (25-OH)', from: 41, to: 38, unit: 'nmol/l', flag: 'low', note: 'továbbra is a tartomány alatt' }],
+    text: 'Érdemes megmutatni a háziorvosodnak.' },
+  { id: 'i2', kind: 'digest', title: 'A múlt heted', when: '2026. nov. 9–15.', rows: [['Vérnyomás átlaga', '121/78 Hgmm', 'az előző héten 123/79'], ['Testsúly átlaga', '64,2 kg', 'az előző héten 64,5 kg'], ['Kiugró érték', 'nem volt', '7 vérnyomásmérésből'], ['Esedékes', 'Kézsebészeti kontroll', 'dec. 3.']] }
+];
+const SYMPTOMS = [
+  { id: 's1', date: '2026-11-17', text: 'Délután nagyon fáradt voltam, kávé után sem múlt el.', sev: 'moderate', tags: ['fáradtság'] },
+  { id: 's2', date: '2026-11-15', text: 'Hosszabb gépelés után zsibbadt a jobb mutatóujjam.', sev: 'mild', tags: ['csukló', 'zsibbadás'] },
+  { id: 's3', date: '2026-11-15', text: 'Este fejfájás, lefekvésre elmúlt.', sev: 'mild', tags: ['fejfájás'] },
+  { id: 's4', date: '2026-11-11', text: 'Lépcsőzésnél hamar elfáradtam.', sev: 'moderate', tags: ['fáradtság'] }
+];
+const VISIT_QS = [{ text: 'Miért csökken a ferritinem, és kell-e vizsgálat?', from: 'consult' }, { text: 'Mikor ismételjük meg a D-vitamin-mérést?' }];
+const PHOTO_SERIES = [
+  { id: 's1', title: 'Anyajegy', area: 'Bal váll, hátul', photos: [{ date: '2026-02-12', size: 34, note: 'Kiindulás.' }, { date: '2026-06-15', size: 35, note: '' }, { date: '2026-11-08', size: 39, note: 'Nem viszket, nem fáj.' }] },
+  { id: 's2', title: 'Műtéti heg', area: 'Jobb tenyér', photos: [{ date: '2026-06-18', size: 26, note: 'Varratszedés után.' }] }
+];
+let REHAB = {
+  title: 'Jobb csukló', start: '2026-10-26', doc: 'rehab-2026-06',
+  exercises: [
+    { name: 'Íncsúsztatás', amount: '10 ismétlés', per: 3, done: 2, how: 'Nyújtott ujjakból lassan ökölbe, majd vissza.' },
+    { name: 'Idegcsúsztatás', amount: '5 ismétlés', per: 2, done: 1, how: '' },
+    { name: 'Puha labda szorítása', amount: '3 × 10', per: 1, done: 0, how: 'Csak fájdalommentesen.' }],
+  week: [['Sze', 6], ['Cs', 4], ['P', 6], ['Szo', 2], ['V', 5], ['H', 6], ['Ma', 0]]
+};
 
 /* The recorded consilium run shown on the consult screen */
 const CONSULT_RUN = {

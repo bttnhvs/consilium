@@ -37,6 +37,8 @@ const S = {
   phone: 'web', syncing: false, importStep: 1,
   lab: 'vitd', timelineSp: 'all', profileEdit: false, welcomeStep: 1,
   dismissedInsight: false,
+  symTag: 'all', symUrgent: false, cmp: { a: 0, b: null, cut: 50 },
+  visit: { basics: true, conditions: true, meds: true, labs: true, readings: true, symptoms: true, questions: true },
   example: 'none', explain: {},
   /* `mode` and `expert` belong to the conversation: chosen when it starts, then fixed. */
   gp: { mode: 'consilium', expert: 'gp', turns: 1, q: '', open: null, run: null, id: 'c1', draft: '' }
@@ -182,7 +184,8 @@ function stateView(screen, kind) {
       ${'<div class="sk" style="height:64px"></div>'.repeat(4)}</div></div>`;
   }
   if (kind === 'error' && screen === 'consult') return renderConsult();
-  const c = STATE_COPY[screen][kind];
+  if (kind === 'empty' && PHASE7.includes(screen)) return emptyOf(screen);
+  const c = (STATE_COPY[screen] || { error: ['Nem sikerült betölteni az oldalt', 'A szerver nem válaszolt. Ellenőrizd az internetkapcsolatot, majd próbáld újra.'] })[kind];
   if (kind === 'empty' && screen === 'consult') return renderConsult(true);
   if (kind === 'empty' && screen === 'measurements') return renderMeasurements(true);
   if (kind === 'empty' && screen === 'devices') return renderDevices(true);
@@ -208,7 +211,7 @@ function renderDashboard() {
       <span class="ico">${icon('trend-down')}</span>
       <div><h2 id="ins-t">A ferritin harmadszor is alacsonyabb az előzőnél</h2>
       <p>34 → 22 → 15 µg/l egy év alatt; a legutóbbi érték a referenciatartomány alsó határán van. Érdemes megmutatni a háziorvosodnak. ${cite('lab-2026-10', 1, 'ferritin')}</p></div>
-      <div class="actions"><a class="btn btn-secondary btn-sm" href="#labs" data-lab="ferritin">Labortrend megnyitása</a><a class="btn btn-secondary btn-sm" href="#consult">Kérdezd a konzíliumot</a><button class="btn btn-quiet btn-sm" data-action="dismiss-insight">Elrejtés</button></div>
+      <div class="actions"><a class="btn btn-secondary btn-sm" href="#labs" data-lab="ferritin">Labortrend megnyitása</a><a class="btn btn-secondary btn-sm" href="#consult">Kérdezd a konzíliumot</a><a class="btn btn-quiet btn-sm" href="#insights">Összes észrevétel</a><button class="btn btn-quiet btn-sm" data-action="dismiss-insight">Elrejtés</button></div>
     </section>`}
     <section aria-labelledby="m-t"><div class="section-head"><h2 class="section-title" id="m-t">Friss mérések</h2><a class="link small" href="#measurements">Összes mérés</a></div>
       <div class="metrics">
@@ -247,10 +250,12 @@ function renderDashboard() {
           <div class="panel rows">${recent.map(docRow).join('')}</div></section>
       </div>
       <div style="display:grid;gap:24px">
-        <section class="panel panel-pad" aria-labelledby="rem-t"><h2 class="section-title" id="rem-t">Közelgő</h2>
-          <ul class="rows" style="list-style:none;margin-top:8px">${REMINDERS.map(r => { const d = D(r.date); return `<li class="reminder">
+        <section class="panel panel-pad" aria-labelledby="sym-t"><div class="section-head"><h2 class="section-title" id="sym-t">Hogy vagy ma?</h2><a class="link small" href="#symptoms">Tünetnapló</a></div>
+          <p class="small muted" style="margin:6px 0 10px">Jegyezd fel pár szóban, ha valamit tapasztalsz.</p><a class="btn btn-secondary" href="#symptoms">${icon('edit')}Bejegyzés írása</a></section>
+        <section class="panel panel-pad" aria-labelledby="rem-t"><div class="section-head"><h2 class="section-title" id="rem-t">Közelgő</h2><a class="link small" href="#reminders">Összes</a></div>
+          <ul class="rows" style="list-style:none;margin-top:8px">${REMINDERS.filter(r => !r.done).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3).map(r => { const d = D(r.date); return `<li class="reminder">
             <span class="date-block"><span>${MONTHS[d.getMonth()]}</span><b>${d.getDate()}</b></span>
-            <span style="min-width:0"><b>${r.title}</b><br><span class="small muted">${r.sub}</span></span></li>`; }).join('')}</ul></section>
+            <span style="min-width:0"><b>${esc(r.title)}</b><br><span class="small ${daysTo(r.date) < 0 ? 'late' : 'muted'}">${dueText(r.date)}</span></span></li>`; }).join('')}</ul></section>
         <section class="panel panel-pad" aria-labelledby="dev-t"><div class="section-head"><h2 class="section-title" id="dev-t">Eszközök</h2><a class="link small" href="#devices">Részletek</a></div>
           <p class="small muted" style="margin:6px 0 10px">Az Android app a Health Connectből olvassa a méréseket.</p>
           <ul class="rows" style="list-style:none">
@@ -802,10 +807,10 @@ function openMeasureCitation() {
 function renderConsent() {
   return `<div class="screen"><div class="screen-head"><div><h1 tabindex="-1">AI-hozzájárulás</h1><p>Az appban ablakként jelenik meg, a következő kérdés vagy feltöltés előtt.</p></div></div>
     <section class="panel panel-pad" style="max-width:560px;display:grid;gap:12px"><h2 class="section-title">Mielőtt az AI az adataiddal dolgozik</h2>
-      <div class="pf-suggest" style="padding:12px"><span class="ico">${icon('info')}</span><p class="small"><b>Miért kérdezzük újra?</b> A szakértők mostantól a méréseidet is látják.</p></div>
-      <p>A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek <b>és mérések</b>.</p>
+      <div class="pf-suggest" style="padding:12px"><span class="ico">${icon('info')}</span><p class="small"><b>Miért kérdezzük újra?</b> A szakértők mostantól a tünetnaplódat, a rehabilitációs tervedet és a fotónaplód jegyzeteit is látják. A fotóidat nem.</p></div>
+      <p>A Google Gemini nevű AI-szolgáltatásához kerül: a dokumentumaid tartalma (átírás, adatkinyerés, összefoglaló, magyarázat, keresési index), a beírt kereséseid és kérdéseid, és amikor kérdezel, az adott beszélgetés, a profilod a gyógyszerlistáddal együtt, és a válaszhoz szükséges leletrészletek, mérések <b>és naplóbejegyzések</b>. A fotónaplód képei nem kerülnek hozzá.</p>
       <p>A fájljaidat titkosítva tároljuk, és csak te látod őket. A szolgáltató csak az adott feladathoz szükséges tartalmat kapja meg.</p>
-      <p>Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. A méréseidet enélkül is rögzítheted és nézheted.</p>
+      <p>Hozzájárulás nélkül nem tudunk feltöltést fogadni és kérdésre válaszolni. A méréseidet és a naplóidat enélkül is vezetheted.</p>
       <div class="pf-buttons"><button class="btn btn-primary" data-action="toast" data-msg="Köszönjük, a hozzájárulásodat elmentettük.">Elfogadom</button><button class="btn btn-quiet" data-action="toast" data-msg="Rendben. A méréseid AI nélkül is elérhetők.">Most nem</button></div></section></div>`;
 }
 
@@ -962,7 +967,15 @@ function renderWelcome() {
 }
 
 /* ---------- router ---------- */
+/*PHASE7*/
+
 const ROUTES = {
+  insights: { title: 'Észrevételek', nav: 'insights', render: renderInsights },
+  reminders: { title: 'Emlékeztetők', nav: 'reminders', render: renderReminders },
+  symptoms: { title: 'Tünetnapló', nav: 'symptoms', render: renderSymptoms },
+  visit: { title: 'Vizit-felkészítő', nav: 'visit', render: renderVisit },
+  photos: { title: 'Fotónapló', nav: 'photos', render: renderPhotos },
+  rehab: { title: 'Rehabilitáció', nav: 'rehab', render: renderRehab },
   dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
   documents: { title: 'Dokumentumok', nav: 'documents', render: renderDocuments },
   search: { title: 'Keresés', nav: 'search', render: renderSearch },
@@ -978,6 +991,7 @@ const ROUTES = {
 function currentRoute() {
   const h = location.hash.slice(1);
   if (h.startsWith('doc-')) return { key: 'doc', id: h.slice(4), title: 'Dokumentum', nav: 'documents', render: () => renderDocument(h.slice(4)) };
+  if (h.startsWith('photos-')) return { ...ROUTES.photos, key: 'photos', render: () => renderSeries(h.slice(7)) };
   return { key: ROUTES[h] ? h : 'dashboard', ...(ROUTES[h] || ROUTES.dashboard) };
 }
 let lastKey = null;
@@ -1149,7 +1163,7 @@ document.addEventListener('drop', e => { const z = e.target.closest?.('[data-dro
 function setProto(k, v) { S[k] = v; $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === `${k}:${v}`)); render(); }
 
 function openMenu() {
-  const items = [['search', 'Keresés', 'search'], ['timeline', 'Idővonal', 'timeline'], ['image', 'Fotónapló'], ['phone', 'Eszközök', 'devices'], ['user', 'Profil', 'profile'], ['settings', 'Beállítások']];
+  const items = [['search', 'Keresés', 'search'], ['info', 'Észrevételek', 'insights'], ['timeline', 'Idővonal', 'timeline'], ['edit', 'Tünetnapló', 'symptoms'], ['clock', 'Emlékeztetők', 'reminders'], ['file', 'Vizit-felkészítő', 'visit'], ['image', 'Fotónapló', 'photos'], ['route', 'Rehabilitáció', 'rehab'], ['phone', 'Eszközök', 'devices'], ['user', 'Profil', 'profile'], ['settings', 'Beállítások']];
   openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l, go]) => (go ? `<button class="nav-link" data-go="${go}">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
 }
 const LIMITS = { sys: [60, 260], dia: [30, 160], pulse: [30, 220], weight: [20, 300], fat: [3, 70] };

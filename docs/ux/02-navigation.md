@@ -12,7 +12,7 @@ Five primary destinations, the same on every device. Secondary screens live one 
 | Mérések | `/measurements` | Mérések | Device data |
 | Labortrendek | `/labs` | Labor | Lab values over time |
 
-Secondary: Keresés `/search`, Idővonal `/timeline`, Fotónapló `/photos`, Eszközök `/devices`, Profil `/profile`, Beállítások `/settings`.
+Secondary: Keresés `/search`, Észrevételek `/insights`, Idővonal `/timeline`, Tünetnapló `/symptoms`, Emlékeztetők `/reminders`, Vizit-felkészítő `/visit`, Fotónapló `/photos`, Rehabilitáció `/rehab`, Eszközök `/devices`, Profil `/profile`, Beállítások `/settings`.
 
 ## Layout by container width
 
@@ -46,6 +46,11 @@ flowchart TD
     S[Search] --> DD
     T[Timeline]
     P[Photo diary]
+    I[Insights] --> L
+    SY[Symptom diary]
+    R[Reminders]
+    V[Visit summary]
+    RH[Rehabilitation] --> R
     DV[Devices]
     PR[Profile]
     ST[Settings]
@@ -63,6 +68,7 @@ flowchart TD
 | Upload a photo | 2 (Documents, Take photo) |
 | Open the source of an answer claim | 1 from the answer (citation tab) |
 | Add a reading by hand | 2 (Measurements, Add reading) |
+| Write down a symptom | 1 (card on Overview) |
 | Change theme or language | 2 (More / sidebar, Settings) |
 
 ## Cross-links that carry context
