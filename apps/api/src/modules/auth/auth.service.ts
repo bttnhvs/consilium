@@ -3,6 +3,7 @@ import {
   AI_CONSENT_VERSION,
   type AiConsentDto,
   type AiProvider,
+  type Locale,
   type LoginDto,
   type RegisterDto,
   type UserDto,
@@ -112,6 +113,10 @@ export class AuthService {
       dto.granted ? { at: this.clock.now(), provider } : null,
     );
     return this.toDto(row);
+  }
+
+  async setLocale(userId: string, locale: Locale): Promise<UserDto> {
+    return this.toDto(await this.users.setLocale(userId, locale));
   }
 
   private toDto(row: UserRow): UserDto {

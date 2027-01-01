@@ -1,0 +1,60 @@
+/* docs/ux/prototype/src/app.css: Phase 8, settings */
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.choice {
+  display: grid;
+  gap: 6px;
+}
+
+.choice h3 {
+  font-size: var(--hh-text-sm);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.given svg {
+  display: inline;
+  vertical-align: -2px;
+  color: var(--hh-accent);
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+.danger {
+  color: var(--hh-critical);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 0 8px 14px;
+  text-align: right;
+  border-bottom: 1px solid var(--hh-line);
+}
+
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+  font-weight: var(--hh-weight-regular);
+}
+
+thead th {
+  font-size: var(--hh-text-sm);
+  color: var(--hh-ink-2);
+  font-weight: var(--hh-weight-semibold);
+}

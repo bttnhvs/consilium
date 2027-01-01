@@ -139,10 +139,6 @@
       "action": "Bejegyzés írása"
     }
   },
-  "comingSoon": {
-    "text": "Ez az oldal egy későbbi fejlesztési fázisban készül el.",
-    "back": "Vissza az áttekintéshez"
-  },
   "states": {
     "loading": "Betöltés…",
     "retry": "Újrapróbálás",
@@ -1332,6 +1328,54 @@
       "instructions": "Hogyan? (elhagyható)",
       "save": "Mentés",
       "end": "Levétel a tervről"
+    }
+  },
+  "settings": {
+    "lead": "Megjelenés, adatvédelem és az adataid.",
+    "look": {
+      "title": "Megjelenés",
+      "language": "Nyelv",
+      "theme": "Téma",
+      "themes": {
+        "system": "Rendszer",
+        "light": "Világos",
+        "dark": "Sötét"
+      }
+    },
+    "consent": {
+      "title": "AI-hozzájárulás",
+      "given": "Megadva: {{date}}",
+      "note": "Enélkül nem tudunk leletet fogadni és kérdésre válaszolni. A méréseid és a naplóid mennek tovább.",
+      "none": "Nincs megadva. Az AI most semmit nem kap az adataidból.",
+      "read": "Mihez járultam hozzá?",
+      "give": "Elolvasom és megadom",
+      "withdraw": "Visszavonás",
+      "withdrawn": "Hozzájárulás visszavonva.",
+      "ask": {
+        "title": "Visszavonod a hozzájárulásodat?",
+        "text": "Az AI ezután semmit nem kap az adataidból: nem tudsz leletet feltölteni és kérdezni. Ami eddig elkészült, megmarad, és bármikor újra engedélyezheted."
+      }
+    },
+    "usage": {
+      "title": "AI-használat ebben a hónapban",
+      "purpose": "Mire",
+      "count": "Alkalom",
+      "tokens": "Token",
+      "purposes": {
+        "questions": "Kérdések",
+        "documents": "Leletek feldolgozása",
+        "explanations": "Magyarázatok",
+        "search": "Keresés"
+      },
+      "today": "Mai kérdéseid: {{count}}, a napi keret {{limit}}.",
+      "note": "A token a feldolgozott szöveg mértékegysége.",
+      "error": {
+        "title": "Nem sikerült betölteni a használatot",
+        "text": "Próbáld újra egy kicsit később."
+      }
+    },
+    "account": {
+      "title": "Fiók"
     }
   }
 }

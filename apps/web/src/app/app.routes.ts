@@ -1,37 +1,5 @@
 import type { Route } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
-import { PRIMARY_NAV, SECONDARY_NAV } from './core/layout/navigation';
-
-/** Destinations whose phase has not come yet. */
-const comingSoonRoutes: Route[] = [...PRIMARY_NAV, ...SECONDARY_NAV]
-  .filter(
-    (item) =>
-      ![
-        'overview',
-        'documents',
-        'search',
-        'labs',
-        'timeline',
-        'profile',
-        'consult',
-        'measurements',
-        'devices',
-        'insights',
-        'reminders',
-        'symptoms',
-        'visit',
-        'photos',
-        'rehab',
-      ].includes(item.id),
-  )
-  .map((item) => ({
-    path: item.path.slice(1),
-    data: { titleKey: item.labelKey, navId: item.id },
-    loadComponent: () =>
-      import('./features/coming-soon/coming-soon.page').then(
-        (m) => m.ComingSoonPage,
-      ),
-  }));
 
 export const appRoutes: Route[] = [
   {
@@ -182,7 +150,14 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./features/rehab/rehab.page').then((m) => m.RehabPage),
       },
-      ...comingSoonRoutes,
+      {
+        path: 'settings',
+        data: { titleKey: 'nav.settings' },
+        loadComponent: () =>
+          import('./features/settings/settings.page').then(
+            (m) => m.SettingsPage,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

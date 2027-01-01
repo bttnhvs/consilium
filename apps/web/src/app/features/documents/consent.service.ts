@@ -48,6 +48,19 @@ export class ConsentService {
     }
   }
 
+  /** The text again, without a question. */
+  async show(): Promise<void> {
+    try {
+      await this.ask({
+        ...(await this.api.aiProvider()),
+        outdated: false,
+        readOnly: true,
+      });
+    } catch (error) {
+      this.toasts.show(`errors.${toClientError(error).code}`);
+    }
+  }
+
   private async ask(data: ConsentData): Promise<boolean> {
     const accepted = await firstValueFrom(
       this.dialog

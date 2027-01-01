@@ -1,6 +1,7 @@
 import { computed, inject } from '@angular/core';
 import type {
   AiConsentDto,
+  Locale,
   LoginDto,
   RegisterDto,
   UserDto,
@@ -88,6 +89,16 @@ export const AuthStore = signalStore(
           try {
             const user = await api.setAiConsent(consent);
             patchState(store, { user });
+          } catch (error) {
+            throw toClientError(error);
+          }
+        },
+
+        /** Switches at once; rejects when it was not saved to the account. */
+        async setLocale(locale: Locale): Promise<void> {
+          language.use(locale);
+          try {
+            patchState(store, { user: await api.setLocale(locale) });
           } catch (error) {
             throw toClientError(error);
           }

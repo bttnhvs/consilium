@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   AiConsentDto,
+  Locale,
   LoginDto,
   RegisterDto,
   UserDto,
@@ -33,6 +34,12 @@ export class AuthApi {
   setAiConsent(consent: AiConsentDto): Promise<UserDto> {
     return firstValueFrom(
       this.http.put<UserDto>(`${API_BASE}/auth/ai-consent`, consent),
+    );
+  }
+
+  setLocale(locale: Locale): Promise<UserDto> {
+    return firstValueFrom(
+      this.http.put<UserDto>(`${API_BASE}/auth/locale`, { locale }),
     );
   }
 

@@ -1,0 +1,162 @@
+<div class="screen">
+  <header class="screen-head">
+    <h1 tabindex="-1">{{ 'nav.settings' | transloco }}</h1>
+    <p>{{ 'settings.lead' | transloco }}</p>
+  </header>
+
+  <div class="two-col">
+    <div class="stack">
+      <section class="panel panel-pad block" aria-labelledby="look-title">
+        <h2 class="section-title" id="look-title">
+          {{ 'settings.look.title' | transloco }}
+        </h2>
+        <div class="choice">
+          <h3 id="language-label">
+            {{ 'settings.look.language' | transloco }}
+          </h3>
+          <div
+            class="segmented wide"
+            role="group"
+            aria-labelledby="language-label"
+          >
+            @for (locale of locales; track locale) {
+              <button
+                type="button"
+                [lang]="locale"
+                [attr.aria-pressed]="language.locale() === locale"
+                [disabled]="busy()"
+                (click)="setLocale(locale)"
+              >
+                {{ 'languages.' + locale | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="choice">
+          <h3 id="theme-label">{{ 'settings.look.theme' | transloco }}</h3>
+          <div
+            class="segmented wide"
+            role="group"
+            aria-labelledby="theme-label"
+          >
+            @for (option of themes; track option) {
+              <button
+                type="button"
+                [attr.aria-pressed]="theme.preference() === option"
+                (click)="theme.use(option)"
+              >
+                {{ 'settings.look.themes.' + option | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-pad block" aria-labelledby="consent-heading">
+        <h2 class="section-title" id="consent-heading">
+          {{ 'settings.consent.title' | transloco }}
+        </h2>
+        @if (auth.user()?.aiConsentAt; as since) {
+          <p class="given">
+            <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+            {{
+              'settings.consent.given'
+                | transloco: { date: (since | huDate: 'long') }
+            }}
+          </p>
+          <p class="small muted">{{ 'settings.consent.note' | transloco }}</p>
+          <div class="row">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              [disabled]="busy()"
+              (click)="withdraw()"
+            >
+              {{ 'settings.consent.withdraw' | transloco }}
+            </button>
+            <button
+              class="btn btn-quiet btn-sm"
+              type="button"
+              (click)="consent.show()"
+            >
+              {{ 'settings.consent.read' | transloco }}
+            </button>
+          </div>
+        } @else {
+          <p>{{ 'settings.consent.none' | transloco }}</p>
+          <div class="row">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="consent.ensure()"
+            >
+              {{ 'settings.consent.give' | transloco }}
+            </button>
+          </div>
+        }
+      </section>
+
+      <section class="panel panel-pad block" aria-labelledby="usage-title">
+        <h2 class="section-title" id="usage-title">
+          {{ 'settings.usage.title' | transloco }}
+        </h2>
+        @if (store.status() === 'error') {
+          <hh-error-state
+            [heading]="'settings.usage.error.title' | transloco"
+            [text]="'settings.usage.error.text' | transloco"
+            (retry)="store.load()"
+          />
+        } @else if (store.data(); as usage) {
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'settings.usage.purpose' | transloco }}</th>
+                <th scope="col">{{ 'settings.usage.count' | transloco }}</th>
+                <th scope="col">{{ 'settings.usage.tokens' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of usage.items; track item.purpose) {
+                <tr>
+                  <th scope="row">
+                    {{ 'settings.usage.purposes.' + item.purpose | transloco }}
+                  </th>
+                  <td>{{ item.count | huNumber }}</td>
+                  <td>{{ item.tokens | huNumber }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small muted">
+            {{
+              'settings.usage.today'
+                | transloco
+                  : { count: usage.questionsToday, limit: usage.dailyLimit }
+            }}
+            {{ 'settings.usage.note' | transloco }}
+          </p>
+        } @else {
+          <hh-skeleton [blocks]="skeleton" />
+        }
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel panel-pad block" aria-labelledby="account-title">
+        <h2 class="section-title" id="account-title">
+          {{ 'settings.account.title' | transloco }}
+        </h2>
+        <p class="email">{{ auth.user()?.email }}</p>
+        <div class="row">
+          <button
+            class="btn btn-secondary btn-sm"
+            type="button"
+            (click)="logout()"
+          >
+            {{ 'auth.logout' | transloco }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

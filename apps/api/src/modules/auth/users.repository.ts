@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AI_CONSENT_VERSION, type AiProvider } from '@consilium/shared';
+import {
+  AI_CONSENT_VERSION,
+  type AiProvider,
+  type Locale,
+} from '@consilium/shared';
 import { eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../../db/database.module';
 import { type NewUserRow, type UserRow, users } from '../../db/schema';
@@ -46,14 +50,24 @@ export class UsersRepository {
     userId: string,
     consent: { at: Date; provider: AiProvider } | null,
   ): Promise<UserRow> {
+    return this.update(userId, {
+      aiConsentAt: consent?.at ?? null,
+      aiConsentProvider: consent?.provider ?? null,
+      aiConsentVersion: consent ? AI_CONSENT_VERSION : null,
+    });
+  }
+
+  setLocale(userId: string, locale: Locale): Promise<UserRow> {
+    return this.update(userId, { locale });
+  }
+
+  private async update(
+    userId: string,
+    values: Partial<NewUserRow>,
+  ): Promise<UserRow> {
     const [row] = await this.db
       .update(users)
-      .set({
-        aiConsentAt: consent?.at ?? null,
-        aiConsentProvider: consent?.provider ?? null,
-        aiConsentVersion: consent ? AI_CONSENT_VERSION : null,
-        updatedAt: new Date(),
-      })
+      .set({ ...values, updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     if (!row) {

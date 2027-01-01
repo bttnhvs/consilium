@@ -123,7 +123,3 @@ export const SECONDARY_NAV: readonly NavItem[] = [
     icon: LucideSettings,
   },
 ];
-
-export function findNavItem(id: string): NavItem | undefined {
-  return [...PRIMARY_NAV, ...SECONDARY_NAV].find((item) => item.id === id);
-}

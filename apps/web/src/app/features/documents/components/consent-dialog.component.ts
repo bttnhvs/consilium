@@ -7,6 +7,8 @@ import { LucideInfo, LucideShieldCheck } from '@lucide/angular';
 export interface ConsentData extends AiProviderDto {
   /** The user agreed to an older text: say what is new. */
   outdated: boolean;
+  /** Opened from the settings: only to read it again. */
+  readOnly?: boolean;
 }
 
 /**
@@ -37,16 +39,21 @@ export interface ConsentData extends AiProviderDto {
       <p class="muted">{{ 'documents.consent.body3' | transloco }}</p>
       <div class="actions">
         <button class="btn btn-secondary" type="button" (click)="close(false)">
-          {{ 'documents.consent.decline' | transloco }}
+          {{
+            (data.readOnly ? 'shell.close' : 'documents.consent.decline')
+              | transloco
+          }}
         </button>
-        <button
-          class="btn btn-primary"
-          type="button"
-          cdkFocusInitial
-          (click)="close(true)"
-        >
-          {{ 'documents.consent.accept' | transloco }}
-        </button>
+        @if (!data.readOnly) {
+          <button
+            class="btn btn-primary"
+            type="button"
+            cdkFocusInitial
+            (click)="close(true)"
+          >
+            {{ 'documents.consent.accept' | transloco }}
+          </button>
+        }
       </div>
     </div>
   `,

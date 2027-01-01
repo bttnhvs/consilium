@@ -13,6 +13,8 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   type AiConsentDto,
   aiConsentSchema,
+  type LocaleInput,
+  localeInputSchema,
   type LoginDto,
   loginSchema,
   type RegisterDto,
@@ -73,6 +75,14 @@ export class AuthController {
   @Get('me')
   me(@CurrentAuth() auth: RequestAuth): UserDto {
     return auth.user;
+  }
+
+  @Put('locale')
+  setLocale(
+    @CurrentAuth() auth: RequestAuth,
+    @Body(new ZodValidationPipe(localeInputSchema)) { locale }: LocaleInput,
+  ): Promise<UserDto> {
+    return this.auth.setLocale(auth.user.id, locale);
   }
 
   /** docs/ux/01-user-flows.md, Flow 1 step 2. Withdrawable at any time. */

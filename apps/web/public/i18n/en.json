@@ -139,10 +139,6 @@
       "action": "Write an entry"
     }
   },
-  "comingSoon": {
-    "text": "This page is built in a later development phase.",
-    "back": "Back to the overview"
-  },
   "states": {
     "loading": "Loading…",
     "retry": "Try again",
@@ -1332,6 +1328,54 @@
       "instructions": "How? (optional)",
       "save": "Save",
       "end": "Take off the plan"
+    }
+  },
+  "settings": {
+    "lead": "Appearance, privacy and your data.",
+    "look": {
+      "title": "Appearance",
+      "language": "Language",
+      "theme": "Theme",
+      "themes": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "consent": {
+      "title": "AI consent",
+      "given": "Given: {{date}}",
+      "note": "Without it we cannot accept documents or answer questions. Your measurements and diaries carry on.",
+      "none": "Not given. The AI receives none of your data now.",
+      "read": "What did I agree to?",
+      "give": "Read and agree",
+      "withdraw": "Withdraw",
+      "withdrawn": "Consent withdrawn.",
+      "ask": {
+        "title": "Withdraw your consent?",
+        "text": "From then on the AI receives none of your data: you cannot upload documents or ask questions. What was made so far stays, and you can agree again at any time."
+      }
+    },
+    "usage": {
+      "title": "AI usage this month",
+      "purpose": "Used for",
+      "count": "Times",
+      "tokens": "Tokens",
+      "purposes": {
+        "questions": "Questions",
+        "documents": "Reading documents",
+        "explanations": "Explanations",
+        "search": "Search"
+      },
+      "today": "Questions asked today: {{count}} of {{limit}}.",
+      "note": "Tokens measure the amount of text processed.",
+      "error": {
+        "title": "The usage could not be loaded",
+        "text": "Try again a little later."
+      }
+    },
+    "account": {
+      "title": "Account"
     }
   }
 }
