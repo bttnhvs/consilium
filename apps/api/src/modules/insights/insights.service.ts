@@ -6,20 +6,36 @@ import type {
   InsightsDto,
   LabInsightData,
 } from '@consilium/shared';
+import { Clock } from '../../common/clock';
+import { addDays } from '../../common/dates';
 import { found } from '../../common/errors/found';
 import { LabsRepository } from '../labs/labs.repository';
+import { dayOf } from '../conversations/day';
+import { MeasurementsService } from '../measurements/measurements.service';
+import { RemindersRepository } from '../reminders/reminders.repository';
 import { compareLabs } from './compare-labs';
+import { digestKinds, digestOf, lastWeek, weekBounds } from './digest';
 import { InsightsRepository } from './insights.repository';
+
+const DUE_DAYS = 30;
 
 @Injectable()
 export class InsightsService {
   constructor(
     private readonly repository: InsightsRepository,
     private readonly labs: LabsRepository,
+    private readonly reminders: RemindersRepository,
+    private readonly measurements: MeasurementsService,
+    private readonly clock: Clock,
   ) {}
 
   async list(userId: string): Promise<InsightsDto> {
-    const rows = await this.repository.list(userId);
+    const today = dayOf(this.clock.now());
+    const [rows, due] = await Promise.all([
+      this.repository.list(userId),
+      this.reminders.dueUntil(userId, addDays(today, DUE_DAYS)),
+    ]);
+    const { from } = lastWeek(today);
     return {
       items: rows.flatMap(
         ({ insight, title, date, institution }): InsightDto[] => {
@@ -31,7 +47,8 @@ export class InsightsService {
           };
           if (kind === 'digest') {
             const data = insight.data as DigestData;
-            return [{ ...base, kind, ...data }];
+            const fresh = data.from === from;
+            return [{ ...base, kind, ...data, due: fresh ? due : [] }];
           }
           if (!documentId || title === null) return [];
           return [
@@ -48,6 +65,46 @@ export class InsightsService {
         },
       ),
     };
+  }
+
+  /**
+   * Last week of everyone who measured something. Runs on Monday morning and
+   * at every start, so a week is not lost when the machine was off; a second
+   * run only refreshes the numbers.
+   */
+  async makeDigests(): Promise<number> {
+    const week = lastWeek(dayOf(this.clock.now()));
+    const bounds = weekBounds(week.from);
+    const users = await this.measurements.usersMeasured(
+      bounds.start,
+      bounds.end,
+    );
+    for (const userId of users) await this.makeDigest(userId, week, bounds);
+    return users.length;
+  }
+
+  private async makeDigest(
+    userId: string,
+    week: { from: string; to: string },
+    { before, start, end }: ReturnType<typeof weekBounds>,
+  ): Promise<void> {
+    const kinds = await Promise.all(
+      digestKinds.map(async (kind) =>
+        digestOf(
+          kind,
+          await this.measurements.readings(userId, kind, start, end),
+          await this.measurements.readings(userId, kind, before, start),
+        ),
+      ),
+    );
+    const readings = kinds.filter((kind) => kind !== null);
+    if (readings.length === 0) return;
+    await this.repository.save(userId, {
+      kind: 'digest',
+      dedupeKey: `week:${week.from}`,
+      documentId: null,
+      data: { ...week, readings },
+    });
   }
 
   async setStatus(

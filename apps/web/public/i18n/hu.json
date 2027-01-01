@@ -1015,6 +1015,19 @@
     "error": {
       "title": "Nem sikerült betölteni az észrevételeket",
       "text": "Ellenőrizd az internetkapcsolatot, majd próbáld újra."
+    },
+    "digest": {
+      "title": "A múlt heted",
+      "openMeasurements": "Mérések megnyitása",
+      "blood_pressure": "Vérnyomás átlaga",
+      "weight": "Testsúly átlaga",
+      "before": "az előző héten {{value}}",
+      "noBefore": "az előző héten nem volt mérés",
+      "veryHigh": "Nagyon magas vérnyomás",
+      "veryHighCount": "{{count}} mérés",
+      "noVeryHigh": "nem volt",
+      "ofCount": "{{count}} vérnyomásmérésből",
+      "due": "Esedékes"
     }
   },
   "reminders": {

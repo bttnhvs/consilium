@@ -13,6 +13,7 @@ import { JOB_QUEUE, QUEUES } from '../providers/queue/queue.module';
 import { DocumentChunksRepository } from '../modules/documents/document-chunks.repository';
 import { DocumentQueue } from '../modules/documents/documents.service';
 import { EmbeddingService } from '../providers/embedding/embedding.service';
+import { TIME_ZONE } from '../modules/conversations/day';
 import { InsightsModule } from '../modules/insights/insights.module';
 import { InsightsService } from '../modules/insights/insights.service';
 import { LabsBuilder } from '../modules/labs/labs-builder';
@@ -23,8 +24,10 @@ import { UsersRepository } from '../modules/auth/users.repository';
 import { ModelExtraction, ModelTranscription } from './model-steps';
 import { ExtractionStep, TranscriptionStep } from './steps';
 
+const MONDAY_MORNING = '0 6 * * 1';
+
 /**
- * Consumes document.process and document.index jobs. Runs inside the API process locally
+ * Consumes the background jobs. Runs inside the API process locally
  * (WORKER_MODE=inline) or in the separate worker entry point.
  */
 @Injectable()
@@ -72,6 +75,14 @@ export class DocumentWorker implements OnApplicationBootstrap {
         if (job) await this.insights.refreshLabs(job.data.userId);
       },
     );
+    const digest = QUEUES.weeklyDigest.name;
+    await this.boss.work(digest, { batchSize: 1 }, async () => {
+      const users = await this.insights.makeDigests();
+      this.logger.log({ users }, 'Weekly digests made');
+    });
+    await this.boss.schedule(digest, MONDAY_MORNING, null, { tz: TIME_ZONE });
+    // Catches up when nothing ran on Monday morning.
+    await this.boss.send(digest, null, { singletonKey: 'start' });
     this.logger.log({ queue: name }, 'Document worker started');
     await this.enqueueMissing();
     await this.labs.rebuildOutdated();

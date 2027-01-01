@@ -52,8 +52,6 @@ export interface DigestData {
   from: string;
   to: string;
   readings: DigestKind[];
-  /** Reminders due within 30 days when the digest was made. */
-  due: { title: string; dueOn: string }[];
 }
 
 interface InsightBase {
@@ -72,6 +70,8 @@ export interface LabInsightDto extends InsightBase, LabInsightData {
 
 export interface DigestInsightDto extends InsightBase, DigestData {
   kind: 'digest';
+  /** Open reminders of the next 30 days; only with last week's digest. */
+  due: { title: string; dueOn: string }[];
 }
 
 export type InsightDto = LabInsightDto | DigestInsightDto;

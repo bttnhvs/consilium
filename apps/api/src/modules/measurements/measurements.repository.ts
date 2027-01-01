@@ -37,6 +37,21 @@ type Writer = Pick<Database, 'insert' | 'select'>;
 export class MeasurementsRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
 
+  /** Across users: for background jobs, never for a request. */
+  async usersMeasured(from: Date, to: Date): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ userId: measurements.userId })
+      .from(measurements)
+      .where(
+        and(
+          isNotNull(measurements.value),
+          gte(measurements.measuredAt, from),
+          lte(measurements.measuredAt, to),
+        ),
+      );
+    return rows.map(({ userId }) => userId);
+  }
+
   /**
    * Whole readings (all their rows) that have the metric and were measured
    * in the period; with `storedBy` only what was known at that time.

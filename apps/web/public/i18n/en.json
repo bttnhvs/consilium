@@ -1015,6 +1015,19 @@
     "error": {
       "title": "Could not load the insights",
       "text": "Check your internet connection, then try again."
+    },
+    "digest": {
+      "title": "Your last week",
+      "openMeasurements": "Open measurements",
+      "blood_pressure": "Average blood pressure",
+      "weight": "Average weight",
+      "before": "the week before: {{value}}",
+      "noBefore": "no reading the week before",
+      "veryHigh": "Very high blood pressure",
+      "veryHighCount": "{{count}} readings",
+      "noVeryHigh": "none",
+      "ofCount": "of {{count}} readings",
+      "due": "Coming up"
     }
   },
   "reminders": {

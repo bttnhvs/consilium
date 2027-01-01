@@ -27,6 +27,13 @@ export const QUEUES = {
     retryDelay: 15,
     retryBackoff: true,
   },
+  /** Last week's readings in one insight (docs/ARCHITECTURE.md). */
+  weeklyDigest: {
+    name: 'digest.weekly',
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+  },
   /** Fills in missing vectors; patient, because it waits for a free quota. */
   documentIndex: {
     name: 'document.index',

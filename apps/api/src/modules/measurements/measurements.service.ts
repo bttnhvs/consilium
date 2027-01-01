@@ -99,6 +99,11 @@ export class MeasurementsService {
     );
   }
 
+  /** Everyone with a reading in the period; for background jobs only. */
+  usersMeasured(from: Date, to: Date): Promise<string[]> {
+    return this.repository.usersMeasured(from, to);
+  }
+
   /**
    * What an agent answers from, and later the source shown with the answer:
    * the same readings, except the ones deleted since.

@@ -10,6 +10,7 @@ import { HuDatePipe } from '../../shared/ui/format/hu-date.pipe';
 import { EmptyStateComponent } from '../../shared/ui/states/empty-state.component';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { DigestInsightComponent } from './digest-insight.component';
 import { InsightText } from './insight-text.service';
 import { InsightsStore } from './insights.store';
 import { LabInsightComponent } from './lab-insight.component';
@@ -23,6 +24,7 @@ import { LabInsightComponent } from './lab-insight.component';
     EmptyStateComponent,
     ErrorStateComponent,
     SkeletonComponent,
+    DigestInsightComponent,
     LabInsightComponent,
     LucideChevronDown,
     LucideInfo,

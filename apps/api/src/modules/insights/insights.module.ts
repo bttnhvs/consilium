@@ -14,9 +14,12 @@ import {
   insightPatchSchema,
   type InsightsDto,
 } from '@consilium/shared';
+import { Clock } from '../../common/clock';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
 import type { RequestAuth } from '../auth/auth.types';
 import { CurrentAuth } from '../auth/current-auth.decorator';
+import { MeasurementsModule } from '../measurements/measurements.module';
+import { RemindersModule } from '../reminders/reminders.module';
 import { LabsModule } from '../labs/labs.module';
 import { InsightsRepository } from './insights.repository';
 import { InsightsService } from './insights.service';
@@ -42,9 +45,9 @@ export class InsightsController {
 }
 
 @Module({
-  imports: [LabsModule],
+  imports: [LabsModule, MeasurementsModule, RemindersModule],
   controllers: [InsightsController],
-  providers: [InsightsService, InsightsRepository],
-  exports: [InsightsService, InsightsRepository],
+  providers: [InsightsService, InsightsRepository, Clock],
+  exports: [InsightsService],
 })
 export class InsightsModule {}

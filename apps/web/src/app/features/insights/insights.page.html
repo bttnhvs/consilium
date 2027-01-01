@@ -24,6 +24,11 @@
                 [insight]="item"
                 (hide)="store.setStatus(item.id, 'dismissed')"
               />
+            } @else {
+              <hh-digest-insight
+                [insight]="item"
+                (hide)="store.setStatus(item.id, 'dismissed')"
+              />
             }
           }
         </div>
@@ -52,6 +57,13 @@
                     <span class="small muted">{{
                       item.documentDate | huDate
                     }}</span>
+                  </span>
+                } @else {
+                  <span class="item">
+                    <b>{{ 'insights.digest.title' | transloco }}</b>
+                    <span class="small muted"
+                      >{{ item.from | huDate }} – {{ item.to | huDate }}</span
+                    >
                   </span>
                 }
                 <button

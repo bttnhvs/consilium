@@ -1,5 +1,5 @@
 /** The daily limit follows the calendar of the users, not of the server. */
-const TIME_ZONE = 'Europe/Budapest';
+export const TIME_ZONE = 'Europe/Budapest';
 
 const format = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE,
