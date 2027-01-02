@@ -183,6 +183,15 @@ describe('LlmService.agent', () => {
       text: 'fix it',
     });
   });
+
+  it('asks again when a letter is broken and never hides the gap', async () => {
+    const broken = { ...answer, markdown: 'Ferritin 9 \u0095g/l' };
+    const { service, requests } = scripted([{ output: broken }]);
+    const result = await service.agent(agentCall());
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.turns?.at(-1)).toMatchObject({ kind: 'user' });
+    expect(result.markdown).toBe('Ferritin 9 \u{fffd}g/l');
+  });
 });
 
 describe('FakeProvider', () => {

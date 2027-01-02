@@ -3,6 +3,7 @@ import { type $ZodType, type output, safeParse } from 'zod/v4/core';
 import { Clock } from '../../common/clock';
 import { APP_CONFIG, type AppConfig } from '../../config/config.module';
 import { AgentRunsRepository } from './agent-runs.repository';
+import { BROKEN_PROBLEM, hasBroken, markBroken } from './broken-text';
 import {
   type Effort,
   type LlmContent,
@@ -95,7 +96,11 @@ export class LlmService {
       turns.push({ kind: 'model', raw: response.raw });
       if (answer) {
         const problem =
-          repaired || !inTime() ? null : await call.check(answer.data);
+          repaired || !inTime()
+            ? null
+            : hasBroken(answer.data)
+              ? BROKEN_PROBLEM
+              : await call.check(answer.data);
         if (!problem) {
           return answer.data;
         }
@@ -151,7 +156,7 @@ export class LlmService {
         return { response, answer: null };
       }
       // Never trust the vendor's schema support: validate every answer.
-      const parsed = safeParse(call.schema, response.output);
+      const parsed = safeParse(call.schema, markBroken(response.output));
       if (!parsed.success) {
         throw new LlmUnavailableError('output does not match the schema');
       }

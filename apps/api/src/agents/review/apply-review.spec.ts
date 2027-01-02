@@ -78,16 +78,17 @@ it('rewords and removes exactly what was reported', () => {
   expect(changes.map(({ action }) => action)).toEqual(['reworded', 'removed']);
 });
 
-it.each(['Szedj be vasat.', 'A ferritin 12 µg/l.'])(
-  'removes the statement when the new wording is no better: %s',
-  (text) => {
-    const { answer: result, changes } = applyReview(answer, {
-      issues: [issue('F1', text)],
-    });
-    expect(result.body.findings).toHaveLength(1);
-    expect(changes).toEqual([{ rule: 'diagnosis', action: 'removed' }]);
-  },
-);
+it.each([
+  'Szedj be vasat.',
+  'A ferritin 12 µg/l.',
+  'A ferritin 11 \u{fffd}g/l.',
+])('removes the statement when the new wording is no better: %s', (text) => {
+  const { answer: result, changes } = applyReview(answer, {
+    issues: [issue('F1', text)],
+  });
+  expect(result.body.findings).toHaveLength(1);
+  expect(changes).toEqual([{ rule: 'diagnosis', action: 'removed' }]);
+});
 
 it('does not count a new wording that is the old one', () => {
   const item = reviewItems(answer).find(({ kind }) => kind === 'finding');

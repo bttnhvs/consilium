@@ -7,6 +7,7 @@ import {
 } from '@consilium/shared';
 import * as z from 'zod/mini';
 import { unitsAreKept, valuesAreQuoted } from '../answer/measured-values';
+import { hasBroken } from '../../providers/llm/broken-text';
 import { hasMedicationAdvice } from '../safety/medication-advice';
 
 export const reviewSchema = z.object({
@@ -110,7 +111,8 @@ function reworded(item: ReviewItem, issue: Issue): ReviewItem | null {
   }
   const next = `${title ?? ''} ${text}`;
   const before = `${item.title ?? ''} ${item.text}`;
-  return hasMedicationAdvice(next) ||
+  return hasBroken(next) ||
+    hasMedicationAdvice(next) ||
     !valuesAreQuoted(next, [before]) ||
     !unitsAreKept(next, before)
     ? null
