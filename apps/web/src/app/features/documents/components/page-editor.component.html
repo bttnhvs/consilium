@@ -1,0 +1,124 @@
+<hh-drawer-frame
+  [heading]="'documents.pages.page' | transloco: { n: data.pageNo }"
+>
+  <div class="bar">
+    @if (!unreadable()) {
+      <button class="btn btn-secondary btn-sm" type="button" (click)="turn()">
+        <svg lucideRotateCw [size]="16" aria-hidden="true"></svg>
+        {{ 'documents.pages.edit.turn' | transloco }}
+      </button>
+      <button
+        class="btn btn-secondary btn-sm"
+        type="button"
+        [attr.aria-pressed]="zoomed()"
+        (click)="zoomed.set(!zoomed())"
+      >
+        <svg lucideZoomIn [size]="16" aria-hidden="true"></svg>
+        {{ 'documents.pages.edit.zoom' | transloco }}
+      </button>
+    }
+    <button
+      class="btn btn-secondary btn-sm"
+      type="button"
+      (click)="camera.click()"
+    >
+      <svg lucideCamera [size]="16" aria-hidden="true"></svg>
+      {{ 'documents.pages.edit.retake' | transloco }}
+    </button>
+    <input
+      #camera
+      class="sr-only"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="retake($event)"
+    />
+  </div>
+
+  @if (unreadable()) {
+    <div class="unreadable">
+      <svg lucideImage aria-hidden="true"></svg>
+      <p>{{ 'documents.pages.edit.unreadable' | transloco }}</p>
+    </div>
+  } @else {
+    <div
+      [class.zoom]="zoomed()"
+      [attr.tabindex]="zoomed() ? 0 : null"
+      [attr.role]="zoomed() ? 'region' : null"
+      [attr.aria-label]="
+        zoomed() ? ('documents.pages.edit.zoomed' | transloco) : null
+      "
+    >
+      <div #stage class="stage" [style.--ratio]="ratio() ?? 0.75">
+        <div class="picture">
+          <img
+            [src]="url()"
+            [alt]="'documents.pages.page' | transloco: { n: data.pageNo }"
+            [attr.data-turns]="edit().turns"
+            (load)="loaded($event)"
+            (error)="unreadable.set(true)"
+          />
+        </div>
+        @if (ratio() !== null && !zoomed()) {
+          <div class="shade"><i [style.inset]="frame()"></i></div>
+          <div class="frame" [style.inset]="frame()">
+            @for (corner of corners; track corner) {
+              <button
+                type="button"
+                [class]="'corner ' + corner"
+                [attr.aria-label]="
+                  'documents.pages.edit.corners.' + corner | transloco
+                "
+                (pointerdown)="grab($event, corner, stage)"
+                (pointermove)="drag($event, corner, stage)"
+                (lostpointercapture)="release()"
+                (keydown)="nudge($event, corner)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <p class="small muted hint">
+      {{
+        (zoomed()
+          ? 'documents.pages.edit.zoomHint'
+          : 'documents.pages.edit.cropHint'
+        ) | transloco
+      }}
+    </p>
+    <!-- Always takes its place: a sheet that grows would move the picture
+         under the finger in the middle of a drag. -->
+    <button
+      class="btn btn-quiet btn-sm"
+      type="button"
+      [style.visibility]="cropped() && !zoomed() ? 'visible' : 'hidden'"
+      (click)="useWhole()"
+    >
+      {{ 'documents.pages.edit.whole' | transloco }}
+    </button>
+  }
+
+  <footer drawerFoot>
+    @if (unreadable() && !retaken()) {
+      <button class="btn btn-primary" type="button" (click)="ref.close()">
+        {{ 'shell.close' | transloco }}
+      </button>
+    } @else {
+      <button class="btn btn-quiet" type="button" (click)="ref.close()">
+        {{ 'documents.pages.cancel' | transloco }}
+      </button>
+      <button
+        class="btn btn-primary"
+        type="button"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving()"
+        (click)="save()"
+      >
+        {{ 'documents.pages.edit.done' | transloco }}
+      </button>
+    }
+  </footer>
+</hh-drawer-frame>

@@ -1,7 +1,7 @@
 /* docs/ux/prototype/src/app.css: .drawer */
 :host {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   max-height: inherit;
   color: var(--hh-ink);

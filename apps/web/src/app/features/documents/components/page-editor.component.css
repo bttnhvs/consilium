@@ -1,0 +1,161 @@
+/* docs/ux/prototype/src/app.css: photographed pages before the upload */
+:host {
+  display: block;
+  height: 100%;
+  max-height: inherit;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bar .btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.bar [aria-pressed='true'] {
+  border-color: var(--hh-accent);
+  background: var(--hh-accent-soft);
+}
+
+/* Room around the picture, so a corner at its edge can still be caught. */
+.stage {
+  position: relative;
+  width: min(100% - 32px, 48dvh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin: 24px auto 20px;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.picture img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  max-width: none;
+  height: 100cqh;
+  transform: translate(-50%, -50%);
+}
+
+.picture img[data-turns='1'],
+.picture img[data-turns='3'] {
+  width: 100cqh;
+  height: 100cqw;
+}
+
+.picture img[data-turns='1'] {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.picture img[data-turns='2'] {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.picture img[data-turns='3'] {
+  transform: translate(-50%, -50%) rotate(270deg);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shade i {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax var(--hh-scrim);
+}
+
+.frame {
+  position: absolute;
+  outline: 2px solid var(--hh-accent);
+  box-shadow: 0 0 0 2px var(--hh-surface);
+}
+
+.corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.corner::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 3px solid var(--hh-surface);
+  border-radius: 50%;
+  background: var(--hh-accent);
+  box-shadow: 0 0 0 1px var(--hh-accent);
+}
+
+.lt,
+.rt {
+  top: -22px;
+}
+
+.lb,
+.rb {
+  bottom: -22px;
+}
+
+.lt,
+.lb {
+  left: -22px;
+}
+
+.rt,
+.rb {
+  right: -22px;
+}
+
+.zoom {
+  height: 48dvh;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius-sm);
+}
+
+.zoom .stage {
+  width: 250%;
+  margin: 0;
+}
+
+.hint {
+  margin: 12px 0;
+}
+
+.unreadable {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 32px 16px;
+  border: 1px dashed var(--hh-line-strong);
+  border-radius: var(--hh-radius-md);
+  color: var(--hh-ink-2);
+  text-align: center;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hh-line);
+}

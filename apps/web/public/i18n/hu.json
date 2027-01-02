@@ -249,7 +249,7 @@
     },
     "pages": {
       "title": "Oldalak áttekintése",
-      "lead": "Ellenőrizd a sorrendet: a fotókból egy dokumentum lesz, ebben a sorrendben.",
+      "lead": "A fotókból egy dokumentum lesz, ebben a sorrendben. Egy oldalra koppintva kivághatod, elforgathatod vagy újrafotózhatod.",
       "page": "{{n}}. oldal",
       "moveUp": "{{n}}. oldal feljebb",
       "moveDown": "{{n}}. oldal lejjebb",
@@ -257,7 +257,26 @@
       "addPhoto": "Újabb oldal fotózása",
       "addFile": "Oldal hozzáadása fájlból",
       "upload": "Feltöltés {{count}} oldalként",
-      "cancel": "Mégse"
+      "cancel": "Mégse",
+      "open": "{{n}}. oldal szerkesztése",
+      "edit": {
+        "turn": "Forgatás",
+        "zoom": "Nagyítás",
+        "zoomed": "Nagyított oldal",
+        "retake": "Újrafotózás",
+        "cropHint": "Húzd a sarkokat a lap széléhez. Ami kívül esik, nem töltődik fel.",
+        "zoomHint": "Görgetve nézd meg, olvasható-e az írás.",
+        "whole": "Mégis a teljes kép kell",
+        "unreadable": "Ezt a képformátumot a böngésződ nem tudja megmutatni. A kép egészben töltődik fel, és utána kiolvassuk.",
+        "done": "Kész",
+        "failed": "Nem sikerült módosítani a képet. Próbáld újra, vagy fotózd le még egyszer.",
+        "corners": {
+          "lt": "Bal felső sarok, nyilakkal mozgatható",
+          "rt": "Jobb felső sarok, nyilakkal mozgatható",
+          "lb": "Bal alsó sarok, nyilakkal mozgatható",
+          "rb": "Jobb alsó sarok, nyilakkal mozgatható"
+        }
+      }
     },
     "consent": {
       "title": "Mielőtt az AI az adataiddal dolgozik",

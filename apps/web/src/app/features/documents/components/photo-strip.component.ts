@@ -2,11 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
-  inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -18,19 +17,17 @@ import {
   LucideTrash2,
 } from '@lucide/angular';
 
-interface PagePreview {
-  file: File;
-  /** Null for formats the browser cannot show (HEIC outside Safari). */
-  url: string | null;
-}
+import type { StagedPage } from '../page-edit';
 
-function canPreview(file: File): boolean {
-  return file.type === 'image/jpeg' || file.type === 'image/png';
+interface PagePreview {
+  id: number;
+  file: File;
+  url: string;
 }
 
 /**
  * Flow 2, step 3: review the photographed pages before anything is
- * uploaded: reorder, remove, add another page.
+ * uploaded: reorder, remove, add another page, or open one to change it.
  */
 @Component({
   selector: 'hh-photo-strip',
@@ -53,19 +50,30 @@ function canPreview(file: File): boolean {
       <ol class="pages">
         @for (
           page of previews();
-          track page.file;
+          track page.id;
           let i = $index;
           let last = $last
         ) {
           <li class="page">
-            <span class="thumb">
-              @if (page.url) {
-                <img [src]="page.url" alt="" />
+            <button
+              class="thumb"
+              type="button"
+              [attr.aria-label]="
+                'documents.pages.open' | transloco: { n: i + 1 }
+              "
+              (click)="opened.emit(i)"
+            >
+              @if (!unreadable().has(page.file)) {
+                <img
+                  [src]="page.url"
+                  alt=""
+                  (error)="onUnreadable(page.file)"
+                />
               } @else {
                 <svg lucideImage aria-hidden="true"></svg>
                 <span class="name">{{ page.file.name }}</span>
               }
-            </span>
+            </button>
             <span class="label">{{
               'documents.pages.page' | transloco: { n: i + 1 }
             }}</span>
@@ -181,21 +189,27 @@ function canPreview(file: File): boolean {
     }
     .thumb {
       aspect-ratio: 3 / 4;
-      border: 1px solid var(--hh-line-strong);
+      width: 100%;
+      border: 1px solid var(--hh-line-control);
       border-radius: var(--hh-radius-sm);
-      background: var(--hh-paper);
+      background: var(--hh-surface-2);
+      cursor: pointer;
       overflow: hidden;
       display: grid;
       place-items: center;
       align-content: center;
       gap: 6px;
-      color: var(--hh-ink-3);
+      color: var(--hh-ink-2);
       padding: 6px;
+    }
+    .thumb:hover {
+      border-color: var(--hh-accent);
     }
     .thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      min-height: 0;
+      object-fit: contain;
     }
     .name {
       font-size: var(--hh-text-xs);
@@ -233,7 +247,8 @@ function canPreview(file: File): boolean {
   `,
 })
 export class PhotoStripComponent {
-  readonly pages = input.required<readonly File[]>();
+  readonly pages = input.required<readonly StagedPage[]>();
+  readonly opened = output<number>();
   readonly moved = output<{ from: number; to: number }>();
   readonly removed = output<number>();
   readonly added = output<File[]>();
@@ -241,27 +256,25 @@ export class PhotoStripComponent {
   readonly cancelled = output();
 
   protected readonly previews = computed<PagePreview[]>(() =>
-    this.pages().map((file) => ({
+    this.pages().map(({ id, file }) => ({
+      id,
       file,
-      url: canPreview(file) ? URL.createObjectURL(file) : null,
+      url: URL.createObjectURL(file),
     })),
   );
+  /** Formats the browser cannot show (HEIC outside Safari). */
+  protected readonly unreadable = signal<ReadonlySet<File>>(new Set());
 
   constructor() {
     // Object URLs hold the image in memory until revoked.
-    let previous: PagePreview[] = [];
-    effect(() => {
+    effect((onCleanup) => {
       const current = this.previews();
-      for (const page of previous) {
-        if (page.url) URL.revokeObjectURL(page.url);
-      }
-      previous = current;
+      onCleanup(() => current.forEach(({ url }) => URL.revokeObjectURL(url)));
     });
-    inject(DestroyRef).onDestroy(() => {
-      for (const page of previous) {
-        if (page.url) URL.revokeObjectURL(page.url);
-      }
-    });
+  }
+
+  protected onUnreadable(file: File): void {
+    this.unreadable.update((files) => new Set([...files, file]));
   }
 
   protected onAdd(event: Event): void {

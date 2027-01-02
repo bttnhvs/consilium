@@ -34,7 +34,7 @@ Az MVP négy dolgot tud: dokumentumot befogad és megért, keres benne, mérési
 
 | Funkció | Mit jelent a gyakorlatban |
 | --- | --- |
-| Dokumentum feltöltés | PDF, JPG, PNG, HEIC; telefonról közvetlenül kamerával is. Több oldalas fotózott lelet egy dokumentummá fűzhető. |
+| Dokumentum feltöltés | PDF, JPG, PNG, HEIC; telefonról közvetlenül kamerával is. Több oldalas fotózott lelet egy dokumentummá fűzhető; az oldalak feltöltés előtt, a böngészőben kivághatók, elforgathatók és újrafotózhatók. |
 | Automatikus feldolgozás | Típus (labor, zárójelentés, képalkotó lelet, recept, beutaló, számla), dátum, intézmény, orvos, szakterület, diagnózisok, laborelemek kinyerése. |
 | Keresés | Szöveges és jelentés alapú keresés a befotózott dokumentumokban is; találat az oldalon kiemelve. |
 | Elemzés és tanácsok | Chat a dokumentumaidról és méréseidről, minden állítás mellett forrás. |

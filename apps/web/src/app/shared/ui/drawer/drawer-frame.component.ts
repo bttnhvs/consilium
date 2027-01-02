@@ -8,7 +8,10 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
 
-/** Title, close button and a scrolling body around the form of a drawer. */
+/**
+ * Title, close button and a scrolling body around the form of a drawer.
+ * An element marked `drawerFoot` stays in view below the body.
+ */
 @Component({
   selector: 'hh-drawer-frame',
   imports: [TranslocoPipe, LucideX],
@@ -26,6 +29,7 @@ import { LucideX } from '@lucide/angular';
       </button>
     </header>
     <div class="body"><ng-content /></div>
+    <ng-content select="[drawerFoot]" />
   `,
   styleUrl: './drawer.css',
 })

@@ -25,6 +25,7 @@
   @if (staged().length) {
     <hh-photo-strip
       [pages]="staged()"
+      (opened)="openPage($event)"
       (moved)="movePage($event)"
       (removed)="removePage($event)"
       (added)="onFiles($event)"

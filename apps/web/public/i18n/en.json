@@ -249,7 +249,7 @@
     },
     "pages": {
       "title": "Review pages",
-      "lead": "Check the order: the photos become one document, in this order.",
+      "lead": "The photos become one document, in this order. Tap a page to crop, turn or retake it.",
       "page": "Page {{n}}",
       "moveUp": "Move page {{n}} up",
       "moveDown": "Move page {{n}} down",
@@ -257,7 +257,26 @@
       "addPhoto": "Photograph another page",
       "addFile": "Add a page from a file",
       "upload": "Upload as {{count}} pages",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "open": "Edit page {{n}}",
+      "edit": {
+        "turn": "Turn",
+        "zoom": "Enlarge",
+        "zoomed": "Enlarged page",
+        "retake": "Retake",
+        "cropHint": "Drag the corners to the edges of the sheet. What falls outside is not uploaded.",
+        "zoomHint": "Scroll to see whether the writing can be read.",
+        "whole": "Use the whole picture",
+        "unreadable": "Your browser cannot show this picture format. The whole picture is uploaded and read after that.",
+        "done": "Done",
+        "failed": "The picture could not be changed. Try again, or take it once more.",
+        "corners": {
+          "lt": "Top left corner, move it with the arrow keys",
+          "rt": "Top right corner, move it with the arrow keys",
+          "lb": "Bottom left corner, move it with the arrow keys",
+          "rb": "Bottom right corner, move it with the arrow keys"
+        }
+      }
     },
     "consent": {
       "title": "Before the AI works with your data",
