@@ -12,6 +12,7 @@ import { LlmUnavailableError } from '../providers/llm/llm.types';
 import type { VerifiedCitation } from './answer/citations';
 import { CaseFiles } from './case-file';
 import { SafetyReviewer } from './review/safety-reviewer';
+import { withReferral } from './safety/medication-question';
 import { type Assignment, Router } from './router/router';
 import { type SpecialistRun, SpecialistRunner } from './specialist-runner';
 import { findSpecialist } from './specialists';
@@ -93,7 +94,11 @@ export class ConsultPipeline {
     if (!body.lead && !body.findings.length && !body.missing.length) {
       throw new LlmUnavailableError('nothing passed the safety review');
     }
-    return { ...answer, review: changes };
+    return {
+      ...answer,
+      body: withReferral(body, run.question, run.locale),
+      review: changes,
+    };
   }
 
   private async single(

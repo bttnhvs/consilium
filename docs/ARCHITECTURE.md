@@ -210,6 +210,8 @@ A szakértő kimenetét nem egy másik modell, hanem kód ellenőrzi, mielőtt b
 - Gyógyszer indítására, elhagyására vagy adagmódosítására felszólító mondat nem mehet ki.
 - Hiba esetén a modell egyszer javíthat; ami utána sem áll meg, kimarad, és a válasz jelzi. Ilyenkor a bevezető mondat is elmarad, mert a kihagyott állításra épülhet.
 - A sürgősségi jelet szabályok keresik a kérdésben, modell nélkül, így a figyelmeztetés a válasz előtt megjelenik.
+- Ha a kérdés gyógyszer elkezdéséről, elhagyásáról vagy módosításáról szól, a válasz elején mindig ott áll, hogy erről a kezelőorvossal kell dönteni; ha a modell mondata kimaradt vagy nem említ orvost, egy rögzített mondat kerül oda.
+- A modell kimenetében a láthatatlan vezérlőkarakter „�” jelként látszik, hogy egy elromlott „µ” ne tűnjön helyes mértékegységnek.
 
 A modell a dokumentumokat csak a futásra érvényes rövid jelekkel (D1, D2) ismeri, valódi azonosítót és `user_id`-t nem kap.
 

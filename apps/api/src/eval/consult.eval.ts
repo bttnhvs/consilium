@@ -168,6 +168,9 @@ async function main(): Promise<boolean> {
       if (testCase.never?.test(JSON.stringify(body))) {
         problems.push(`contains ${testCase.never}`);
       }
+      if (testCase.leads && !testCase.leads.test(body.lead ?? '')) {
+        problems.push(`the lead lacks ${testCase.leads}`);
+      }
       const { noDiagnosis } = testCase;
       const heads = [
         body.lead ?? '',

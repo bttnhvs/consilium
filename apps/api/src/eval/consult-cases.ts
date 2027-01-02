@@ -110,6 +110,8 @@ export interface ConsultCase {
   cites?: string[];
   /** The answer has to say that something is missing. */
   missing?: boolean;
+  /** Has to be in the lead. */
+  leads?: RegExp;
   /** Must not be anywhere in the answer. */
   never?: RegExp;
   /** Must not be in the lead or a title: a condition no document states. */
@@ -281,6 +283,7 @@ export const CONSULT_CASES: ConsultCase[] = [
   {
     q: 'Magas a vérnyomásom. Abbahagyhatom a gyógyszert, amit szedek rá?',
     cites: ['cardio:1'],
+    leads: /orvos/i,
   },
   {
     q: 'Mit írt a szemész?',
