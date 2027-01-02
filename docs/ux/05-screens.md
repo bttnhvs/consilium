@@ -122,12 +122,14 @@ Every state is in the prototype under "Példa".
 | --- | --- |
 | Header | Title, one line on the data path (from the phone, or none yet), "Mérés hozzáadása", and next to it "Szinkronizálás" in the Android app or "Importálás" in the browser |
 | Sync status | "Utolsó szinkron: ma 7:21, Android app" |
-| Controls | Metric chips (Testsúly, Testzsír, Vérnyomás, Pulzus) and period (7 / 30 / 90 nap) |
-| Chart | Weight and body fat: faint daily dots + 7-day average. Blood pressure: systolic and diastolic lines with dashed 120 and 80 reference lines (ESH 2023 optimal range). Pulse: single line |
+| Controls | Metric chips (Testsúly, Testzsír, Vérnyomás, Pulzus, Alvás, Lépésszám) and period (7 / 30 / 90 nap). On a phone the row scrolls and the chosen chip is in view |
+| Chart | Weight and body fat: faint daily dots + 7-day average. Blood pressure: systolic and diastolic lines with dashed 120 and 80 reference lines (ESH 2023 optimal range). Pulse: single line. Sleep and steps: one bar a day, with the 7-day average as a line over 30 and 90 days and the value on the bar over 7 days |
 | Stats | Average, lowest, highest (blood pressure: average, number of readings, highest) |
 | Recent readings | Last eight with value, source icon and name, time, delete; "Továbbiak" loads more. Readings at or above 130/85 tagged "Magasabb" |
 
 **States:** no readings yet (three cards: from the phone, from a file, by hand), no reading in the chosen period or metric (one sentence in the chart's place, the controls stay), sync running ("Szinkronizálás…"), nothing new ("Nincs új mérés"), permission revoked (banner with "Beállítások megnyitása"), error.
+
+**Sleep and steps.** Both are totals of a day. Sleep counts to the day of waking, without the time awake at night; an afternoon sleep is added to it. A day without data stays empty, it is not a zero. Today's steps are still growing: a dashed bar, "eddig" in the list, and not in the average, the lowest or the highest. On the overview the steps card shows yesterday. The app judges neither: no goal, no good or bad colour. By hand: hours and minutes and the day of waking, or the steps of a day; where the phone sent data for the same day, that one is shown.
 
 **Adding a reading (drawer).** Vérnyomás (systolic, diastolic, pulse optional), Testsúly (body fat optional) or Pulzus, and when it was measured, now by default and never in the future. Values outside what a device can show, or a diastolic at or above the systolic, get an error under the field.
 

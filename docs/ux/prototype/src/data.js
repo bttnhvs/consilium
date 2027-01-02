@@ -105,12 +105,29 @@ const MEASUREMENTS = (() => {
   }
   const last = bp[bp.length - 1]; last.sys = 117; last.dia = 75; last.pulse = 64;
   weight[weight.length - 1].v = 63.1; fat[fat.length - 1].v = 27.2;
-  return { weight, fat, bp };
+  /* Of its own seed, so the readings above stay as they were. */
+  const rnd2 = mulberry32(41), sleep = [], steps = [];
+  for (let d = 89; d >= 0; d--) {
+    const day = new Date(TODAY); day.setDate(day.getDate() - d);
+    const weekend = day.getDay() % 6 === 0;
+    if (rnd2() > 0.03 || d < 7) { /* the night the watch was charging is a gap, not a zero */
+      const at = new Date(day); at.setHours(weekend ? 7 : 6, 20 + Math.floor(rnd2() * 35), 0, 0);
+      sleep.push({ at, v: Math.round((weekend ? 480 : 428) + (rnd2() - 0.5) * 110), src: 'watch' });
+      if (d === 2) { const nap = new Date(day); nap.setHours(15, 5, 0, 0); sleep.push({ at: nap, v: 40, src: 'watch' }); }
+    }
+    if (d !== 33 && d !== 34) {
+      const at = new Date(day); at.setHours(12, 0, 0, 0);
+      steps.push({ at, v: d === 0 ? 5240 : Math.round((weekend ? 5600 : 7400) + (rnd2() - 0.5) * 5200), src: d === 20 ? 'manual' : 'phone' });
+    }
+  }
+  return { weight, fat, bp, sleep, steps };
 })();
 
 const SOURCES = {
   xiaomi: 'Xiaomi mérleg',
   omron: 'Omron vérnyomásmérő',
+  watch: 'Okosóra',
+  phone: 'Android telefon',
   manual: 'Kézi bevitel',
   import: 'Importált fájl'
 };
@@ -204,7 +221,9 @@ const HEALTH_TYPES = [
   { id: 'bp', icon: 'heart', name: 'Vérnyomás', why: 'A vérnyomásgrafikonhoz és a kardiológus válaszaihoz.', from: 'omron', app: 'OMRON connect' },
   { id: 'pulse', icon: 'activity', name: 'Pulzus', why: 'A vérnyomással együtt mért pulzusodhoz.', from: 'omron', app: 'OMRON connect' },
   { id: 'weight', icon: 'scale', name: 'Testsúly', why: 'A testsúlygrafikonhoz és a dietetikus válaszaihoz.', from: 'xiaomi', app: 'Zepp Life' },
-  { id: 'fat', icon: 'scale', name: 'Testzsír', why: 'Ha a mérleged ezt is méri.', from: 'xiaomi', app: 'Zepp Life' }
+  { id: 'fat', icon: 'scale', name: 'Testzsír', why: 'Ha a mérleged ezt is méri.', from: 'xiaomi', app: 'Zepp Life' },
+  { id: 'sleep', icon: 'moon', name: 'Alvás', why: 'Ahhoz, hogy lásd, mennyit alszol. Csak az időtartamát olvassuk.', from: 'watch', app: 'az órád appja' },
+  { id: 'steps', icon: 'steps', name: 'Lépésszám', why: 'A napi összes lépésedhez. Útvonalat és helyadatot nem olvasunk.', from: 'phone', app: 'Health Connect' }
 ];
 /* A made-up export, as the import step sees it. */
 const IMPORT_FILE = {

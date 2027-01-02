@@ -247,7 +247,7 @@ a.link:hover, button.link:hover { text-decoration: underline; text-underline-off
 .insight .actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
 .insight .actions .btn-secondary { background: transparent; }
 .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-@container app (min-width: 900px) { .metrics { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+@container app (min-width: 900px) { .metrics { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 .metric {
   display: grid; gap: 4px; padding: 14px; text-decoration: none; color: inherit;
   background: var(--hh-surface); border: 1px solid var(--hh-line); border-radius: var(--hh-radius-lg);
@@ -409,6 +409,9 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
 .chart .band { fill: var(--hh-range-band); }
 .chart .band-edge { stroke: var(--hh-accent); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
 .chart .ref { stroke: var(--hh-ink-3); stroke-dasharray: 5 4; stroke-width: 1; }
+.chart .bar { fill: var(--c); }
+.chart .bar.soft { opacity: .4; }
+.chart .bar.part { fill-opacity: .15; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .chart .line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
 .chart .area { opacity: .1; }
 .chart .pt { stroke: var(--hh-surface); stroke-width: 2; }
@@ -699,6 +702,9 @@ a.sync-status { text-decoration: none; }
 @container app (min-width: 900px) { .help summary { padding: 0 24px; } .help-body { padding: 0 24px 20px; } }
 .reading > .small { display: flex; align-items: center; gap: 4px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.chip-row.wrap { flex-wrap: wrap; overflow: visible; }
+.pf-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pf-set legend { padding: 0; margin-bottom: 8px; font-weight: var(--hh-weight-semibold); }
 .seg-ui.wide { display: flex; }
 .seg-ui.wide button { flex: 1; min-height: 44px; }
 .field-error { color: var(--hh-critical); }

@@ -455,7 +455,7 @@ a.link:hover, button.link:hover { text-decoration: underline; text-underline-off
 .insight .actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
 .insight .actions .btn-secondary { background: transparent; }
 .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-@container app (min-width: 900px) { .metrics { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+@container app (min-width: 900px) { .metrics { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 .metric {
   display: grid; gap: 4px; padding: 14px; text-decoration: none; color: inherit;
   background: var(--hh-surface); border: 1px solid var(--hh-line); border-radius: var(--hh-radius-lg);
@@ -617,6 +617,9 @@ details.spec .spec-body { padding: 0 14px 14px 58px; display: grid; gap: 10px; }
 .chart .band { fill: var(--hh-range-band); }
 .chart .band-edge { stroke: var(--hh-accent); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
 .chart .ref { stroke: var(--hh-ink-3); stroke-dasharray: 5 4; stroke-width: 1; }
+.chart .bar { fill: var(--c); }
+.chart .bar.soft { opacity: .4; }
+.chart .bar.part { fill-opacity: .15; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .chart .line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
 .chart .area { opacity: .1; }
 .chart .pt { stroke: var(--hh-surface); stroke-width: 2; }
@@ -907,6 +910,9 @@ a.sync-status { text-decoration: none; }
 @container app (min-width: 900px) { .help summary { padding: 0 24px; } .help-body { padding: 0 24px 20px; } }
 .reading > .small { display: flex; align-items: center; gap: 4px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.chip-row.wrap { flex-wrap: wrap; overflow: visible; }
+.pf-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pf-set legend { padding: 0; margin-bottom: 8px; font-weight: var(--hh-weight-semibold); }
 .seg-ui.wide { display: flex; }
 .seg-ui.wide button { flex: 1; min-height: 44px; }
 .field-error { color: var(--hh-critical); }
@@ -1057,6 +1063,8 @@ a.sync-status { text-decoration: none; }
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6.5 6.5 4-4L21 17"/><path d="M15 17h6v-6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 16v-2.4C4 11.500 3 10.500 3 8c0-2.700 1.500-6 4.500-6C9.400 2 10 3.800 10 5.500c0 3.100-2 5.700-2 8.700V16a2 2 0 1 1-4 0zM20 20v-2.400c0-2.100 1-3.100 1-5.600 0-2.700-1.500-6-4.500-6C14.600 6 14 7.800 14 9.500c0 3.100 2 5.700 2 8.700V20a2 2 0 1 0 4 0zM16 17h4M4 13h4"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -1261,12 +1269,29 @@ const MEASUREMENTS = (() => {
   }
   const last = bp[bp.length - 1]; last.sys = 117; last.dia = 75; last.pulse = 64;
   weight[weight.length - 1].v = 63.1; fat[fat.length - 1].v = 27.2;
-  return { weight, fat, bp };
+  /* Of its own seed, so the readings above stay as they were. */
+  const rnd2 = mulberry32(41), sleep = [], steps = [];
+  for (let d = 89; d >= 0; d--) {
+    const day = new Date(TODAY); day.setDate(day.getDate() - d);
+    const weekend = day.getDay() % 6 === 0;
+    if (rnd2() > 0.03 || d < 7) { /* the night the watch was charging is a gap, not a zero */
+      const at = new Date(day); at.setHours(weekend ? 7 : 6, 20 + Math.floor(rnd2() * 35), 0, 0);
+      sleep.push({ at, v: Math.round((weekend ? 480 : 428) + (rnd2() - 0.5) * 110), src: 'watch' });
+      if (d === 2) { const nap = new Date(day); nap.setHours(15, 5, 0, 0); sleep.push({ at: nap, v: 40, src: 'watch' }); }
+    }
+    if (d !== 33 && d !== 34) {
+      const at = new Date(day); at.setHours(12, 0, 0, 0);
+      steps.push({ at, v: d === 0 ? 5240 : Math.round((weekend ? 5600 : 7400) + (rnd2() - 0.5) * 5200), src: d === 20 ? 'manual' : 'phone' });
+    }
+  }
+  return { weight, fat, bp, sleep, steps };
 })();
 
 const SOURCES = {
   xiaomi: 'Xiaomi mérleg',
   omron: 'Omron vérnyomásmérő',
+  watch: 'Okosóra',
+  phone: 'Android telefon',
   manual: 'Kézi bevitel',
   import: 'Importált fájl'
 };
@@ -1360,7 +1385,9 @@ const HEALTH_TYPES = [
   { id: 'bp', icon: 'heart', name: 'Vérnyomás', why: 'A vérnyomásgrafikonhoz és a kardiológus válaszaihoz.', from: 'omron', app: 'OMRON connect' },
   { id: 'pulse', icon: 'activity', name: 'Pulzus', why: 'A vérnyomással együtt mért pulzusodhoz.', from: 'omron', app: 'OMRON connect' },
   { id: 'weight', icon: 'scale', name: 'Testsúly', why: 'A testsúlygrafikonhoz és a dietetikus válaszaihoz.', from: 'xiaomi', app: 'Zepp Life' },
-  { id: 'fat', icon: 'scale', name: 'Testzsír', why: 'Ha a mérleged ezt is méri.', from: 'xiaomi', app: 'Zepp Life' }
+  { id: 'fat', icon: 'scale', name: 'Testzsír', why: 'Ha a mérleged ezt is méri.', from: 'xiaomi', app: 'Zepp Life' },
+  { id: 'sleep', icon: 'moon', name: 'Alvás', why: 'Ahhoz, hogy lásd, mennyit alszol. Csak az időtartamát olvassuk.', from: 'watch', app: 'az órád appja' },
+  { id: 'steps', icon: 'steps', name: 'Lépésszám', why: 'A napi összes lépésedhez. Útvonalat és helyadatot nem olvasunk.', from: 'phone', app: 'Health Connect' }
 ];
 /* A made-up export, as the import step sees it. */
 const IMPORT_FILE = {
@@ -1463,10 +1490,33 @@ const charts = new Map();
 const ro = new ResizeObserver(entries => entries.forEach(e => { const c = charts.get(e.target); if (c) drawChart(e.target, c); }));
 function chartSlot(key, cfg) { return `<div class="chart-slot" data-chart="${key}" style="min-height:${cfg.height || 240}px"></div>`; }
 function mountCharts(cfgs) {
+  const row = $('[data-metric-tab][aria-pressed="true"]')?.parentElement, on = row?.querySelector('[aria-pressed="true"]');
+  if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; /* the chosen one is in view on a phone */
   $$('.chart-slot').forEach(el => { const cfg = cfgs[el.dataset.chart]; if (!cfg) return; charts.set(el, cfg); ro.observe(el); drawChart(el, cfg); });
+}
+/* One bar a day. A day without data stays empty, so it does not look like a zero. */
+function drawBars(el, cfg) {
+  const W = Math.max(260, el.clientWidth), H = cfg.height || 240, few = cfg.days <= 7, n = cfg.days;
+  const pad = { l: cfg.tick(12000).length > 4 ? 54 : 32, r: 8, t: 24, b: 30 }, w = (W - pad.l - pad.r) / n, bar = Math.max(1.5, Math.min(44, w * (n > 30 ? .7 : .66)));
+  const step = cfg.step(Math.max(...cfg.bars.map(b => b.v))), top = Math.ceil(Math.max(...cfg.bars.map(b => b.v)) / step) * step;
+  const X = d => pad.l + (n - 1 - d + .5) * w, Y = v => pad.t + (1 - v / top) * (H - pad.t - pad.b), base = Y(0);
+  let s = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria)}">`;
+  for (let v = 0; v <= top; v += step) s += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${cfg.tick(v)}</text>`;
+  cfg.bars.forEach(b => {
+    const x = X(b.d) - bar / 2, y = Y(b.v), r = Math.min(4, bar / 2, base - y), part = b.part ? ' part' : few ? '' : ' soft';
+    s += `<path class="bar${part}" style="--c:${cfg.color}" d="M${x} ${base}V${y + r}q0 ${-r} ${r} ${-r}h${bar - 2 * r}q${r} 0 ${r} ${r}V${base}Z"><title>${fmtDate(b.t)}${b.part ? ', eddig' : ''}: ${cfg.say(b.v)}</title></path>`;
+    if (few) s += `<text class="val-label" x="${X(b.d)}" y="${y - 7}" text-anchor="middle">${cfg.label(b.v)}</text>`;
+  });
+  if (cfg.avg) s += `<path class="line" stroke="${cfg.color}" d="${cfg.avg.map((p, i) => `${i ? 'L' : 'M'}${X(p.d).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ')}"/>`;
+  const day = d => { const x = new Date(TODAY); x.setDate(x.getDate() - d); return x; };
+  const ticks = few ? Array.from({ length: n }, (_, i) => i) : W < 480 ? [n - 1, Math.round(n / 2), 0] : [n - 1, Math.round(n * .75), Math.round(n / 2), Math.round(n * .25), 0];
+  ticks.forEach((d, i) => { const edge = few ? 'middle' : i === 0 ? 'start' : d === 0 ? 'end' : 'middle';
+    s += `<text x="${edge === 'start' ? pad.l : edge === 'end' ? W - pad.r : X(d)}" y="${H - 8}" text-anchor="${edge}">${few ? (d === 0 ? 'ma' : ['v', 'h', 'k', 'sze', 'cs', 'p', 'szo'][day(d).getDay()]) : d === 0 ? 'ma' : fmtShort(day(d))}</text>`; });
+  el.innerHTML = s + '</svg>';
 }
 function niceStep(range, n) { const raw = range / n; const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
 function drawChart(el, cfg) {
+  if (cfg.bars) { drawBars(el, cfg); return; }
   const W = Math.max(260, el.clientWidth), H = cfg.height || 240;
   const narrow = W < 480;
   const pad = { l: 44, r: cfg.lastLabel === false ? 16 : (narrow ? 44 : 64), t: 18, b: 30 };
@@ -1574,6 +1624,14 @@ function stateView(screen, kind) {
 }
 
 /* ---------- screens ---------- */
+/* Steps show the last whole day: the number of today says nothing in the morning. */
+function dailyCard(k, ico, when) {
+  const M = METRICS[k], all = dailyTotals(k, 30).filter(b => !b.part), last = all[all.length - 1];
+  return `<a class="metric" href="#measurements" data-metric="${k}"><span class="label">${icon(ico, 'sm')}${M.name}</span>
+          <span class="value">${k === 'sleep' ? `${Math.floor(last.v / 60)}<small>ó</small> ${last.v % 60}<small>p</small>` : `${fmtNum(last.v)}<small>lépés</small>`}</span>
+          <span class="delta muted">30 napos átlag: ${k === 'sleep' ? hm(meanOf(all)) : fmtNum(meanOf(all))}</span>${spark(all.map(b => ({ v: b.v })), M.color)}
+          <span class="meta">${SOURCES[k === 'sleep' ? 'watch' : 'phone']}, ${when.toLowerCase()}</span></a>`;
+}
 function renderDashboard() {
   const w = MEASUREMENTS.weight, bp = MEASUREMENTS.bp;
   const w30 = w.filter(p => (TODAY - p.at) / 864e5 <= 30);
@@ -1604,6 +1662,7 @@ function renderDashboard() {
           <span class="value">${lastBp.pulse}<small>/perc</small></span>
           <span class="delta muted">Nyugalmi, reggel mérve</span>${spark(bp30.map(p => ({ v: p.pulse })), 'var(--hh-sp-cardio)')}
           <span class="meta">${SOURCES.omron}, ${fmtWhen(lastBp.at)}</span></a>
+        ${dailyCard('sleep', 'moon', 'Ma éjjel')}${dailyCard('steps', 'steps', 'Tegnap')}
         <a class="metric" href="#labs" data-lab="vitd"><span class="label">${icon('tube', 'sm')}D-vitamin</span>
           <span class="value">${vdl.v}<small>nmol/l</small></span>
           <span class="delta">${flagTag(flagOf(vdl.v, vd.lo, vd.hi))}</span>
@@ -2038,8 +2097,19 @@ const METRICS = {
   weight: { name: 'Testsúly', unit: 'kg', dec: 1, color: 'var(--hh-accent)', get: () => MEASUREMENTS.weight.map(p => ({ t: p.at, v: p.v, src: p.src })) },
   fat: { name: 'Testzsír', unit: '%', dec: 1, color: 'var(--hh-sp-diet)', get: () => MEASUREMENTS.fat.map(p => ({ t: p.at, v: p.v, src: p.src })) },
   bp: { name: 'Vérnyomás', unit: 'Hgmm', dec: 0, color: 'var(--hh-sp-cardio)' },
-  pulse: { name: 'Pulzus', unit: '/perc', dec: 0, color: 'var(--hh-sp-cardio)', get: () => MEASUREMENTS.bp.filter(p => Number.isFinite(p.pulse)).map(p => ({ t: p.at, v: p.pulse, src: p.src })) }
+  pulse: { name: 'Pulzus', unit: '/perc', dec: 0, color: 'var(--hh-sp-cardio)', get: () => MEASUREMENTS.bp.filter(p => Number.isFinite(p.pulse)).map(p => ({ t: p.at, v: p.pulse, src: p.src })) },
+  sleep: { name: 'Alvás', unit: 'óra', dec: 0, color: 'var(--hh-sp-hand)', daily: true, say: hm, label: v => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`, tick: v => v / 60, step: () => 120, most: ['Legrövidebb', 'Leghosszabb'], note: 'Az ébredés napjához számítjuk. Az éjszakai ébrenlét nincs benne.' },
+  steps: { name: 'Lépésszám', unit: 'lépés', dec: 0, color: 'var(--hh-sp-physio)', daily: true, say: v => `${fmtNum(v)} lépés`, label: v => fmtNum(v), tick: v => fmtNum(v), step: m => (m > 8000 ? 4000 : 2000), most: ['Legkevesebb', 'Legtöbb'], note: 'A mai nap még tart, ezért az átlagban nincs benne.' }
 };
+function hm(v) { const h = Math.floor(v / 60), m = Math.round(v % 60); return [h && `${h} ó`, (m || !h) && `${m} p`].filter(Boolean).join(' '); }
+const daysAgo = at => { const a = new Date(at), b = new Date(TODAY); a.setHours(12, 0, 0, 0); b.setHours(12, 0, 0, 0); return Math.round((b - a) / 864e5); };
+/* Two sleeps of a day are one bar. Only whole days count in the averages. */
+function dailyTotals(k, days) {
+  const by = new Map();
+  MEASUREMENTS[k].forEach(p => { const d = daysAgo(p.at); if (d < days) by.set(d, { d, t: p.at, v: (by.get(d)?.v || 0) + p.v, part: k === 'steps' && d === 0 }); });
+  return [...by.values()].sort((a, b) => b.d - a.d);
+}
+const meanOf = a => Math.round(a.reduce((x, y) => x + y.v, 0) / a.length);
 function renderMeasurements(none = false) {
   if (none || S.phone === 'first') return emptyMeasurements();
   const m = S.measure; const M = METRICS[m.metric];
@@ -2055,6 +2125,15 @@ function renderMeasurements(none = false) {
     stats = [['Átlag', `${avg(sys)}/${avg(dia)}`], ['Mérések', bp.length], ['Legmagasabb', `${maxP.sys}/${maxP.dia}`]];
     readings = bp.slice(-m.shown).reverse().map(p => ({ at: p.at, val: `${p.sys}/${p.dia} <small class="faint">Hgmm</small>${Number.isFinite(p.pulse) ? `, <span class="nowrap">pulzus ${p.pulse}</span>` : ''}`, src: p.src, flag: p.sys >= 130 || p.dia >= 85 }));
     cfg = { series, unit: 'Hgmm', refs: [{ v: 120, label: '120' }, { v: 80, label: '80' }], height: 260, lastLabel: true, aria: `Vérnyomás az elmúlt ${m.days} napban, átlag ${avg(sys)}/${avg(dia)} Hgmm` };
+  } else if (M.daily) {
+    const bars = dailyTotals(m.metric, m.days), all = dailyTotals(m.metric, m.days + 7).filter(b => !b.part), whole = bars.filter(b => !b.part), vs = whole.map(b => b.v);
+    const avg = m.days > 7 ? whole.map(b => ({ d: b.d, v: meanOf(all.filter(x => x.d >= b.d && x.d < b.d + 7)) })) : null;
+    const list = MEASUREMENTS[m.metric].filter(p => daysAgo(p.at) < m.days);
+    series = [{ name: 'Naponta', color: M.color, bar: true }, ...(avg ? [{ name: '7 napos átlag', color: M.color }] : [])];
+    total = list.length;
+    stats = [['Napi átlag', m.metric === 'steps' ? fmtNum(meanOf(whole)) : hm(meanOf(whole))], [M.most[0], m.metric === 'steps' ? fmtNum(Math.min(...vs)) : hm(Math.min(...vs))], [M.most[1], m.metric === 'steps' ? fmtNum(Math.max(...vs)) : hm(Math.max(...vs))]];
+    readings = list.slice(-m.shown).reverse().map(p => ({ at: p.at, val: m.metric === 'steps' ? `${fmtNum(p.v)} <small class="faint">lépés</small>${daysAgo(p.at) ? '' : ' <span class="small faint">eddig</span>'}` : hm(p.v), src: p.src, when: m.metric === 'steps' ? fmtDayName(p.at) : `${fmtWhen(p.at)}-ig` }));
+    cfg = { bars, avg, days: m.days, color: M.color, say: M.say, label: M.label, tick: M.tick, step: M.step, height: 260, aria: `${M.name} az elmúlt ${m.days} napban, ${whole.length} napról van adat, napi átlag ${M.say(meanOf(whole))}` };
   } else {
     const pts = M.get().filter(inRange);
     const smooth = m.metric !== 'pulse' && pts.length > 7;
@@ -2076,19 +2155,20 @@ function renderMeasurements(none = false) {
     <section class="panel panel-pad" aria-labelledby="ch-t">
       <div class="section-head"><h2 class="section-title" id="ch-t">${M.name}, utolsó ${m.days} nap</h2><span class="faint small">${M.unit}</span></div>
       ${chartSlot('meas', cfg)}
-      <div class="legend" style="margin-top:8px">${series.map(s => `<span><i style="--c:${s.color}${s.dots ? ';width:7px;height:7px;border-radius:50%;opacity:.5' : ''}"></i>${s.name}</span>`).join('')}
-        ${m.metric === 'bp' ? '<span class="faint">Szaggatott vonal: 120/80 Hgmm, az optimális tartomány felső határa (ESH 2023)</span>' : ''}</div>
+      <div class="legend" style="margin-top:8px">${series.map(s => `<span><i style="--c:${s.color}${s.dots ? ';width:7px;height:7px;border-radius:50%;opacity:.5' : s.bar ? `;width:9px;height:12px;border-radius:3px 3px 0 0;opacity:${m.days > 7 ? .4 : 1}` : ''}"></i>${s.name}</span>`).join('')}
+        ${m.metric === 'bp' ? '<span class="faint">Szaggatott vonal: 120/80 Hgmm, az optimális tartomány felső határa (ESH 2023)</span>' : ''}${M.note ? `<span class="faint">${M.note}</span>` : ''}</div>
       <div class="stats rows" style="margin-top:12px;border-top:1px solid var(--hh-line)">${stats.map(s => `<div class="stat"><span>${s[0]}</span><b>${s[1]}</b></div>`).join('')}</div>
     </section>
     <section aria-labelledby="rl-t"><div class="section-head"><h2 class="section-title" id="rl-t">Legutóbbi mérések</h2></div>
-      <div class="panel panel-pad rows" style="padding-top:4px;padding-bottom:4px">${readings.map(r => `<div class="reading"><span><b>${r.val}</b>${r.flag ? ' <span class="tag tag-warn">Magasabb</span>' : ''}<br><span class="source">${icon(r.src === 'manual' ? 'edit' : 'phone', 'sm')}${SOURCES[r.src]}</span></span><span class="small faint">${fmtWhen(r.at)}<button class="icon-btn" data-reading-del="${m.metric}:${+r.at}" aria-label="${fmtWhen(r.at)}, mérés törlése">${icon('x')}</button></span></div>`).join('')}</div>
+      <div class="panel panel-pad rows" style="padding-top:4px;padding-bottom:4px">${readings.map(r => `<div class="reading"><span><b>${r.val}</b>${r.flag ? ' <span class="tag tag-warn">Magasabb</span>' : ''}<br><span class="source">${icon(r.src === 'manual' ? 'edit' : 'phone', 'sm')}${SOURCES[r.src]}</span></span><span class="small faint">${r.when || fmtWhen(r.at)}<button class="icon-btn" data-reading-del="${m.metric}:${+r.at}" aria-label="${r.when || fmtWhen(r.at)}, mérés törlése">${icon('x')}</button></span></div>`).join('')}</div>
       ${total > m.shown ? `<button class="btn btn-quiet btn-sm" style="margin-top:8px" data-action="more-readings">Továbbiak (${total - m.shown})</button>` : ''}</section>
   </div>`;
 }
+const fmtDayName = x => (daysAgo(x) === 0 ? 'ma' : daysAgo(x) === 1 ? 'tegnap' : fmtShort(x));
 const inApp = () => S.phone !== 'web';
 function measureHead(none = false) {
   if (none) return '<div class="screen-head"><div><h1 tabindex="-1">Mérések</h1><p>Még nincs mérésed. Háromféleképpen kerülhet ide.</p></div></div>';
-  return `<div class="screen-head"><div><h1 tabindex="-1">Mérések</h1><p>A telefonod a Health Connectből olvassa az Omron és a Xiaomi méréseit.</p></div>
+  return `<div class="screen-head"><div><h1 tabindex="-1">Mérések</h1><p>A telefonod a Health Connectből olvassa a mérőid, az órád és a lépésszámlálód adatait.</p></div>
       <div class="consult-actions">${inApp() && S.phone !== 'denied' ? `<button class="btn btn-secondary" data-action="sync" ${S.syncing ? 'disabled' : ''}>${icon('refresh')}Szinkronizálás</button>` : S.phone === 'web' ? `<button class="btn btn-secondary" data-action="import">Importálás</button>` : ''}<button class="btn btn-primary" data-action="add-measure">${icon('plus')}Mérés hozzáadása</button></div></div>`;
 }
 function deniedBox() {
@@ -2101,7 +2181,7 @@ function emptyMeasurements() {
       <section class="panel panel-pad way"><span class="ico-wrap">${icon('phone')}</span><h2 class="section-title">Magától, a telefonodról</h2><p class="muted">${inApp() ? 'Az Omron és a Xiaomi méréseit a Health Connectből olvassuk ki, amikor megnyitod az appot.' : 'Nyisd meg az appot az androidos telefonodon. A mérések onnan érkeznek, és itt is látod őket.'}</p>
         <a class="btn btn-primary" href="#devices">${inApp() ? 'Telefon összekötése' : 'Hogyan működik?'}</a></section>
       <section class="panel panel-pad way"><span class="ico-wrap">${icon('upload')}</span><h2 class="section-title">Fájlból</h2><p class="muted">Ha egy app CSV-fájlba tudja menteni a méréseidet, egyszerre mindet felveheted.</p><button class="btn btn-secondary" data-action="import">Fájl importálása</button></section>
-      <section class="panel panel-pad way"><span class="ico-wrap">${icon('edit')}</span><h2 class="section-title">Kézzel</h2><p class="muted">Vérnyomás, testsúly, testzsír vagy pulzus, egyesével beírva.</p><button class="btn btn-secondary" data-action="add-measure">Mérés hozzáadása</button></section>
+      <section class="panel panel-pad way"><span class="ico-wrap">${icon('edit')}</span><h2 class="section-title">Kézzel</h2><p class="muted">Vérnyomás, testsúly, pulzus, alvás vagy lépésszám, egyesével beírva.</p><button class="btn btn-secondary" data-action="add-measure">Mérés hozzáadása</button></section>
     </div></div>`;
 }
 
@@ -2109,12 +2189,12 @@ function emptyMeasurements() {
 function renderDevices(none = false) {
   const first = S.phone === 'first' || none && inApp(), web = S.phone === 'web', denied = S.phone === 'denied';
   const lastOf = (list, src) => list.filter(x => x.src === src).pop()?.at;
-  const last = { omron: lastOf(MEASUREMENTS.bp, 'omron'), xiaomi: lastOf(MEASUREMENTS.weight, 'xiaomi') };
+  const last = { omron: lastOf(MEASUREMENTS.bp, 'omron'), xiaomi: lastOf(MEASUREMENTS.weight, 'xiaomi'), watch: lastOf(MEASUREMENTS.sleep, 'watch'), phone: new Date('2026-11-17T07:21:00') };
   const typeRow = t => `<li class="type-row"><span class="ico">${icon(t.icon)}</span><span><b>${t.name}</b><br><span class="small muted">${first ? t.why : `${SOURCES[t.from]}, ${t.app}`}</span></span>${first ? '' : denied ? '<span class="tag tag-warn">Nincs engedély</span>' : `<span class="small faint">${fmtWhen(last[t.from])}</span>`}</li>`;
   const list = `<ul class="rows type-list">${HEALTH_TYPES.map(typeRow).join('')}</ul>`;
   let phone;
   if (first) phone = `<section class="panel" aria-labelledby="dv-p"><div class="panel-pad"><h2 class="section-title" id="dv-p">Kösd össze a telefonoddal</h2>
-      <p class="muted" style="margin-top:6px">Az Omron és a Xiaomi appja a telefonod Health Connect tárába írhatja a méréseidet. Innen csak olvasunk, és csak ezt a négyet:</p></div>${list}
+      <p class="muted" style="margin-top:6px">A mérőid és az órád appja a telefonod Health Connect tárába írhatja az adataidat. Innen csak olvasunk, és csak ezt a hatot:</p></div>${list}
       <div class="pf-foot"><p class="small muted">A következő ablakban az Android kérdez rá, egyenként. Amelyiket nem engedélyezed, az kimarad.</p><button class="btn btn-primary" data-action="grant">Engedélyek megadása</button><button class="btn btn-quiet btn-sm" data-action="privacy">Mi történik a méréseimmel?</button></div></section>`;
   else if (none) phone = `<section class="panel panel-pad" aria-labelledby="dv-p"><h2 class="section-title" id="dv-p">Telefon</h2><p class="muted" style="margin:6px 0 12px">Még nincs összekötve. A böngésző nem fér hozzá a telefonod méréseihez, ehhez az androidos app kell.</p>
       <ol class="steps"><li>Telepítsd a Consilium appot az androidos telefonodra, és jelentkezz be.</li><li>Az appban nyisd meg az Eszközök oldalt.</li><li>Add meg az engedélyeket. A méréseid ezután itt is megjelennek.</li></ol></section>`;
@@ -2139,7 +2219,7 @@ function renderDevices(none = false) {
 /* Health Connect opens this page too, from its own permission window. */
 function openPrivacy() {
   openDrawer('Mi történik a méréseimmel?', `<div class="panel panel-pad" style="display:grid;gap:12px">
-    <p><b>Mit olvasunk?</b> Vérnyomást, pulzust, testsúlyt és testzsírt. A Health Connectbe nem írunk, és mást nem kérünk.</p>
+    <p><b>Mit olvasunk?</b> Vérnyomást, pulzust, testsúlyt, testzsírt, az alvásod hosszát és a napi lépésszámodat. A Health Connectbe nem írunk, és mást nem kérünk.</p>
     <p><b>Hova kerül?</b> A Consilium fiókodba. Csak te látod.</p>
     <p><b>Ki kapja meg?</b> Ha a szakértőktől kérdezel, a válaszhoz szükséges mérések az AI-szolgáltatóhoz kerülnek, ha ehhez hozzájárultál. Másnak nem adjuk át, és nem hirdetünk belőle.</p>
     <p><b>Hogyan vonod vissza?</b> Az Eszközök oldalon leválaszthatod a telefont, vagy a Health Connectben kikapcsolhatod az engedélyt. A már elmentett méréseket a Mérések oldalon törölheted.</p></div>`);
@@ -2791,7 +2871,7 @@ document.addEventListener('click', e => {
   if (ds.metricTab) { Object.assign(S.measure, { metric: ds.metricTab, shown: 8 }); render(); return; }
   if (ds.mcite) { openMeasureCitation(ds.mcite); return; }
   if (ds.mform) { openMeasureForm(ds.mform); $(`[data-mform="${ds.mform}"]`)?.focus(); return; }
-  if (ds.readingDel) { const [k, at] = ds.readingDel.split(':'); confirmDelete('Törlöd a mérést?', `${fmtWhen(new Date(+at))}, ${METRICS[k].name.toLowerCase()}. A következő szinkron sem hozza vissza. Az Omron vagy a Xiaomi appból nem törlődik.`, () => { const list = MEASUREMENTS[k === 'pulse' ? 'bp' : k]; list.splice(list.findIndex(x => +x.at === +at), 1); render(); toast('Mérés törölve.'); }); return; }
+  if (ds.readingDel) { const [k, at] = ds.readingDel.split(':'); confirmDelete('Törlöd a mérést?', `${fmtWhen(new Date(+at))}, ${METRICS[k].name.toLowerCase()}. A következő szinkron sem hozza vissza. A telefonod többi appjából nem törlődik.`, () => { const list = MEASUREMENTS[k === 'pulse' ? 'bp' : k]; list.splice(list.findIndex(x => +x.at === +at), 1); render(); toast('Mérés törölve.'); }); return; }
   if (ds.importDel) { const x = IMPORTS[+ds.importDel]; confirmDelete('Törlöd az importot?', `${esc(x.name)}: az ebből származó ${x.count} mérés végleg törlődik. A többi mérésed megmarad.`, () => { IMPORTS.splice(+ds.importDel, 1); render(); toast('Import törölve.'); }); return; }
   if (ds.days) { S.measure.days = +ds.days; render(); return; }
   if (ds.hitPage) { S.doc.page = +ds.hitPage; S.doc.hl = ''; return; }
@@ -2902,16 +2982,19 @@ function openMenu() {
   const items = [['search', 'Keresés', 'search'], ['info', 'Észrevételek', 'insights'], ['timeline', 'Idővonal', 'timeline'], ['edit', 'Tünetnapló', 'symptoms'], ['clock', 'Emlékeztetők', 'reminders'], ['file', 'Vizit-felkészítő', 'visit'], ['image', 'Fotónapló', 'photos'], ['route', 'Rehabilitáció', 'rehab'], ['phone', 'Eszközök', 'devices'], ['user', 'Profil', 'profile'], ['link', 'Megosztás', 'shares'], ['settings', 'Beállítások', 'settings']];
   openDrawer('Továbbiak', `<nav class="sheet-menu panel" aria-label="További oldalak">${items.map(([i, l, go]) => (go ? `<button class="nav-link" data-go="${go}">${icon(i)}${l}</button>` : `<button class="nav-link" data-later="1">${icon(i)}${l}<span class="later">Később</span></button>`)).join('')}</nav>`);
 }
-const LIMITS = { sys: [60, 260], dia: [30, 160], pulse: [30, 220], weight: [20, 300], fat: [3, 70] };
+const LIMITS = { sys: [60, 260], dia: [30, 160], pulse: [30, 220], weight: [20, 300], fat: [3, 70], hours: [0, 24], mins: [0, 59], steps: [1, 100000] };
 let mform = 'bp';
 function openMeasureForm(kind) {
   mform = kind || (S.measure.metric === 'pulse' || S.measure.metric === 'fat' ? 'bp' : S.measure.metric);
-  const num = (id, label, unit, opt) => `<div class="pf-field"><label for="mf-${id}">${label} (${unit}${opt ? ', elhagyható' : ''})</label><input id="mf-${id}" class="ask-input" inputmode="decimal" autocomplete="off" ${opt ? '' : 'required'} aria-describedby="me-${id}"><span class="xs field-error" id="me-${id}" hidden></span></div>`;
-  const body = { bp: `<div class="two">${num('sys', 'Szisztolés', 'Hgmm')}${num('dia', 'Diasztolés', 'Hgmm')}</div>${num('pulse', 'Pulzus', '/perc', true)}`, weight: `${num('weight', 'Testsúly', 'kg')}${num('fat', 'Testzsír', '%', true)}`, pulse: num('pulse', 'Pulzus', '/perc') }[mform];
+  const num = (id, label, unit, opt) => `<div class="pf-field"><label for="mf-${id}">${label}${unit || opt ? ` (${[unit, opt && 'elhagyható'].filter(Boolean).join(', ')})` : ''}</label><input id="mf-${id}" class="ask-input" inputmode="decimal" autocomplete="off" ${opt ? '' : 'required'} aria-describedby="me-${id}"><span class="xs field-error" id="me-${id}" hidden></span></div>`;
+  const body = { bp: `<div class="two">${num('sys', 'Szisztolés', 'Hgmm')}${num('dia', 'Diasztolés', 'Hgmm')}</div>${num('pulse', 'Pulzus', '/perc', true)}`, weight: `${num('weight', 'Testsúly', 'kg')}${num('fat', 'Testzsír', '%', true)}`, pulse: num('pulse', 'Pulzus', '/perc'),
+    sleep: `<fieldset class="pf-set"><legend>Mennyit aludtál?</legend><div class="two">${num('hours', 'Óra', '')}${num('mins', 'Perc', '', true)}</div></fieldset>`, steps: num('steps', 'Hány lépést tettél meg?', '') }[mform];
+  const daily = METRICS[mform].daily;
   openDrawer('Mérés hozzáadása', `<form class="panel panel-pad pf-form" data-action="save-measure" novalidate>
-    <div class="seg-ui wide" role="group" aria-label="Mit mértél?">${[['bp', 'Vérnyomás'], ['weight', 'Testsúly'], ['pulse', 'Pulzus']].map(([k, l]) => `<button type="button" aria-pressed="${mform === k}" data-mform="${k}">${l}</button>`).join('')}</div>
+    <div class="chip-row wrap" role="group" aria-label="Mit mértél?">${[['bp', 'Vérnyomás'], ['weight', 'Testsúly'], ['pulse', 'Pulzus'], ['sleep', 'Alvás'], ['steps', 'Lépésszám']].map(([k, l]) => `<button type="button" class="chip" aria-pressed="${mform === k}" data-mform="${k}">${l}</button>`).join('')}</div>
     ${body}
-    <div class="pf-field"><label for="mf-when">Mikor mérted?</label><input id="mf-when" class="ask-input" type="datetime-local" value="2026-11-17T20:30"></div>
+    ${daily ? `<div class="pf-field"><label for="mf-when">${mform === 'sleep' ? 'Melyik napon ébredtél?' : 'Melyik napon?'}</label><input id="mf-when" class="ask-input" type="date" max="2026-11-17" value="2026-11-17"><span class="xs muted">Ha a telefonod is küld adatot erről a napról, azt mutatjuk.</span></div>`
+      : '<div class="pf-field"><label for="mf-when">Mikor mérted?</label><input id="mf-when" class="ask-input" type="datetime-local" value="2026-11-17T20:30"></div>'}
     <div id="mf-high"></div>
     <button class="btn btn-primary">Mérés mentése</button></form>`);
 }
@@ -2928,10 +3011,12 @@ function saveMeasure(f) {
     if (msg) bad = bad || el; else if (el.value.trim()) v[k] = n;
   }
   if (bad) { bad.focus(); return; }
-  const at = new Date($('#mf-when').value), add = (list, x) => { list.push({ at, src: 'manual', ...x }); list.sort((a, b) => a.at - b.at); };
+  const at = D($('#mf-when').value), add = (list, x) => { list.push({ at, src: 'manual', ...x }); list.sort((a, b) => a.at - b.at); };
   if (v.sys) add(MEASUREMENTS.bp, { sys: v.sys, dia: v.dia, pulse: v.pulse });
   if (v.weight) add(MEASUREMENTS.weight, { v: v.weight });
   if (v.fat) add(MEASUREMENTS.fat, { v: v.fat });
+  const typed = mform === 'sleep' ? v.hours * 60 + (v.mins || 0) : v.steps;
+  if (METRICS[mform].daily && !MEASUREMENTS[mform].some(x => x.src !== 'manual' && daysAgo(x.at) === daysAgo(at))) add(MEASUREMENTS[mform], { v: typed });
   S.measure.metric = mform; render();
   if (v.sys >= 180 || v.dia >= 110) { $('#drawer-body').innerHTML = `${VERY_HIGH}<p class="small muted" style="margin:12px 0">A mérést elmentettük: ${v.sys}/${v.dia} Hgmm.</p><button class="btn btn-secondary" data-action="add-measure">Új mérés beírása</button>`; return; }
   closeDrawer(); toast('Mérés mentve, forrás: kézi bevitel.');
