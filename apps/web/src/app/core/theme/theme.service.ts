@@ -38,5 +38,17 @@ export class ThemeService {
     } else {
       root.setAttribute('data-theme', preference);
     }
+    // The bar around the page: of the browser, or of the installed app.
+    for (const meta of this.document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    )) {
+      const scheme = meta.dataset['scheme'];
+      meta.media =
+        preference === 'system'
+          ? `(prefers-color-scheme: ${scheme})`
+          : preference === scheme
+            ? 'all'
+            : 'not all';
+    }
   }
 }

@@ -25,4 +25,26 @@ describe('ThemeService', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(localStorage.getItem('consilium.theme')).toBeNull();
   });
+
+  it('tells the browser which colour to draw around the page', () => {
+    for (const scheme of ['light', 'dark']) {
+      const meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      meta.dataset['scheme'] = scheme;
+      document.head.append(meta);
+    }
+    const metas = [
+      ...document.querySelectorAll<HTMLMetaElement>('meta[data-scheme]'),
+    ];
+    const service = TestBed.inject(ThemeService);
+
+    service.use('dark');
+    expect(metas.map((meta) => meta.media)).toEqual(['not all', 'all']);
+    service.use('system');
+    expect(metas.map((meta) => meta.media)).toEqual([
+      '(prefers-color-scheme: light)',
+      '(prefers-color-scheme: dark)',
+    ]);
+    metas.forEach((meta) => meta.remove());
+  });
 });

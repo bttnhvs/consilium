@@ -1378,6 +1378,18 @@
         "dark": "Dark"
       }
     },
+    "install": {
+      "title": "Consilium on your device",
+      "text": "It gets its own icon and opens without the browser bar.",
+      "action": "Install",
+      "done": "Consilium is installed. You can open it from its icon.",
+      "iphone1": "Open this page in Safari.",
+      "iphone2": "Tap the Share button.",
+      "iphone3": "Choose “Add to Home Screen”.",
+      "menu": "If you have installed it, open it from its icon. If not, look for the install option in the browser’s menu.",
+      "other": "This browser does not offer to install apps. Open this page in Chrome or Edge to find a button here.",
+      "note": "Your data is not kept on the device, so it does not show without internet."
+    },
     "consent": {
       "title": "AI consent",
       "given": "Given: {{date}}",

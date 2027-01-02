@@ -1098,7 +1098,7 @@ a.sync-status { text-decoration: none; }
   <div class="proto-group"><span id="pd">Hol nyitod meg</span><div class="seg" role="group" aria-labelledby="pd"><button data-proto="phone:web">Böngésző</button><button data-proto="phone:app">Android app</button><button data-proto="phone:first">App, első indítás</button><button data-proto="phone:denied">App, engedély nélkül</button></div></div>
   <div class="proto-group"><span id="pm">Fiók</span><div class="seg" role="group" aria-labelledby="pm"><button data-proto="demo:own">Saját</button><button data-proto="demo:demo">Demó</button></div></div>
   <div class="proto-group"><span id="pl">Megosztott link</span><div class="seg" role="group" aria-labelledby="pl"><button data-proto="share:live">Él</button><button data-proto="share:over">Lejárt</button></div></div>
-  <div class="proto-group"><span id="pi">Telepítés</span><div class="seg" role="group" aria-labelledby="pi"><button data-proto="install:ready">Gombbal</button><button data-proto="install:iphone">iPhone</button><button data-proto="install:other">Nem megy</button><button data-proto="install:done">Telepítve</button></div></div>
+  <div class="proto-group"><span id="pi">Telepítés</span><div class="seg" role="group" aria-labelledby="pi"><button data-proto="install:ready">Gombbal</button><button data-proto="install:iphone">iPhone</button><button data-proto="install:menu">Menüből</button><button data-proto="install:other">Nem megy</button><button data-proto="install:done">Telepítve</button></div></div>
   <a class="proto-link" href="#offline">Nincs kapcsolat</a>
   <a class="proto-link" href="#start">Demó belépője</a>
   <a class="proto-link" href="#shared">Amit az orvos lát</a>
@@ -2697,6 +2697,7 @@ function installCard() {
   if (S.install === 'done' || inApp()) return '';
   const how = S.install === 'iphone'
     ? '<ol class="steps"><li>Nyisd meg ezt az oldalt a Safariban.</li><li>Koppints a Megosztás gombra.</li><li>Válaszd a „Főképernyőhöz adás” lehetőséget.</li></ol>'
+    : S.install === 'menu' ? '<p class="small">Ha már telepítetted, nyisd meg az ikonjáról. Ha még nem, a böngésző menüjében keresd a telepítést.</p>'
     : S.install === 'other' ? '<p class="small">Ez a böngésző nem ajánl fel telepítést. Chrome-ban vagy Edge-ben megnyitva itt egy gombot találsz hozzá.</p>'
     : '<div><button class="btn btn-secondary btn-sm" data-action="install">Telepítés</button></div>';
   return `<section class="panel panel-pad set8" aria-labelledby="s-i"><div class="inst-head">${APP_ICON}<div><h2 class="section-title" id="s-i">Consilium a készülékeden</h2><p>Saját ikont kap, és böngészősáv nélkül nyílik meg.</p></div></div>${how}

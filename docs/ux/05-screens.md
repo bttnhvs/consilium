@@ -380,7 +380,7 @@ The sentence about questions ends "…leletrészletek, mérések és naplóbejeg
 
 **Job:** appearance, privacy and the user's own data. Blocks: language, theme (system, light, dark), installing, AI consent with its date and provider, usage this month by purpose, link to Megosztás, data download, account.
 
-- **Installing, "Consilium a készülékeden":** the app icon, what it brings (an own icon, no browser bar) and one of three: the button, when the browser offers to install; three steps for the Share menu on an iPhone or iPad; otherwise a sentence naming browsers that can. Hidden once installed and in the Android app. It works in the demo too. A note says that no data is kept on the device, so nothing shows without internet.
+- **Installing, "Consilium a készülékeden":** the app icon, what it brings (an own icon, no browser bar) and one of four: the button, when the browser offers to install; three steps for the Share menu on an iPhone or iPad; a sentence pointing to the icon or the browser's menu, when the browser can install but makes no offer (it is installed already, or the offer was refused); otherwise a sentence naming browsers that can. Hidden once installed and in the Android app. It works in the demo too. A note says that no data is kept on the device, so nothing shows without internet.
 - Withdrawing the consent asks for confirmation: uploads and questions stop, what was made so far stays.
 - The ZIP holds documents, photos, measurements, diaries and conversations. A note says that the downloaded file is not encrypted.
 - Deleting the account asks for the password. It removes every row and file and ends the shared links.

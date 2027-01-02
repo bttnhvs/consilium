@@ -73,7 +73,7 @@ Egy nyelv (TypeScript), egy adatbázis (PostgreSQL), egy cserélhető AI-szolgá
 | UI | Angular Material + Tailwind CSS | Gyors, akadálymentes alap; saját dizájn a Tailwinddel. |
 | Grafikon | ECharts (ngx-echarts) | Idősoros trendek referenciasávval, zoommal. |
 | Dokumentum-néző | PDF.js | Oldalra ugrás és kiemelés a hivatkozásokhoz. |
-| Mobil | PWA, később Capacitor | Kamerás feltöltés böngészőből; a Capacitor adja a Health Connect / Apple Health elérést. |
+| Mobil | Telepíthető webapp (PWA) és Capacitor | Kamerás feltöltés böngészőből; a Capacitor adja a Health Connect / Apple Health elérést. |
 | Backend | NestJS, REST + SSE | Moduláris, Angularhoz hasonló szerkezet; SSE a streamelt ágens-válaszokhoz. |
 | Validáció | Zod sémák a közös libben (`zod/mini`) | Ugyanaz a séma validál az API-n és az ágensek strukturált kimenetén. A közös lib a `zod/mini` változatot használja, mert az a böngészőben tree-shake-elhető (a teljes Zod kb. 440 kB lenne a kezdő bundle-ben); az API a sima `zod`-ot is használhatja, a kettő közös magra épül. |
 | Adatbázis | PostgreSQL 16+ pgvector kiterjesztéssel | Relációs adat, teljes szöveges keresés magyar szótövezéssel és vektorkeresés egy helyen. |
@@ -457,6 +457,7 @@ Az egészségügyi adat a GDPR szerint különleges kategória, ezért az app ú
 - **Titkosítás:** HTTPS mindenhol; a fájlok AES-256-GCM-mel titkosítva kerülnek az objektumtárba, a kulcs környezeti változóból jön; az eszköztokenek mezőszinten titkosítottak.
 - **Hozzáférés:** minden lekérdezés `user_id`-re szűr egy közös repository rétegben; a fájlok csak 5 perces aláírt URL-en érhetők el.
 - **Munkamenet:** httpOnly, Secure, SameSite=Lax süti, élesben `__Host-` előtaggal; a token véletlen 256 bit, az adatbázisban csak a SHA-256 hash-e; 14 napos csúszó lejárat. CSRF-védelem: módosító kérésnél a `Sec-Fetch-Site` és az `Origin` fejlécnek a saját webes originre kell mutatnia (OWASP Fetch Metadata). Jelszó argon2id-vel; ismeretlen e-mailnél is lefut egy ellenőrzés, hogy az időzítés ne árulja el a fiókot; belépési kísérletek korlátozása IP-nként (10/perc).
+- **A készüléken:** az API minden válasza `no-store`, így a böngésző nem ment belőle a lemezre. A telepített webapp service workere (`apps/web/public/sw.js`, függőség nélkül) csak a „Nincs kapcsolat” oldalt tárolja, adatot soha; internet nélkül ezért nem látszik lelet.
 - **Feltöltés:** méret- és típuskorlát a tartalom alapján, a fájlnév soha nem kerül útvonalba.
 - **Naplózás:** az alkalmazásnaplóba nem kerül dokumentumszöveg, prompt vagy modellválasz, csak azonosítók és mérőszámok; az `audit_log` rögzíti a megtekintést, letöltést, megosztást.
 - **Titkok:** API-kulcsok csak `.env`-ben és a hoszting titokkezelőjében; a repóban `.env.example`.

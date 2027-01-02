@@ -21,6 +21,7 @@ import { provideLucideConfig } from '@lucide/angular';
 import { appRoutes } from './app.routes';
 import { demoInterceptor } from './core/demo/demo.interceptor';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
+import { InstallService } from './core/install/install.service';
 import { LanguageService } from './core/i18n/language.service';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
@@ -52,6 +53,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(ThemeService).init();
       inject(LanguageService).init();
+      inject(InstallService).start();
     }),
   ],
 };

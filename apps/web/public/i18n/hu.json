@@ -1378,6 +1378,18 @@
         "dark": "Sötét"
       }
     },
+    "install": {
+      "title": "Consilium a készülékeden",
+      "text": "Saját ikont kap, és böngészősáv nélkül nyílik meg.",
+      "action": "Telepítés",
+      "done": "A Consilium telepítve. Az ikonjáról is megnyithatod.",
+      "iphone1": "Nyisd meg ezt az oldalt a Safariban.",
+      "iphone2": "Koppints a Megosztás gombra.",
+      "iphone3": "Válaszd a „Főképernyőhöz adás” lehetőséget.",
+      "menu": "Ha már telepítetted, nyisd meg az ikonjáról. Ha még nem, a böngésző menüjében keresd a telepítést.",
+      "other": "Ez a böngésző nem ajánl fel telepítést. Chrome-ban vagy Edge-ben megnyitva itt egy gombot találsz hozzá.",
+      "note": "Az adataid nem kerülnek a készülékre, ezért internet nélkül nem látszanak."
+    },
     "consent": {
       "title": "AI-hozzájárulás",
       "given": "Megadva: {{date}}",

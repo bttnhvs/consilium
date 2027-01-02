@@ -1,0 +1,32 @@
+/* docs/ux/prototype/src/app.css: installing the web app */
+:host:empty {
+  display: none;
+}
+
+section {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.head img {
+  flex: none;
+}
+
+.head p {
+  margin-top: 2px;
+}
+
+ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+}

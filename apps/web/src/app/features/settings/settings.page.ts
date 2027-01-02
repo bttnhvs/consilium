@@ -25,6 +25,7 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { inPhoneApp } from '../devices/health-connect';
 import { ConsentService } from '../documents/consent.service';
 import { DeleteAccountComponent } from './delete-account.component';
+import { InstallCardComponent } from './install-card.component';
 import { SettingsStore } from './settings.store';
 
 /** docs/ux/05-screens.md, Beállítások. */
@@ -34,6 +35,7 @@ import { SettingsStore } from './settings.store';
     RouterLink,
     TranslocoPipe,
     DemoNoteComponent,
+    InstallCardComponent,
     HuDatePipe,
     HuNumberPipe,
     ErrorStateComponent,

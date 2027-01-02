@@ -1,0 +1,41 @@
+@if (way() !== 'installed') {
+  <section class="panel panel-pad" aria-labelledby="install-title">
+    <div class="head">
+      <img src="icons/icon-192.png" alt="" width="48" height="48" />
+      <div>
+        <h2 class="section-title" id="install-title">
+          {{ 'settings.install.title' | transloco }}
+        </h2>
+        <p>{{ 'settings.install.text' | transloco }}</p>
+      </div>
+    </div>
+    @switch (way()) {
+      @case ('button') {
+        <button
+          class="btn btn-secondary btn-sm"
+          type="button"
+          (click)="install()"
+        >
+          {{ 'settings.install.action' | transloco }}
+        </button>
+      }
+      @case ('iphone') {
+        <ol>
+          <li>{{ 'settings.install.iphone1' | transloco }}</li>
+          <li>{{ 'settings.install.iphone2' | transloco }}</li>
+          <li>{{ 'settings.install.iphone3' | transloco }}</li>
+        </ol>
+      }
+      @case ('menu') {
+        <p class="small">{{ 'settings.install.menu' | transloco }}</p>
+      }
+      @default {
+        <p class="small">{{ 'settings.install.other' | transloco }}</p>
+      }
+    }
+    <p class="footnote">
+      <svg lucideShieldCheck [size]="16" aria-hidden="true"></svg>
+      <span>{{ 'settings.install.note' | transloco }}</span>
+    </p>
+  </section>
+}

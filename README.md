@@ -147,7 +147,7 @@ docker build -t consilium .
 
 `E2E_DEMO_URL=<address> pnpm exec playwright test demo` in `apps/web-e2e` runs the demo flows against a running instance.
 
-The screenshots and the video above are taken from a running demo by `DEMO_URL=<address> node tools/media/record.mjs`.
+The screenshots and the video above are taken from a running demo by `DEMO_URL=<address> node tools/media/record.mjs`. `node tools/media/icons.mjs` draws the app icons from `docs/ux/app-icon.svg`.
 
 ## Key design decisions
 
@@ -164,6 +164,7 @@ The screenshots and the video above are taken from a running demo by `DEMO_URL=<
 - **Diagnoses and medicines are suggested, never recorded.** One read from a document is offered for the profile with its source; the user decides, and a refused one stays refused.
 - **Home measurements are calculated by code.** Averages, extremes and the change over a period are computed on the server and handed to the specialist as finished sentences; an answer cites the period, and the source opens the readings behind it.
 - **The phone only reads, and only six things.** The Android app asks for blood pressure, pulse, weight, body fat, sleep and steps. The health plugin declares some fifty permissions; the manifest removes the rest and the build fails if one comes back. Health Connect record ids make the sync repeatable, a deleted reading does not return, and a sync that broke off starts over.
+- **Installable, but never offline with your data.** The web app can be installed on a phone or a computer. Its service worker is some fifty lines without a library: it keeps one page, for when there is no connection, and nothing else. API answers are marked `no-store`, so health data is not written to the disk of the device.
 - **One origin for the browser and the app.** The Android app opens the web app from its server instead of carrying a copy, so the session cookie, the CSRF check and streaming work unchanged and no token is stored in JavaScript. The price is that it needs a connection, which reading from the account needs anyway.
 - **Server-side sessions.** A 256-bit random token in an httpOnly, SameSite=Lax cookie; the database keeps only its SHA-256 hash, so a leak yields no usable cookies and any session can be revoked at once. CSRF protection checks the browser's `Sec-Fetch-Site` and `Origin` headers. Passwords use argon2id, and unknown emails cost the same time as wrong passwords.
 - **One error shape.** Every API error is `{ code, message, details? }`; the web app translates the code, never the message. Framework messages that could echo a URL or query are replaced.

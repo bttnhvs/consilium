@@ -42,6 +42,7 @@ function installCard() {
   if (S.install === 'done' || inApp()) return '';
   const how = S.install === 'iphone'
     ? '<ol class="steps"><li>Nyisd meg ezt az oldalt a Safariban.</li><li>Koppints a Megosztás gombra.</li><li>Válaszd a „Főképernyőhöz adás” lehetőséget.</li></ol>'
+    : S.install === 'menu' ? '<p class="small">Ha már telepítetted, nyisd meg az ikonjáról. Ha még nem, a böngésző menüjében keresd a telepítést.</p>'
     : S.install === 'other' ? '<p class="small">Ez a böngésző nem ajánl fel telepítést. Chrome-ban vagy Edge-ben megnyitva itt egy gombot találsz hozzá.</p>'
     : '<div><button class="btn btn-secondary btn-sm" data-action="install">Telepítés</button></div>';
   return `<section class="panel panel-pad set8" aria-labelledby="s-i"><div class="inst-head">${APP_ICON}<div><h2 class="section-title" id="s-i">Consilium a készülékeden</h2><p>Saját ikont kap, és böngészősáv nélkül nyílik meg.</p></div></div>${how}
