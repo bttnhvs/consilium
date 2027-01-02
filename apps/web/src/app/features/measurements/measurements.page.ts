@@ -1,17 +1,21 @@
-import { currentTime } from '../../core/dates';
+import { currentTime, localToday } from '../../core/dates';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   type OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  isDailyKind,
   KIND_METRIC,
   type MeasurementKind,
   measurementKinds,
@@ -32,6 +36,8 @@ import { ConfirmDialogService } from '../../shared/ui/confirm-dialog/confirm-dia
 import { WhenPipe } from '../../shared/ui/format/when.pipe';
 import { ErrorStateComponent } from '../../shared/ui/states/error-state.component';
 import { SkeletonComponent } from '../../shared/ui/states/skeleton.component';
+import { formatNumber } from '../../shared/ui/format/hu-date.pipe';
+import { DailyChartComponent } from '../../shared/ui/trend-chart/daily-chart.component';
 import { SeriesChartComponent } from '../../shared/ui/trend-chart/series-chart.component';
 import { PhoneDeniedComponent } from '../devices/components/phone-denied.component';
 import { PhoneSync } from '../devices/phone-sync.service';
@@ -41,15 +47,22 @@ import { VeryHighNoticeComponent } from './components/very-high-notice.component
 import { MeasurementDialogs } from './measurement-dialogs.service';
 import {
   chartSeries,
+  dailyBars,
   KIND_VIEW,
   mainText,
   PRESSURE_REFERENCES,
+  unitKey,
 } from './measurement-view';
 import { MeasurementsStore } from './measurements.store';
 
 const SHOWN = 8;
 const MORE = 20;
 const DAY_MS = 86_400_000;
+/** What a grid line may be worth: minutes of sleep, and steps. */
+const AXIS_STEPS = {
+  sleep: [30, 60, 120, 240, 480],
+  steps: [100, 500, 1000, 2000, 4000, 5000, 10_000, 20_000],
+};
 
 /** docs/ux/05-screens.md, screen 5. Kind and period are in the URL. */
 @Component({
@@ -58,6 +71,7 @@ const DAY_MS = 86_400_000;
     RouterLink,
     TranslocoPipe,
     WhenPipe,
+    DailyChartComponent,
     ErrorStateComponent,
     MeasurementStatsComponent,
     PhoneDeniedComponent,
@@ -109,14 +123,12 @@ export class MeasurementsPage implements OnInit {
   protected readonly chart = computed(() => {
     const data = this.store.data();
     const latest = data?.readings[0];
-    if (!data || !latest) return null;
+    if (!data || !latest || isDailyKind(data.kind)) return null;
     this.locale();
     const kindName: string = this.transloco.translate(
       `measurements.kind.${data.kind}`,
     );
-    const unit: string = this.transloco.translate(
-      `measurements.unit.${KIND_METRIC[data.kind]}`,
-    );
+    const unit: string = this.transloco.translate(unitKey(data.kind) ?? '');
     const now = currentTime().getTime();
     return {
       unit,
@@ -141,7 +153,63 @@ export class MeasurementsPage implements OnInit {
     };
   });
 
+  /** Sleep and steps: whole days as bars. */
+  protected readonly daily = computed(() => {
+    const data = this.store.data();
+    const last = data?.daily.at(-1);
+    if (!data || !last || !isDailyKind(data.kind)) return null;
+    const { kind } = data;
+    const locale = this.locale();
+    const say = (key: string, params?: Record<string, unknown>) =>
+      this.transloco.translate<string>(`measurements.${key}`, params);
+    const number = (value: number) => formatNumber(value, locale);
+    const clock = (value: number) =>
+      `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+    const value = (n: number) =>
+      kind === 'sleep'
+        ? mainText(kind, { sleep_minutes: n }, locale)
+        : `${number(n)} ${say('unit.steps')}`;
+    return {
+      unit: say(kind === 'sleep' ? 'daily.hours' : 'unit.steps'),
+      color: KIND_VIEW[kind].color,
+      bars: dailyBars(data, localToday()),
+      steps: AXIS_STEPS[kind],
+      texts: {
+        daily: say('daily.each'),
+        average: say('series.weekly'),
+        soFar: say('daily.soFar'),
+        value,
+        label: kind === 'sleep' ? clock : number,
+        tick: kind === 'sleep' ? (n: number) => number(n / 60) : number,
+      },
+      withAverage: data.days > 7,
+      note: `measurements.daily.note.${kind}`,
+      aria: say('daily.chartAria', {
+        kind: say(`kind.${kind}`),
+        days: data.days,
+        count: data.daily.length,
+        average: data.stats
+          ? value(data.stats.average[KIND_METRIC[kind]] ?? 0)
+          : '–',
+        latest: value(last.value),
+      }),
+    };
+  });
+
+  private readonly chips = viewChild<ElementRef<HTMLElement>>('chips');
+
   constructor() {
+    // On a phone the row is wider than the screen: show the chosen one.
+    afterRenderEffect(() => {
+      this.query();
+      const row = this.chips()?.nativeElement;
+      const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!row || !chip) return;
+      row.scrollLeft =
+        chip.offsetLeft -
+        row.offsetLeft -
+        (row.clientWidth - chip.offsetWidth) / 2;
+    });
     effect(() => {
       // Zero before the first sync: the first load is in ngOnInit.
       if (this.phone.finished()) untracked(() => this.reload());

@@ -542,6 +542,48 @@ export function readings(): DemoReading[] {
         },
       });
     }
+    // The watch is newer: sleep and steps of the last ninety days.
+    if (day < DAYS - 90) continue;
+    const weekend = [0, 6].includes(at(12, 0).getUTCDay());
+    const noon = new Date(FIRST_DAY + day * DAY_MS + 11 * 3_600_000);
+    if (last || noise(day + 8000) > 0.06) {
+      all.push({
+        key: `sleep-${day}`,
+        at: at(weekend ? 6 : 4, day + 8100),
+        imported: false,
+        device: 'Samsung Health',
+        values: {
+          sleep_minutes: Math.round(
+            424 + (weekend ? 42 : 0) + around(day + 8200, 48),
+          ),
+        },
+      });
+    }
+    if (day === DAYS - 3) {
+      all.push({
+        key: `nap-${day}`,
+        at: new Date(FIRST_DAY + day * DAY_MS + 14 * 3_600_000),
+        imported: false,
+        device: 'Samsung Health',
+        values: { sleep_minutes: 40 },
+      });
+    }
+    if (last || noise(day + 8300) > 0.03) {
+      all.push({
+        key: `steps-${day}`,
+        // The demo day is not over.
+        at: last ? at(5, day + 50) : noon,
+        imported: false,
+        device: null,
+        values: {
+          steps: last
+            ? 1240
+            : Math.round(
+                7100 + (weekend ? -900 : 0) + around(day + 8400, 2900),
+              ),
+        },
+      });
+    }
   }
   return all;
 }

@@ -300,7 +300,7 @@ The sentence about questions names the medication list: "…és amikor kérdezel
 
 **States**
 - **App, first start:** "Kösd össze a telefonoddal": the four types with the reason for each, then "Engedélyek megadása" opens the Android window. A type that is not allowed is left out, the others work. The card names the account the readings go to. The first sync reads the last 30 days. Another account signing in on the same phone sees this card too, also when it is connected from its own phone.
-- **App, permission revoked:** the banner of the Measurements screen, and "Nincs engedély" on the types concerned.
+- **App, permission revoked:** the banner of the Measurements screen, and "Nincs engedély" on the types concerned. When only some are missing, such as the ones a newer version asks for, a "Hiányzó engedélyek" button next to the sync asks again, and opens the Health Connect settings when Android no longer asks.
 - **App, Health Connect missing or outdated:** the same card with "Health Connect telepítése".
 - **Browser, never connected:** the three steps to connect the phone; the browser cannot read Health Connect.
 - **App, no permission given in the Android window:** a note in the first-start card says where to give it later, with "Beállítások megnyitása"; Android stops asking after two refusals.

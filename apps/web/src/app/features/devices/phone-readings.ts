@@ -5,6 +5,8 @@ import {
   type MeasurementValues,
   METRIC_LIMITS,
 } from '@consilium/shared';
+import { localToday } from '../../core/dates';
+import { timeOfDay } from '../measurements/components/reading-form';
 
 /** The part of a Health Connect sample the sync needs. */
 export interface PhoneSample {
@@ -18,6 +20,16 @@ export interface PhoneSample {
   sourceName?: string;
   systolic?: number;
   diastolic?: number;
+  /** Sleep: `value` is its length in minutes, the time awake included. */
+  endDate?: string;
+  stages?: readonly { stage: string; durationMinutes: number }[];
+}
+
+/** Steps of a calendar day on the phone. */
+export interface DaySteps {
+  /** YYYY-MM-DD */
+  day: string;
+  count: number;
 }
 
 export interface PhoneSamples {
@@ -25,6 +37,8 @@ export interface PhoneSamples {
   pulses: readonly PhoneSample[];
   weights: readonly PhoneSample[];
   fats: readonly PhoneSample[];
+  sleeps: readonly PhoneSample[];
+  steps: readonly DaySteps[];
 }
 
 export interface TimeWindow {
@@ -39,6 +53,9 @@ const APP_NAMES: Record<string, string> = {
   'com.omronhealthcare.omronconnect': 'OMRON connect',
   'jp.co.omron.healthcare.omron_connect': 'OMRON connect',
   'com.xiaomi.hm.health': 'Zepp Life',
+  'com.sec.android.app.shealth': 'Samsung Health',
+  'com.google.android.apps.fitness': 'Google Fit',
+  'com.fitbit.FitbitMobile': 'Fitbit',
 };
 
 /**
@@ -66,11 +83,34 @@ export function pulseWindows(pressures: readonly PhoneSample[]): TimeWindow[] {
 }
 
 /**
+ * The days of the period from their midnight, the last one until its end. A
+ * day that began before the period is left out: half of its steps would
+ * replace the whole number the server has.
+ */
+export function localDays(
+  from: Date,
+  to: Date,
+): { day: string; start: Date; end: Date }[] {
+  const days = [];
+  let start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  if (start < from) start = dayAfter(start);
+  while (start < to) {
+    const next = dayAfter(start);
+    days.push({ day: localToday(start), start, end: next < to ? next : to });
+    start = next;
+  }
+  return days;
+}
+
+/**
  * Health Connect samples as readings for POST /measurements/batch, oldest
  * first. What the server would refuse is left out, so that one odd record
  * does not stop the others.
  */
-export function toReadings(samples: PhoneSamples): BatchReading[] {
+export function toReadings(
+  samples: PhoneSamples,
+  now = new Date(),
+): BatchReading[] {
   return [
     ...samples.pressures.map((sample) => {
       const pulse = pulseOf(sample, samples.pulses);
@@ -86,6 +126,18 @@ export function toReadings(samples: PhoneSamples): BatchReading[] {
     ...samples.fats.map((sample) =>
       reading(sample, { body_fat_pct: round('body_fat_pct', sample.value) }),
     ),
+    ...samples.sleeps.map((sample) => ({
+      ...reading(sample, { sleep_minutes: asleep(sample) }),
+      // It belongs to the day of waking.
+      measuredAt: sample.endDate ?? '',
+    })),
+    ...samples.steps.map(({ day, count }) => ({
+      // The same id all day: the next sync replaces the number.
+      externalId: `steps-${day}`,
+      measuredAt: timeOfDay(day, now).toISOString(),
+      device: null,
+      values: { steps: round('steps', count) },
+    })),
   ]
     .filter(
       (item) => measurementBatchSchema.safeParse({ readings: [item] }).success,
@@ -108,6 +160,16 @@ function reading(sample: PhoneSample, values: MeasurementValues): BatchReading {
     device: deviceName(sample),
     values,
   };
+}
+
+const dayAfter = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+function asleep({ value, stages = [] }: PhoneSample): number {
+  const awake = stages
+    .filter(({ stage }) => stage === 'awake')
+    .reduce((sum, { durationMinutes }) => sum + durationMinutes, 0);
+  return round('sleep_minutes', value - awake);
 }
 
 /** Null shows as "Health Connect"; a package name would tell nothing. */

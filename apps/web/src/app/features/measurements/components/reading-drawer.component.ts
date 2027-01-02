@@ -1,4 +1,4 @@
-import { currentTime } from '../../../core/dates';
+import { currentTime, localToday } from '../../../core/dates';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,11 +10,10 @@ import {
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
+  isDailyKind,
   isVeryHighPressure,
   type MeasurementKind,
-  type MeasurementMetric,
   type MeasurementValues,
-  METRIC_LIMITS,
 } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SaveDirective } from '../../../core/demo/save.directive';
@@ -24,11 +23,14 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { MeasurementsApi } from '../measurements.api';
 import {
   type FieldErrors,
+  fieldLimits,
   FORM_FIELDS,
   type FormKind,
   formKinds,
   localDateTime,
   readForm,
+  timeOfDay,
+  type Typed,
 } from './reading-form';
 import { VeryHighNoticeComponent } from './very-high-notice.component';
 
@@ -69,24 +71,28 @@ export class ReadingDrawerComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly kinds = formKinds;
-  protected readonly limits = METRIC_LIMITS;
+  protected readonly limits = fieldLimits;
   protected readonly kind = signal<FormKind>(
     this.data.kind === 'body_fat' ? 'weight' : this.data.kind,
   );
   protected readonly fields = computed(() => FORM_FIELDS[this.kind()]);
+  protected readonly daily = computed(() => isDailyKind(this.kind()));
   protected readonly errors = signal<FieldErrors>({});
   protected readonly timeError = signal(false);
   protected readonly saving = signal(false);
   /** Set after saving a very high pressure: the notice takes the form's place. */
   protected readonly veryHigh = signal<MeasurementValues | null>(null);
 
-  protected typed: Partial<Record<MeasurementMetric, string>> = {};
+  protected typed: Typed = {};
   protected readonly now = localDateTime(currentTime());
   protected when = this.now;
+  protected readonly today = localToday();
+  protected day = this.today;
 
   protected choose(kind: FormKind): void {
     this.kind.set(kind);
     this.errors.set({});
+    this.timeError.set(false);
   }
 
   protected again(): void {
@@ -97,10 +103,12 @@ export class ReadingDrawerComponent {
 
   protected async submit(): Promise<void> {
     const { values, errors } = readForm(this.fields(), this.typed);
-    const at = new Date(this.when);
+    const at = this.daily()
+      ? timeOfDay(this.day, currentTime())
+      : new Date(this.when);
     this.errors.set(errors);
     this.timeError.set(!(at.getTime() <= currentTime().getTime() + 60_000));
-    const wrong = this.fields().find(({ metric }) => errors[metric])?.metric;
+    const wrong = this.fields().find(({ name }) => errors[name])?.name;
     if (wrong || this.timeError()) {
       this.host.nativeElement
         .querySelector<HTMLElement>(`#reading-${wrong ?? 'when'}`)

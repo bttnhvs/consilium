@@ -1,4 +1,9 @@
-import { FORM_FIELDS, localDateTime, readForm } from './reading-form';
+import {
+  FORM_FIELDS,
+  localDateTime,
+  readForm,
+  timeOfDay,
+} from './reading-form';
 
 describe('readForm', () => {
   const pressure = FORM_FIELDS.blood_pressure;
@@ -23,6 +28,35 @@ describe('readForm', () => {
       bp_diastolic: 'range',
       heart_rate: 'range',
     });
+  });
+});
+
+describe('sleep and steps', () => {
+  it('stores hours and minutes as minutes', () => {
+    expect(
+      readForm(FORM_FIELDS.sleep, { sleep_hours: '7', sleep_rest: '20' }),
+    ).toEqual({ values: { sleep_minutes: 440 }, errors: {} });
+    expect(readForm(FORM_FIELDS.sleep, { sleep_hours: '8' }).values).toEqual({
+      sleep_minutes: 480,
+    });
+  });
+
+  it('refuses no sleep at all, and parts of an hour or a step', () => {
+    expect(readForm(FORM_FIELDS.sleep, { sleep_hours: '0' }).errors).toEqual({
+      sleep_hours: 'required',
+    });
+    expect(readForm(FORM_FIELDS.sleep, { sleep_hours: '7,5' }).errors).toEqual({
+      sleep_hours: 'range',
+    });
+    expect(readForm(FORM_FIELDS.steps, { steps: '8.404' }).errors).toEqual({
+      steps: 'range',
+    });
+  });
+
+  it('puts a day at noon, but never in the future', () => {
+    const now = new Date(2026, 10, 17, 9, 30);
+    expect(timeOfDay('2026-11-17', now)).toEqual(now);
+    expect(timeOfDay('2026-11-16', now)).toEqual(new Date(2026, 10, 16, 12));
   });
 });
 

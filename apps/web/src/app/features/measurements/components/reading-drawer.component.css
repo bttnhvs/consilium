@@ -29,3 +29,21 @@ form {
   align-self: start;
   margin-top: 3px;
 }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--hh-ink-3);
+  font-size: var(--hh-text-sm);
+}
+
+.ask {
+  grid-column: 1 / -1;
+  margin: 0 0 -6px;
+  font-weight: var(--hh-weight-semibold);
+}

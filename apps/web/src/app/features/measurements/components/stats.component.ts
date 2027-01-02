@@ -55,6 +55,14 @@ export class MeasurementStatsComponent {
     const { count, average, lowest, highest } = this.stats();
     const text = (values: MeasurementStats['average']) =>
       mainText(this.kind(), values, this.locale());
+    if (this.kind() === 'sleep' || this.kind() === 'steps') {
+      const sleep = this.kind() === 'sleep';
+      return [
+        { key: 'dailyAverage', value: text(average) },
+        { key: sleep ? 'shortest' : 'least', value: text(lowest) },
+        { key: sleep ? 'longest' : 'most', value: text(highest) },
+      ];
+    }
     return [
       { key: 'average', value: text(average) },
       this.kind() === 'blood_pressure'

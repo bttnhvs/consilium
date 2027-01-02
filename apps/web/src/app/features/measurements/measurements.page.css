@@ -90,6 +90,15 @@
   opacity: 0.5;
 }
 
+.legend i.bar {
+  width: 8px;
+  height: 11px;
+}
+
+.legend i.soft {
+  opacity: 0.4;
+}
+
 hh-measurement-stats {
   padding-top: 12px;
   border-top: 1px solid var(--hh-line);

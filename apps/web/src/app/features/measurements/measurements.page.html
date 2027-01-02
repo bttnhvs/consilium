@@ -62,6 +62,7 @@
       }
       <div class="controls">
         <div
+          #chips
           class="chip-row"
           role="group"
           [attr.aria-label]="'measurements.pickKind' | transloco"
@@ -110,7 +111,7 @@
                     }
             }}
           </h2>
-          @if (chart(); as view) {
+          @if (chart() ?? daily(); as view) {
             <span class="faint small">{{ view.unit }}</span>
           }
         </div>
@@ -139,6 +140,34 @@
                 'measurements.references' | transloco
               }}</span>
             }
+          </div>
+          @if (data.stats; as stats) {
+            <hh-measurement-stats [kind]="data.kind" [stats]="stats" />
+          }
+        } @else if (daily(); as view) {
+          <hh-daily-chart
+            [bars]="view.bars"
+            [color]="view.color"
+            [steps]="view.steps"
+            [texts]="view.texts"
+            [ariaSummary]="view.aria"
+          />
+          <div class="legend">
+            <span
+              ><i
+                class="bar"
+                [class.soft]="view.withAverage"
+                [style.background]="'var(' + view.color + ')'"
+              ></i
+              >{{ view.texts.daily }}</span
+            >
+            @if (view.withAverage) {
+              <span
+                ><i [style.background]="'var(' + view.color + ')'"></i
+                >{{ view.texts.average }}</span
+              >
+            }
+            <span class="faint">{{ view.note | transloco }}</span>
           </div>
           @if (data.stats; as stats) {
             <hh-measurement-stats [kind]="data.kind" [stats]="stats" />

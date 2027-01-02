@@ -1,6 +1,11 @@
 import type { MeasurementsDto, ReadingDto } from '@consilium/shared';
 import { formatWhen } from '../../shared/ui/format/when.pipe';
-import { changeText, chartSeries, mainText } from './measurement-view';
+import {
+  changeText,
+  chartSeries,
+  dailyBars,
+  mainText,
+} from './measurement-view';
 
 const reading = (i: number): ReadingDto => ({
   id: String(i),
@@ -14,6 +19,7 @@ const data = (count: number): MeasurementsDto => ({
   days: 30,
   readings: Array.from({ length: count }, (_, i) => reading(i)),
   weekly: [{ at: reading(0).measuredAt, value: 64 }],
+  daily: [],
   stats: null,
   hasAny: true,
   lastSyncAt: null,
@@ -28,6 +34,36 @@ describe('mainText', () => {
       mainText('blood_pressure', { bp_systolic: 117, bp_diastolic: 75 }, 'hu'),
     ).toBe('117/75');
   });
+});
+
+it('writes sleep in hours and minutes', () => {
+  expect(mainText('sleep', { sleep_minutes: 440 }, 'hu')).toBe(
+    '7\u00a0ó 20\u00a0p',
+  );
+  expect(mainText('sleep', { sleep_minutes: 40 }, 'en')).toBe('40\u00a0m');
+});
+
+it('has a place for every day, and nothing on a day without data', () => {
+  const bars = dailyBars(
+    {
+      ...data(0),
+      kind: 'steps',
+      days: 7,
+      daily: [{ day: '2026-11-17', value: 500, average: null }],
+    },
+    '2026-11-17',
+  );
+  expect(bars.map(({ value }) => value)).toEqual([
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    500,
+  ]);
+  expect(bars[0]?.day).toBe('2026-11-11');
+  expect(bars.at(-1)?.open).toBe(true);
 });
 
 it('signs a change', () => {

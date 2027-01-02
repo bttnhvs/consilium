@@ -760,21 +760,27 @@
       "weight": "Weight",
       "body_fat": "Body fat",
       "blood_pressure": "Blood pressure",
-      "pulse": "Pulse"
+      "pulse": "Pulse",
+      "sleep": "Sleep",
+      "steps": "Steps"
     },
     "metric": {
       "weight_kg": "Weight",
       "body_fat_pct": "Body fat",
       "bp_systolic": "Systolic",
       "bp_diastolic": "Diastolic",
-      "heart_rate": "Pulse"
+      "heart_rate": "Pulse",
+      "sleep_hours": "Hours",
+      "sleep_rest": "Minutes",
+      "steps": "How many steps did you take?"
     },
     "unit": {
       "weight_kg": "kg",
       "body_fat_pct": "%",
       "bp_systolic": "mmHg",
       "bp_diastolic": "mmHg",
-      "heart_rate": "/min"
+      "heart_rate": "/min",
+      "steps": "steps"
     },
     "series": {
       "systolic": "Systolic",
@@ -793,7 +799,12 @@
       "average": "Average",
       "count": "Readings",
       "lowest": "Lowest",
-      "highest": "Highest"
+      "highest": "Highest",
+      "dailyAverage": "Daily average",
+      "shortest": "Shortest",
+      "longest": "Longest",
+      "least": "Fewest",
+      "most": "Most"
     },
     "recent": "Recent readings",
     "more": "More ({{count}})",
@@ -825,7 +836,7 @@
         "title": "Automatically, from your phone",
         "text": "Open the app on your Android phone. Readings arrive from there and show up here too.",
         "action": "How does it work?",
-        "appText": "We read your Omron and Xiaomi readings from Health Connect when you open the app.",
+        "appText": "We read the data of your Omron and Xiaomi devices and your watch from Health Connect when you open the app.",
         "appAction": "Connect the phone"
       },
       "file": {
@@ -835,7 +846,7 @@
       },
       "manual": {
         "title": "By hand",
-        "text": "Blood pressure, weight, body fat or pulse, typed in one by one."
+        "text": "Blood pressure, weight, body fat, pulse, sleep or steps, typed in one by one."
       }
     },
     "form": {
@@ -850,8 +861,16 @@
         "required": "Enter the measured value.",
         "range": "Enter a number between {{min}} and {{max}}.",
         "swapped": "The diastolic is the smaller number. Did you swap the two?",
-        "time": "Enter a time that is not in the future."
-      }
+        "time": "Enter a time that is not in the future.",
+        "day": "Enter a day that is not in the future."
+      },
+      "optionalOnly": "optional",
+      "day": {
+        "sleep": "Which day did you wake up?",
+        "steps": "Which day?"
+      },
+      "slept": "How long did you sleep?",
+      "phoneWins": "If your phone sends data for this day too, we show that."
     },
     "import": {
       "open": "Import",
@@ -899,6 +918,17 @@
       "done": "{{count}} readings imported.",
       "tooLarge": "The file is too large: at most 2 MB and 20,000 lines.",
       "unsupported": "This file cannot be read. It has to be a CSV file; in Excel you can make one with “Save as”."
+    },
+    "daily": {
+      "each": "Each day",
+      "hours": "hours",
+      "soFar": "so far",
+      "until": "until {{when}}",
+      "note": {
+        "sleep": "Counted to the day you woke up, without the time awake at night.",
+        "steps": "Today is not over yet, so the average leaves it out."
+      },
+      "chartAria": "{{kind}} over the last {{days}} days, {{count}} days with data. Daily average {{average}}, latest {{latest}}."
     }
   },
   "devices": {
@@ -918,15 +948,18 @@
       "step2": "In the app, open the Devices page.",
       "step3": "Give the permissions. Your readings then show up here too.",
       "firstTitle": "Connect your phone",
-      "firstText": "The Omron and Xiaomi apps can write your readings to Health Connect on your phone. We only read from it, and only these four:",
+      "firstText": "The Omron and Xiaomi apps can write your readings to Health Connect on your phone. We only read from it, and only these six:",
       "why": {
         "blood_pressure": "For the blood pressure chart and the cardiologist’s answers.",
         "pulse": "For the pulse measured with your blood pressure.",
         "weight": "For the weight chart and the dietitian’s answers.",
-        "body_fat": "If your scale measures it too."
+        "body_fat": "If your scale measures it too.",
+        "sleep": "For the sleep chart. We only read its length and do not save sleep stages.",
+        "steps": "For your daily steps. Steps counted by both your phone and your watch are not added twice."
       },
       "grantNote": "In the next window Android asks about each one. What you do not allow is left out.",
       "grant": "Give permissions",
+      "grantMore": "Missing permissions",
       "refused": "We did not get permission. If Android no longer asks, you can give it in the Health Connect settings.",
       "connectedNow": "Phone connected.",
       "missingTitle": "Health Connect is missing",
@@ -968,7 +1001,7 @@
       "title": "What happens to my readings?",
       "what": {
         "title": "What do we read?",
-        "text": "Blood pressure, pulse, weight and body fat. We do not write to Health Connect and ask for nothing else."
+        "text": "Blood pressure, pulse, weight, body fat, sleep and steps. We do not write to Health Connect and ask for nothing else."
       },
       "where": {
         "title": "Where does it go?",

@@ -2,13 +2,20 @@ import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Health, type HealthDataType } from '@capgo/capacitor-health';
 import { type MeasurementKind, measurementKinds } from '@consilium/shared';
-import { type PhoneSamples, pulseWindows } from './phone-readings';
+import {
+  type DaySteps,
+  localDays,
+  type PhoneSamples,
+  pulseWindows,
+} from './phone-readings';
 
 const DATA_TYPES: Record<MeasurementKind, HealthDataType> = {
   weight: 'weight',
   body_fat: 'bodyFat',
   blood_pressure: 'bloodPressure',
   pulse: 'heartRate',
+  sleep: 'sleep',
+  steps: 'steps',
 };
 const READ = Object.values(DATA_TYPES);
 
@@ -53,17 +60,40 @@ export class HealthConnect {
       });
       return samples;
     };
-    const [pressures, weights, fats] = await Promise.all([
+    const [pressures, weights, fats, sleeps] = await Promise.all([
       read('blood_pressure', from, to),
       read('weight', from, to),
       read('body_fat', from, to),
+      read('sleep', from, to),
     ]);
     const pulses = [];
     // One after the other: Health Connect limits how fast an app may read.
     for (const window of pulseWindows(pressures)) {
       pulses.push(...(await read('pulse', window.from, window.to)));
     }
-    return { pressures, pulses, weights, fats };
+    const steps = kinds.includes('steps') ? await this.steps(from, to) : [];
+    return { pressures, pulses, weights, fats, sleeps, steps };
+  }
+
+  /**
+   * Health Connect adds up the steps itself: it knows which ones the phone
+   * and the watch both counted. Day by day, because its own days are 24
+   * hours long even when the clocks change.
+   */
+  private async steps(from: Date, to: Date): Promise<DaySteps[]> {
+    const days: DaySteps[] = [];
+    for (const { day, start, end } of localDays(from, to)) {
+      const { samples } = await Health.queryAggregated({
+        dataType: 'steps',
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+        bucket: 'day',
+        aggregation: 'sum',
+      });
+      const count = samples.reduce((sum, { value }) => sum + value, 0);
+      days.push({ day, count });
+    }
+    return days;
   }
 }
 

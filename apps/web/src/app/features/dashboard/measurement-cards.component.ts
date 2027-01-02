@@ -6,11 +6,13 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { KIND_METRIC, type MeasurementCardDto } from '@consilium/shared';
+import { isDailyKind, type MeasurementCardDto } from '@consilium/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideActivity,
+  LucideFootprints,
   LucideHeart,
+  LucideMoon,
   LucidePercent,
   LucideScale,
 } from '@lucide/angular';
@@ -19,8 +21,10 @@ import { WhenPipe } from '../../shared/ui/format/when.pipe';
 import { SparklineComponent } from '../../shared/ui/sparkline/sparkline.component';
 import {
   changeText,
+  durationParts,
   KIND_VIEW,
   mainText,
+  unitKey,
 } from '../measurements/measurement-view';
 
 /** The newest value of each kind; a card opens its chart. */
@@ -32,7 +36,9 @@ import {
     WhenPipe,
     SparklineComponent,
     LucideActivity,
+    LucideFootprints,
     LucideHeart,
+    LucideMoon,
     LucidePercent,
     LucideScale,
   ],
@@ -65,14 +71,24 @@ import {
                 @case ('blood_pressure') {
                   <svg lucideHeart [size]="16" aria-hidden="true"></svg>
                 }
+                @case ('sleep') {
+                  <svg lucideMoon [size]="16" aria-hidden="true"></svg>
+                }
+                @case ('steps') {
+                  <svg lucideFootprints [size]="16" aria-hidden="true"></svg>
+                }
                 @default {
                   <svg lucideActivity [size]="16" aria-hidden="true"></svg>
                 }
               }
               {{ 'measurements.kind.' + card.kind | transloco }}
             </span>
-            <span class="value"
-              >{{ card.value }} <small>{{ card.unitKey | transloco }}</small>
+            <span class="value">
+              @for (part of card.parts; track $index) {
+                {{ part.value }} <small>{{ part.unit }}</small>
+              } @empty {
+                {{ card.value }} <small>{{ card.unitKey | transloco }}</small>
+              }
             </span>
             @if (card.noteKey) {
               <span class="note">{{
@@ -91,7 +107,7 @@ import {
               >{{
                 card.latest.device ??
                   ('measurements.source.' + card.latest.source | transloco)
-              }}, {{ card.latest.measuredAt | when }}</span
+              }}, {{ card.latest.measuredAt | when: card.part }}</span
             >
           </a>
         }
@@ -130,7 +146,11 @@ import {
       font-weight: var(--hh-weight-semibold);
     }
     .value {
-      font-size: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 5px;
+      font-size: 1.5rem;
       font-weight: var(--hh-weight-bold);
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
@@ -151,8 +171,11 @@ import {
     }
     @container app (min-width: 900px) {
       .cards {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
+      }
+      .value {
+        font-size: 1.75rem;
       }
     }
   `,
@@ -165,7 +188,9 @@ export class MeasurementCardsComponent {
   protected readonly items = computed(() =>
     this.cards().map((card) => {
       const locale = this.locale();
-      const averaged = card.kind === 'blood_pressure' || card.kind === 'pulse';
+      const daily = isDailyKind(card.kind);
+      const averaged =
+        daily || card.kind === 'blood_pressure' || card.kind === 'pulse';
       const average =
         averaged && card.stats && card.stats.count > 1
           ? mainText(card.kind, card.stats.average, locale)
@@ -177,7 +202,12 @@ export class MeasurementCardsComponent {
       return {
         ...card,
         value: mainText(card.kind, card.latest.values, locale),
-        unitKey: `measurements.unit.${KIND_METRIC[card.kind]}`,
+        parts:
+          card.kind === 'sleep'
+            ? durationParts(card.latest.values.sleep_minutes ?? 0, locale)
+            : [],
+        unitKey: unitKey(card.kind) ?? '',
+        part: daily ? ('day' as const) : undefined,
         color: KIND_VIEW[card.kind].color,
         note: average ?? change,
         noteKey: average

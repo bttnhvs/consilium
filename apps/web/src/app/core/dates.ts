@@ -23,3 +23,10 @@ export function daysBetween(from: string, to: string): number {
       86_400_000,
   );
 }
+
+/** YYYY-MM-DD, some days later or earlier. */
+export function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

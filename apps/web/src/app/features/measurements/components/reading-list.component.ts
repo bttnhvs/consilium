@@ -7,7 +7,7 @@ import {
   output,
 } from '@angular/core';
 import {
-  KIND_METRIC,
+  isDailyKind,
   type MeasurementKind,
   type ReadingDto,
 } from '@consilium/shared';
@@ -18,9 +18,10 @@ import {
   LucideSmartphone,
   LucideX,
 } from '@lucide/angular';
+import { localToday } from '../../../core/dates';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { WhenPipe } from '../../../shared/ui/format/when.pipe';
-import { isHigher, mainText } from '../measurement-view';
+import { isHigher, mainText, unitKey } from '../measurement-view';
 
 /** Readings with their value, source and time; also used by the sources. */
 @Component({
@@ -41,11 +42,16 @@ import { isHigher, mainText } from '../measurement-view';
           <div class="reading">
             <span class="line">
               <span class="nowrap"
-                ><b>{{ item.value }}</b
-                >&nbsp;<span class="unit">{{
-                  unitKey() | transloco
-                }}</span></span
-              >
+                ><b>{{ item.value }}</b>
+                @if (unit(); as key) {
+                  &nbsp;<span class="unit">{{ key | transloco }}</span>
+                }
+              </span>
+              @if (item.open) {
+                <span class="unit">{{
+                  'measurements.daily.soFar' | transloco
+                }}</span>
+              }
               @if (item.pulse) {
                 <b class="nowrap">{{
                   'measurements.withPulse' | transloco: { n: item.pulse }
@@ -76,7 +82,10 @@ import { isHigher, mainText } from '../measurement-view';
             </span>
           </div>
           <time [attr.datetime]="item.measuredAt">{{
-            item.measuredAt | when
+            item.until
+              ? ('measurements.daily.until'
+                | transloco: { when: (item.measuredAt | when) })
+              : (item.measuredAt | when: item.part)
           }}</time>
           @if (deletable()) {
             <button
@@ -84,7 +93,7 @@ import { isHigher, mainText } from '../measurement-view';
               type="button"
               [attr.aria-label]="
                 'measurements.delete.label'
-                  | transloco: { when: (item.measuredAt | when) }
+                  | transloco: { when: (item.measuredAt | when: item.part) }
               "
               (click)="remove.emit(item.reading)"
             >
@@ -161,13 +170,20 @@ export class ReadingListComponent {
 
   private readonly locale = inject(LanguageService).locale;
 
-  protected readonly unitKey = computed(
-    () => `measurements.unit.${KIND_METRIC[this.kind()]}`,
-  );
+  protected readonly unit = computed(() => unitKey(this.kind()));
   protected readonly items = computed(() =>
     this.readings().map((reading) => ({
       ...reading,
       reading,
+      part: isDailyKind(this.kind()) ? ('day' as const) : undefined,
+      // A synced sleep has a time of waking; a total of a day has none.
+      until:
+        this.kind() === 'sleep' &&
+        this.deletable() &&
+        reading.source === 'health_connect',
+      open:
+        this.kind() === 'steps' &&
+        localToday(new Date(reading.measuredAt)) === localToday(),
       value: mainText(this.kind(), reading.values, this.locale()),
       pulse:
         this.kind() === 'blood_pressure'

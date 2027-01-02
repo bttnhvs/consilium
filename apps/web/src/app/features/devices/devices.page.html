@@ -139,7 +139,10 @@
                       'devices.phone.noPermission' | transloco
                     }}</span>
                   } @else {
-                    <span class="small faint">{{ row.measuredAt | when }}</span>
+                    <span class="small faint">{{
+                      row.measuredAt
+                        | when: (row.kind === 'steps' ? 'day' : undefined)
+                    }}</span>
                   }
                 </li>
               }
@@ -161,6 +164,16 @@
                   >
                     <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg>
                     {{ 'devices.phone.sync' | transloco }}
+                  </button>
+                }
+                @if (phone.state() === 'connected' && someMissing()) {
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    type="button"
+                    [disabled]="connecting() || phone.syncing()"
+                    (click)="allowMore()"
+                  >
+                    {{ 'devices.phone.grantMore' | transloco }}
                   </button>
                 }
                 <button
@@ -280,6 +293,12 @@
     }
     @case ('pulse') {
       <svg lucideActivity aria-hidden="true"></svg>
+    }
+    @case ('sleep') {
+      <svg lucideMoon aria-hidden="true"></svg>
+    }
+    @case ('steps') {
+      <svg lucideFootprints aria-hidden="true"></svg>
     }
     @default {
       <svg lucideScale aria-hidden="true"></svg>

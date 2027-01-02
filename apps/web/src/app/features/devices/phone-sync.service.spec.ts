@@ -66,6 +66,8 @@ describe('PhoneSync', () => {
       pressures: [],
       pulses: [],
       fats: [],
+      sleeps: [],
+      steps: [],
       weights: Array.from({ length: weights }, (_, i) => ({
         value: 63,
         startDate: '2026-12-01T07:00:00Z',
@@ -138,7 +140,14 @@ describe('PhoneSync', () => {
     const sync = setup();
     read.mockImplementation(async () => {
       user.set({ id: 'user-b' });
-      return { pressures: [], pulses: [], weights: [], fats: [] };
+      return {
+        pressures: [],
+        pulses: [],
+        weights: [],
+        fats: [],
+        sleeps: [],
+        steps: [],
+      };
     });
     expect(await sync.sync()).toBeNull();
     expect(send).not.toHaveBeenCalled();

@@ -42,9 +42,20 @@ async function asPhoneApp(page: Page): Promise<void> {
           },
         ],
         bodyFat: [],
+        sleep: [
+          {
+            value: 450,
+            startDate: at(600),
+            endDate: at(150),
+            platformId: 's-1',
+            sourceId: 'com.sec.android.app.shealth',
+            stages: [{ stage: 'awake', durationMinutes: 20 }],
+          },
+        ],
       };
       const state = {
-        ask: ['bloodPressure', 'heartRate', 'weight'],
+        ask: ['bloodPressure', 'heartRate', 'weight', 'sleep', 'steps'],
+        steps: 4200,
         granted: (sessionStorage.getItem('granted') ?? '')
           .split(',')
           .filter(Boolean),
@@ -52,7 +63,7 @@ async function asPhoneApp(page: Page): Promise<void> {
       };
       const answer = (call: {
         methodName: string;
-        options: { dataType: string };
+        options: { dataType: string; endDate: string };
       }) => {
         switch (call.methodName) {
           case 'isAvailable':
@@ -65,6 +76,14 @@ async function asPhoneApp(page: Page): Promise<void> {
             return { readAuthorized: state.granted };
           case 'readSamples':
             return { samples: state.samples[call.options.dataType] };
+          case 'queryAggregated':
+            // Only today: that day ends now, the others at midnight.
+            return {
+              samples:
+                Date.now() - Date.parse(call.options.endDate) < 60_000
+                  ? [{ value: state.steps }]
+                  : [],
+            };
           default:
             return {};
         }
@@ -100,6 +119,7 @@ async function asPhoneApp(page: Page): Promise<void> {
           'requestAuthorization',
           'checkAuthorization',
           'readSamples',
+          'queryAggregated',
           'openHealthConnectSettings',
         ].map(method),
       },
@@ -171,6 +191,19 @@ test('the phone is connected once, then readings arrive on opening', async ({
   await expect(readings).toContainText('133/84');
   await expect(readings).toContainText('121/78');
   await expect(readings).toContainText('pulzus 66');
+
+  // 20 of the 450 minutes were spent awake.
+  await page.getByRole('button', { name: 'Alvás' }).click();
+  await expect(readings).toContainText('7 ó 10 p');
+  await expect(readings).toContainText('Samsung Health');
+
+  // The steps of today grow; they do not become a second reading.
+  await page.addInitScript(() => {
+    (window as unknown as { phone: { steps: number } }).phone.steps = 5100;
+  });
+  await page.goto('/measurements?kind=steps');
+  await expect(readings.getByRole('listitem')).toHaveCount(1);
+  await expect(readings).toContainText(/5\s?100\s*lépés\s*eddig/);
 });
 
 test('a permission taken back is said, and disconnecting stops the sync', async ({

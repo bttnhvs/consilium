@@ -760,21 +760,27 @@
       "weight": "Testsúly",
       "body_fat": "Testzsír",
       "blood_pressure": "Vérnyomás",
-      "pulse": "Pulzus"
+      "pulse": "Pulzus",
+      "sleep": "Alvás",
+      "steps": "Lépésszám"
     },
     "metric": {
       "weight_kg": "Testsúly",
       "body_fat_pct": "Testzsír",
       "bp_systolic": "Szisztolés",
       "bp_diastolic": "Diasztolés",
-      "heart_rate": "Pulzus"
+      "heart_rate": "Pulzus",
+      "sleep_hours": "Óra",
+      "sleep_rest": "Perc",
+      "steps": "Hány lépést tettél meg?"
     },
     "unit": {
       "weight_kg": "kg",
       "body_fat_pct": "%",
       "bp_systolic": "Hgmm",
       "bp_diastolic": "Hgmm",
-      "heart_rate": "/perc"
+      "heart_rate": "/perc",
+      "steps": "lépés"
     },
     "series": {
       "systolic": "Szisztolés",
@@ -793,7 +799,12 @@
       "average": "Átlag",
       "count": "Mérések",
       "lowest": "Legalacsonyabb",
-      "highest": "Legmagasabb"
+      "highest": "Legmagasabb",
+      "dailyAverage": "Napi átlag",
+      "shortest": "Legrövidebb",
+      "longest": "Leghosszabb",
+      "least": "Legkevesebb",
+      "most": "Legtöbb"
     },
     "recent": "Legutóbbi mérések",
     "more": "Továbbiak ({{count}})",
@@ -825,7 +836,7 @@
         "title": "Magától, a telefonodról",
         "text": "Nyisd meg az appot az androidos telefonodon. A mérések onnan érkeznek, és itt is látod őket.",
         "action": "Hogyan működik?",
-        "appText": "Az Omron és a Xiaomi méréseit a Health Connectből olvassuk ki, amikor megnyitod az appot.",
+        "appText": "Az Omron, a Xiaomi és az órád adatait a Health Connectből olvassuk ki, amikor megnyitod az appot.",
         "appAction": "Telefon összekötése"
       },
       "file": {
@@ -835,7 +846,7 @@
       },
       "manual": {
         "title": "Kézzel",
-        "text": "Vérnyomás, testsúly, testzsír vagy pulzus, egyesével beírva."
+        "text": "Vérnyomás, testsúly, testzsír, pulzus, alvás vagy lépésszám, egyesével beírva."
       }
     },
     "form": {
@@ -850,8 +861,16 @@
         "required": "Írd be a mért értéket.",
         "range": "{{min}} és {{max}} közötti számot írj be.",
         "swapped": "A diasztolés a kisebb szám. Nem cserélted fel a kettőt?",
-        "time": "Adj meg egy időpontot, ami nem a jövőben van."
-      }
+        "time": "Adj meg egy időpontot, ami nem a jövőben van.",
+        "day": "Adj meg egy napot, ami nem a jövőben van."
+      },
+      "optionalOnly": "elhagyható",
+      "day": {
+        "sleep": "Melyik napon ébredtél?",
+        "steps": "Melyik napon?"
+      },
+      "slept": "Mennyit aludtál?",
+      "phoneWins": "Ha a telefonod is küld adatot erről a napról, azt mutatjuk."
     },
     "import": {
       "open": "Importálás",
@@ -899,6 +918,17 @@
       "done": "{{count}} mérés importálva.",
       "tooLarge": "A fájl túl nagy: legfeljebb 2 MB és 20 000 sor lehet.",
       "unsupported": "Ezt a fájlt nem tudjuk elolvasni. CSV-fájl kell; Excelből „Mentés másként” alatt tudsz ilyet készíteni."
+    },
+    "daily": {
+      "each": "Naponta",
+      "hours": "óra",
+      "soFar": "eddig",
+      "until": "{{when}}-ig",
+      "note": {
+        "sleep": "Az ébredés napjához számítjuk. Az éjszakai ébrenlét nincs benne.",
+        "steps": "A mai nap még tart, ezért az átlagban nincs benne."
+      },
+      "chartAria": "{{kind}} az elmúlt {{days}} napban, {{count}} nap adata. Napi átlag {{average}}, a legutóbbi {{latest}}."
     }
   },
   "devices": {
@@ -918,15 +948,18 @@
       "step2": "Az appban nyisd meg az Eszközök oldalt.",
       "step3": "Add meg az engedélyeket. A méréseid ezután itt is megjelennek.",
       "firstTitle": "Kösd össze a telefonoddal",
-      "firstText": "Az Omron és a Xiaomi appja a telefonod Health Connect tárába írhatja a méréseidet. Innen csak olvasunk, és csak ezt a négyet:",
+      "firstText": "Az Omron és a Xiaomi appja a telefonod Health Connect tárába írhatja a méréseidet. Innen csak olvasunk, és csak ezt a hatot:",
       "why": {
         "blood_pressure": "A vérnyomásgrafikonhoz és a kardiológus válaszaihoz.",
         "pulse": "A vérnyomással együtt mért pulzusodhoz.",
         "weight": "A testsúlygrafikonhoz és a dietetikus válaszaihoz.",
-        "body_fat": "Ha a mérleged ezt is méri."
+        "body_fat": "Ha a mérleged ezt is méri.",
+        "sleep": "Az alvásgrafikonhoz. Csak a hosszát olvassuk, az alvásfázisokat nem mentjük.",
+        "steps": "A napi lépésszámhoz. A telefonod és az órád lépéseit nem számoljuk kétszer."
       },
       "grantNote": "A következő ablakban az Android kérdez rá, egyenként. Amelyiket nem engedélyezed, az kimarad.",
       "grant": "Engedélyek megadása",
+      "grantMore": "Hiányzó engedélyek",
       "refused": "Nem kaptunk engedélyt. Ha az Android már nem kérdez rá, a Health Connect beállításaiban adhatod meg.",
       "connectedNow": "Telefon összekötve.",
       "missingTitle": "Hiányzik a Health Connect",
@@ -968,7 +1001,7 @@
       "title": "Mi történik a méréseimmel?",
       "what": {
         "title": "Mit olvasunk?",
-        "text": "Vérnyomást, pulzust, testsúlyt és testzsírt. A Health Connectbe nem írunk, és mást nem kérünk."
+        "text": "Vérnyomást, pulzust, testsúlyt, testzsírt, alvást és lépésszámot. A Health Connectbe nem írunk, és mást nem kérünk."
       },
       "where": {
         "title": "Hova kerül?",

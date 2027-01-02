@@ -15,7 +15,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideActivity,
   LucideChevronDown,
+  LucideFootprints,
   LucideHeart,
+  LucideMoon,
   LucidePlus,
   LucideRefreshCw,
   LucideScale,
@@ -39,7 +41,14 @@ import { PrivacyDrawerComponent } from './components/privacy-drawer.component';
 import { PhoneSync } from './phone-sync.service';
 
 /** The order of the permission rows in the design. */
-const KINDS = ['blood_pressure', 'pulse', 'weight', 'body_fat'] as const;
+const KINDS = [
+  'blood_pressure',
+  'pulse',
+  'weight',
+  'body_fat',
+  'sleep',
+  'steps',
+] as const;
 
 /** docs/ux/05-screens.md, Eszközök. */
 @Component({
@@ -54,7 +63,9 @@ const KINDS = ['blood_pressure', 'pulse', 'weight', 'body_fat'] as const;
     SkeletonComponent,
     LucideActivity,
     LucideChevronDown,
+    LucideFootprints,
     LucideHeart,
+    LucideMoon,
     LucidePlus,
     LucideRefreshCw,
     LucideScale,
@@ -128,6 +139,18 @@ export class DevicesPage {
     } finally {
       this.connecting.set(false);
     }
+  }
+
+  protected readonly someMissing = computed(() =>
+    this.phoneRows().some(({ noPermission }) => noPermission),
+  );
+
+  /** For what was not allowed at first, or came with a newer version. */
+  protected async allowMore(): Promise<void> {
+    const before = this.phone.granted().length;
+    await this.connect();
+    // Android stops asking after two refusals; then only its settings help.
+    if (this.phone.granted().length <= before) await this.phone.openSettings();
   }
 
   protected async sync(): Promise<void> {

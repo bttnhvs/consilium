@@ -54,6 +54,48 @@ test('a reading typed in shows up in the chart, the list and the overview', asyn
   ).toContainText('118/76');
 });
 
+test('sleep and steps are typed in for a day and shown as bars', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await register(page, uniqueEmail());
+  await page.goto('/measurements');
+  const drawer = page.getByRole('dialog', { name: 'Mérés hozzáadása' });
+  const open = () =>
+    page.getByRole('button', { name: 'Mérés hozzáadása' }).click();
+  await open();
+  await drawer.getByRole('button', { name: 'Alvás' }).click();
+  await drawer.getByLabel('Óra').fill('7');
+  await drawer.getByLabel('Perc').fill('75');
+  await drawer.getByRole('button', { name: 'Mérés mentése' }).click();
+  await expect(drawer.getByText('0 és 59 közötti számot')).toBeVisible();
+  await drawer.getByLabel('Perc').fill('20');
+  await drawer.getByRole('button', { name: 'Mérés mentése' }).click();
+  await expect(
+    page.getByRole('img', { name: /Alvás .* Napi átlag 7.ó 20.p/ }),
+  ).toBeVisible();
+  // The chosen chip is at the end of a row wider than the phone.
+  await page.goto('/measurements?kind=sleep');
+  await expect(
+    page.getByRole('button', { name: 'Alvás', exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+
+  await open();
+  await drawer.getByRole('button', { name: 'Lépésszám' }).click();
+  await drawer.getByLabel('Hány lépést tettél meg?').fill('8404');
+  const day = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+  await drawer.getByLabel('Melyik napon?').fill(day);
+  await drawer.getByRole('button', { name: 'Mérés mentése' }).click();
+  await expect(
+    page.getByRole('img', { name: /Lépésszám .* 1 nap adata/ }),
+  ).toBeVisible();
+
+  await page.goto('/');
+  const cards = page.getByRole('region', { name: 'Friss mérések' });
+  await expect(cards).toContainText('7 ó 20 p');
+  await expect(cards).toContainText(/8\s?404/);
+});
+
 test('a CSV file is checked first, imported once, and can be undone', async ({
   page,
 }) => {

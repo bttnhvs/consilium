@@ -16,7 +16,7 @@ build() {
   tool=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
   health=$("$tool" dump permissions "$APK" |
     grep -o 'android\.permission\.health\.[A-Z0-9_]*' | sort | xargs)
-  local expected='android.permission.health.READ_BLOOD_PRESSURE android.permission.health.READ_BODY_FAT android.permission.health.READ_HEART_RATE android.permission.health.READ_WEIGHT'
+  local expected='android.permission.health.READ_BLOOD_PRESSURE android.permission.health.READ_BODY_FAT android.permission.health.READ_HEART_RATE android.permission.health.READ_SLEEP android.permission.health.READ_STEPS android.permission.health.READ_WEIGHT'
   if [ "$health" != "$expected" ]; then
     echo "Unexpected health permissions: $health" >&2
     exit 1
