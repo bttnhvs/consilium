@@ -61,6 +61,10 @@ const MAX_PAGE_CHARS = 8_000;
 const MAX_POINTS = 24;
 const MAX_ENTRIES = 60;
 
+/** Or the newest day is taken for today. */
+const TODAY_OPEN_NOTE =
+  'The steps of today are not here, because the day is not over. If the question is about today, say exactly that in "missing"; never give the number of another day for it.';
+
 /** The same advice the app shows by itself after such a reading. */
 const VERY_HIGH_NOTE =
   'The newest reading is very high (180/110 or above). Set attention for it. Say that it is worth resting for five minutes and measuring again, talking to a doctor today if it stays that high, and calling 112 with chest pain, shortness of breath, back pain, numbness, weakness, or trouble with speech or sight.';
@@ -248,7 +252,9 @@ export class AgentTools {
           lines,
           ...(newest && isVeryHighPressure(newest.values)
             ? { note: VERY_HIGH_NOTE }
-            : {}),
+            : kind === 'steps'
+              ? { note: TODAY_OPEN_NOTE }
+              : {}),
         };
       },
     }),

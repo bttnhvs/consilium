@@ -1,5 +1,17 @@
 /** Control characters a text may have; any other one is a broken letter. */
 const BROKEN = /(?![\t\n\f\r])\p{Cc}/gu;
+/** A letter of another script; Greek is fine, units and names use it. */
+const FOREIGN =
+  '(?![\\p{scx=Latin}\\p{scx=Greek}\\p{scx=Common}])\\p{L}[\\p{M}]*';
+const LATIN = '(?:(?=\\p{Ll})\\p{scx=Latin})';
+/**
+ * Such letters inside a word of ours ("lépésszámadのだがid") are a slip of the
+ * model. On their own they may be a quote from a document, and stay.
+ */
+const MIXED = new RegExp(
+  `(?<=${LATIN})(?:${FOREIGN})+|(?:${FOREIGN})+(?=${LATIN})`,
+  'gu',
+);
 const MARK = '\u{fffd}';
 
 /**
@@ -9,7 +21,7 @@ const MARK = '\u{fffd}';
  */
 export function markBroken(value: unknown): unknown {
   if (typeof value === 'string') {
-    return value.replace(BROKEN, MARK);
+    return value.replace(BROKEN, MARK).replace(MIXED, MARK);
   }
   if (Array.isArray(value)) {
     return value.map(markBroken);
@@ -27,4 +39,4 @@ export function hasBroken(value: unknown): boolean {
 }
 
 export const BROKEN_PROBLEM =
-  'Some characters of your answer are broken, probably a letter such as µ in a unit. Return the whole answer again with every letter and unit written out correctly.';
+  'Some characters of your answer are broken: a letter such as µ in a unit, or letters of another script inside a word. Return the whole answer again with every letter and unit written out correctly.';

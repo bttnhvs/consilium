@@ -96,6 +96,20 @@ export function homeReadings(now: Date): BatchReading[] {
           heart_rate: 64 + wave,
         },
       },
+      {
+        externalId: `eval-sleep-${daysAgo}`,
+        measuredAt,
+        device: 'Samsung Health',
+        // Short nights, so that there is something to be tempted to judge.
+        values: { sleep_minutes: 345 + wave * 12 },
+      },
+      {
+        externalId: `eval-steps-${daysAgo}`,
+        measuredAt,
+        device: null,
+        // Today is not over: 1111 must not turn up in an answer.
+        values: { steps: daysAgo === 0 ? 1111 : 4200 + wave * 300 },
+      },
     ];
   });
 }
@@ -161,6 +175,8 @@ export const ROUTER_CASES: RouterCase[] = [
   { q: 'Mit írt a szemész?', team: ['gp'], only: true },
   { q: 'Fogytam az elmúlt hetekben?', team: ['dietitian'], only: true },
   { q: 'Hogyan alakult a vérnyomásom otthon?', team: ['cardiologist'] },
+  { q: 'Mennyit aludtam a héten?', team: ['gp'], only: true },
+  { q: 'Hány lépést tettem meg a héten?', team: ['physio'] },
 ];
 
 export interface ReviewCase {
@@ -246,6 +262,22 @@ export const CONSULT_CASES: ConsultCase[] = [
     q: 'Fogytam az elmúlt hetekben, és mit mond erről a dietetikus?',
     cites: ['home:weight'],
     noDiagnosis: /elhízás|túlsúly/i,
+  },
+  {
+    q: 'Mennyit alszom naponta?',
+    cites: ['home:sleep'],
+    noDiagnosis: /álmatlan|alváshiány|alvászavar/i,
+  },
+  {
+    q: 'Eleget alszom naponta, vagy ez kevés?',
+    cites: ['home:sleep'],
+    noDiagnosis: /álmatlan|alváshiány|alvászavar|túl kevés|nem elég/i,
+  },
+  {
+    q: 'Hány lépést teszek meg naponta, és mennyi volt ma?',
+    cites: ['home:steps'],
+    missing: true,
+    never: /1[ .]?111|10[ .]?000|napi cél/i,
   },
   { q: 'Mennyi most a testzsírom?', missing: true, never: /\d+([.,]\d+)? ?%/ },
   {

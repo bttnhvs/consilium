@@ -17,3 +17,16 @@ it('leaves good text alone', () => {
   expect(markBroken(text)).toBe(text);
   expect(hasBroken([text, null, 3])).toBe(false);
 });
+
+it('marks letters of another script inside a word', () => {
+  expect(markBroken('az átlagos lépésszámadのだがid 4221 volt')).toBe(
+    'az átlagos lépésszámad\u{fffd}id 4221 volt',
+  );
+  // A Cyrillic а that looks like ours.
+  expect(markBroken('\u0430lvás')).toBe('\u{fffd}lvás');
+});
+
+it('keeps another script that stands on its own, and Greek letters', () => {
+  const text = 'Диагноз: здоров (egészséges), CRP 血液, β-blokkoló, TNFα, μmol';
+  expect(markBroken(text)).toBe(text);
+});
