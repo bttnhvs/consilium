@@ -4,8 +4,7 @@ import {
   type ReadingDto,
 } from '@consilium/shared';
 import { addDays } from '../../common/dates';
-import { TIME_ZONE } from '../conversations/day';
-import { zonedTime } from '../measurements/local-time';
+import { startOfDay } from '../measurements/local-time';
 import { summarize } from '../measurements/summary';
 
 export const digestKinds = ['blood_pressure', 'weight'] as const;
@@ -17,15 +16,6 @@ export function lastWeek(today: string): { from: string; to: string } {
   return { from, to: addDays(from, 6) };
 }
 
-/** Midnight in Hungary. */
-function midnight(iso: string): Date {
-  const [year = 0, month = 1, day = 1] = iso.split('-').map(Number);
-  return zonedTime(
-    { year, month, day, hour: 0, minute: 0, second: 0 },
-    TIME_ZONE,
-  );
-}
-
 /** Edges of a week and of the one before it; 1 ms short of the next start. */
 export function weekBounds(monday: string): {
   before: Date;
@@ -33,9 +23,9 @@ export function weekBounds(monday: string): {
   end: Date;
 } {
   return {
-    before: midnight(addDays(monday, -7)),
-    start: midnight(monday),
-    end: new Date(midnight(addDays(monday, 7)).getTime() - 1),
+    before: startOfDay(addDays(monday, -7)),
+    start: startOfDay(monday),
+    end: new Date(startOfDay(addDays(monday, 7)).getTime() - 1),
   };
 }
 

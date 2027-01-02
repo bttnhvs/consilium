@@ -200,7 +200,7 @@ export class AgentTools {
     }),
     get_measurements: tool({
       description:
-        'Readings the user took at home: weight, body fat, blood pressure (with pulse) or pulse. Returns lines with the average, the extremes, the change, weekly averages and the newest readings, all calculated by a program, and the id of the series. Cite it with that id as the document, page 1, and one of the lines as the quote.',
+        'Readings the user took at home: weight, body fat, blood pressure (with pulse), pulse, sleep or steps. Sleep and steps are totals of whole days: sleep belongs to the day of waking, and the steps of today are left out because the day is not over. Never call an amount of sleep or steps good or bad. Returns lines with the average, the extremes, the change, weekly averages and the newest readings, all calculated by a program, and the id of the series. Cite it with that id as the document, page 1, and one of the lines as the quote.',
       parameters: z.object({
         kind: z.enum(measurementKinds),
         days: z
@@ -226,7 +226,7 @@ export class AgentTools {
         if (!stats) {
           return {
             readings: 0,
-            note: 'No readings in this period. Say so in the lead and in "missing"; make no finding of it.',
+            note: `No readings in this period${kind === 'steps' ? ' (today is not over, so it is left out)' : ''}. Say so in the lead and in "missing"; make no finding of it.`,
           };
         }
         const lines = measurementLines(

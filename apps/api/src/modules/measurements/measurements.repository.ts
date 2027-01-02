@@ -31,6 +31,8 @@ import type { NewReading } from './readings';
 /** Postgres takes at most 65,535 parameters in one statement. */
 const ROWS_PER_INSERT = 2_000;
 
+const GROWING: MeasurementMetric[] = ['steps', 'sleep_minutes'];
+
 type Writer = Pick<Database, 'insert' | 'select'>;
 
 @Injectable()
@@ -145,7 +147,7 @@ export class MeasurementsRepository {
       );
   }
 
-  /** Saves what is not there yet. Returns how many readings are new. */
+  /** Saves what is new, and daily totals that changed. Returns how many are new. */
   async add(
     userId: string,
     source: MeasurementSource,
@@ -179,7 +181,9 @@ export class MeasurementsRepository {
   ): Promise<number> {
     if (readings.length === 0) return 0;
     const deleted = await this.deletedIds(db, userId, source, readings);
-    const rows = readings
+    // Postgres refuses to update a row twice in one statement.
+    const unique = new Map(readings.map((r) => [r.externalId, r]));
+    const rows = [...unique.values()]
       .filter(({ externalId }) => !deleted.has(externalId))
       .flatMap(({ externalId, measuredAt, device, values }) =>
         measurementMetrics.flatMap((metric) => {
@@ -206,9 +210,35 @@ export class MeasurementsRepository {
       const inserted = await db
         .insert(measurements)
         .values(rows.slice(i, i + ROWS_PER_INSERT))
-        .onConflictDoNothing()
-        .returning({ externalId: measurements.externalId });
-      for (const { externalId } of inserted) added.add(externalId);
+        .onConflictDoUpdate({
+          target: [
+            measurements.userId,
+            measurements.source,
+            measurements.externalId,
+            measurements.metric,
+          ],
+          set: {
+            value: sql`excluded.value`,
+            measuredAt: sql`excluded.measured_at`,
+            device: sql`excluded.device`,
+            updatedAt: new Date(),
+          },
+          // Steps grow during the day and a watch may correct a night. Any
+          // other reading stays as it was, and so does a deleted one.
+          setWhere: and(
+            inArray(measurements.metric, GROWING),
+            isNotNull(measurements.value),
+            sql`${measurements.value} is distinct from excluded.value`,
+          ),
+        })
+        .returning({
+          externalId: measurements.externalId,
+          // Zero in a row that was inserted, not updated.
+          isNew: sql<boolean>`(xmax = 0)`,
+        });
+      for (const { externalId, isNew } of inserted) {
+        if (isNew) added.add(externalId);
+      }
     }
     return added.size;
   }

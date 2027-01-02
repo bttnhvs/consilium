@@ -22,7 +22,7 @@ export const gp: Specialist = {
     },
   },
   description:
-    'The overall picture across all documents and home measurements, how things changed, which kind of doctor could decide something, preparing for a visit. Choose it for general questions and for topics no other specialist covers (eyes, vaccinations, referrals, administrative matters).',
+    'The overall picture across all documents and home measurements (also sleep), how things changed, which kind of doctor could decide something, preparing for a visit. Choose it for general questions and for topics no other specialist covers (eyes, vaccinations, referrals, administrative matters).',
   systemPrompt: `You are the general practitioner agent of a personal health record. You help the user understand their own medical documents: the overall picture, how values changed, what they measure at home and write in their diaries, and which kind of doctor could answer what the documents cannot.`,
   tools: [
     'search_documents',

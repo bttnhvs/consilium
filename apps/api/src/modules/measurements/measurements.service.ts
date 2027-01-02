@@ -6,6 +6,7 @@ import {
   type ImportOptions,
   type ImportPreviewDto,
   type ImportResultDto,
+  isDailyKind,
   isVeryHighPressure,
   KIND_METRIC,
   MAX_IMPORT_LINES,
@@ -19,7 +20,11 @@ import {
   type ReadingInput,
 } from '@consilium/shared';
 import { Clock } from '../../common/clock';
+import { addDays } from '../../common/dates';
 import { ApiException } from '../../common/errors/api.exception';
+import { dayOf } from '../conversations/day';
+import { dailyReadings, dailyTotals, wholeDays } from './daily';
+import { startOfDay } from './local-time';
 import { MeasurementsRepository } from './measurements.repository';
 import { parseImport, type ParsedImport } from './parse-import';
 import { decodeText } from './read-csv';
@@ -65,22 +70,31 @@ export class MeasurementsService {
     days: number,
   ): Promise<MeasurementsDto> {
     const now = this.clock.now();
-    const from = daysBefore(now, days);
+    const from = startOf(kind, now, days);
     const [readings, pressure, latest, phone] = await Promise.all([
       // A week more, for the first points of the weekly average.
-      this.readings(userId, kind, daysBefore(from, 7), now),
-      this.readings(userId, 'blood_pressure', daysBefore(now, 1), now),
+      this.stored(userId, kind, daysBefore(from, 8), now),
+      this.stored(userId, 'blood_pressure', daysBefore(now, 1), now),
       this.repository.latest(userId),
       this.repository.phone(userId),
     ]);
     const shown = readings.filter((r) => r.measuredAt >= from.toISOString());
     const newest = pressure.find((r) => r.source === 'health_connect');
+    const daily = isDailyKind(kind)
+      ? dailyTotals(
+          kind,
+          dailyReadings(kind, readings),
+          dayOf(from),
+          dayOf(now),
+        )
+      : [];
     return {
       kind,
       days,
       readings: shown,
-      weekly: weeklyAverage(kind, readings, from),
-      stats: summarize(kind, shown),
+      weekly: isDailyKind(kind) ? [] : weeklyAverage(kind, readings, from),
+      daily,
+      stats: summarize(kind, this.counted(kind, shown, now)),
       hasAny: latest.length > 0,
       lastSyncAt: phone?.lastSyncAt.toISOString() ?? null,
       veryHigh: newest && isVeryHighPressure(newest.values) ? newest : null,
@@ -94,9 +108,29 @@ export class MeasurementsService {
     from: Date,
     to: Date,
   ): Promise<ReadingDto[]> {
+    return this.counted(kind, await this.stored(userId, kind, from, to), to);
+  }
+
+  private async stored(
+    userId: string,
+    kind: MeasurementKind,
+    from: Date,
+    to: Date,
+  ): Promise<ReadingDto[]> {
     return toReadings(
       await this.repository.list(userId, KIND_METRIC[kind], from, to),
     );
+  }
+
+  /** What averages are made of: for sleep and steps, the days that are over. */
+  private counted(
+    kind: MeasurementKind,
+    readings: readonly ReadingDto[],
+    to: Date,
+  ): ReadingDto[] {
+    return isDailyKind(kind)
+      ? wholeDays(kind, dailyReadings(kind, readings), dayOf(to))
+      : [...readings];
   }
 
   /** Everyone with a reading in the period; for background jobs only. */
@@ -112,8 +146,16 @@ export class MeasurementsService {
     userId: string,
     { kind, from, to }: MeasurementSeries,
   ): Promise<MeasurementSeriesDto> {
-    const readings = toReadings(
-      await this.repository.list(userId, KIND_METRIC[kind], from, to, to),
+    // A day cut in half would count as a day with little sleep.
+    const start = isDailyKind(kind)
+      ? startOfDay(addDays(dayOf(from), 1))
+      : from;
+    const readings = this.counted(
+      kind,
+      toReadings(
+        await this.repository.list(userId, KIND_METRIC[kind], start, to, to),
+      ),
+      to,
     );
     return { readings, stats: summarize(kind, readings) };
   }
@@ -129,17 +171,21 @@ export class MeasurementsService {
 
   async overview(userId: string): Promise<MeasurementsOverviewDto> {
     const now = this.clock.now();
-    const from = daysBefore(now, OVERVIEW_DAYS);
     const latest = await this.repository.latest(userId);
     const cards = await Promise.all(
       measurementKinds.map(async (kind) => {
         const last = latest.find((row) => row.metric === KIND_METRIC[kind]);
         if (!last) return [];
+        const from = startOf(kind, now, OVERVIEW_DAYS);
         const recent = last.measuredAt >= from;
         const readings = await this.readings(
           userId,
           kind,
-          recent ? from : last.measuredAt,
+          recent
+            ? from
+            : isDailyKind(kind)
+              ? startOfDay(dayOf(last.measuredAt))
+              : last.measuredAt,
           now,
         );
         const [newest] = readings;
@@ -332,6 +378,12 @@ export class MeasurementsService {
 
 const daysBefore = (date: Date, days: number) =>
   new Date(date.getTime() - days * DAY_MS);
+
+/** Sleep and steps have whole days, today included; the rest has hours. */
+const startOf = (kind: MeasurementKind, now: Date, days: number) =>
+  isDailyKind(kind)
+    ? startOfDay(addDays(dayOf(now), 1 - days))
+    : daysBefore(now, days);
 
 function found(changed: boolean): void {
   if (!changed) {

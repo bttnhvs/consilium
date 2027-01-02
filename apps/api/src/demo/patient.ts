@@ -1,4 +1,5 @@
 import type {
+  MeasurementValues,
   ReminderInput,
   SymptomSeverity,
   ProfileBasics,
@@ -471,16 +472,7 @@ export interface DemoReading {
   at: Date;
   imported: boolean;
   device: string | null;
-  values: Partial<
-    Record<
-      | 'weight_kg'
-      | 'body_fat_pct'
-      | 'bp_systolic'
-      | 'bp_diastolic'
-      | 'heart_rate',
-      number
-    >
-  >;
+  values: MeasurementValues;
 }
 
 const FIRST_DAY = Date.parse('2026-05-18T00:00:00Z');

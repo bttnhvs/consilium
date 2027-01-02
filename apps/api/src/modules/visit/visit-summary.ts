@@ -4,6 +4,7 @@ import {
   type MeasurementKind,
   type MeasurementStats,
   type MeasurementValues,
+  isDailyKind,
   KIND_METRIC,
   METRIC_LIMITS,
   type ProfileDto,
@@ -81,11 +82,24 @@ export function visitSummary(
     const value = (values: MeasurementValues) =>
       kind === 'blood_pressure'
         ? `${values.bp_systolic ?? '–'}/${values.bp_diastolic ?? '–'}`
-        : number(
-            values[KIND_METRIC[kind]] ?? NaN,
-            METRIC_LIMITS[KIND_METRIC[kind]].decimals,
-          );
-    return `${t.kinds[kind]}: ${value(stats.average)} ${t.units[kind]} (${t.readings(stats.count, value(stats.lowest), value(stats.highest))})`;
+        : kind === 'sleep'
+          ? t.duration(
+              Math.floor((values.sleep_minutes ?? 0) / 60),
+              (values.sleep_minutes ?? 0) % 60,
+            )
+          : number(
+              values[KIND_METRIC[kind]] ?? NaN,
+              METRIC_LIMITS[KIND_METRIC[kind]].decimals,
+            );
+    const note = (isDailyKind(kind) ? t.days : t.readings)(
+      stats.count,
+      value(stats.lowest),
+      value(stats.highest),
+    );
+    const average = [value(stats.average), t.units[kind]]
+      .filter(Boolean)
+      .join(' ');
+    return `${t.kinds[kind]}: ${average} (${note})`;
   };
 
   const { profile } = data;

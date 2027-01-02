@@ -87,6 +87,30 @@ describe('visitSummary', () => {
     ).toEqual(['Mintavas, 1 kapszula, naponta']);
   });
 
+  it('writes sleep and steps as totals of a day', () => {
+    const stats = (values: object) => ({
+      count: 28,
+      average: values,
+      lowest: values,
+      highest: values,
+    });
+    expect(
+      lines(
+        {
+          ...empty,
+          readings: [
+            { kind: 'sleep', stats: stats({ sleep_minutes: 434 }) },
+            { kind: 'steps', stats: stats({ steps: 7173 }) },
+          ],
+        },
+        'readings',
+      ),
+    ).toEqual([
+      'Alvás, naponta: 7 ó 14 p (28 nap adatából, legkevesebb 7 ó 14 p, legtöbb 7 ó 14 p)',
+      'Lépésszám, naponta: 7173 lépés (28 nap adatából, legkevesebb 7173, legtöbb 7173)',
+    ]);
+  });
+
   it('says how many symptoms did not fit', () => {
     const symptoms = Array.from({ length: 14 }, (_, i) => ({
       id: String(i),

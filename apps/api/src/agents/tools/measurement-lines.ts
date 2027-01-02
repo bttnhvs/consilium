@@ -1,5 +1,6 @@
 import {
   KIND_METRIC,
+  isDailyKind,
   type Locale,
   type MeasurementKind,
   type MeasurementStats,
@@ -24,6 +25,10 @@ const TEXT = {
     units: { weight: 'kg', body_fat: '%', blood_pressure: 'Hgmm' },
     perMinute: '/perc',
     pulse: 'pulzus',
+    steps: 'lépés',
+    hours: 'óra',
+    minutes: 'perc',
+    dailyAverage: (count: number) => `napi átlag (${count} nap adatából)`,
     average: (count: number) => `átlag (${count} mérés)`,
     highest: 'legmagasabb',
     lowest: 'legalacsonyabb',
@@ -36,6 +41,10 @@ const TEXT = {
     units: { weight: 'kg', body_fat: '%', blood_pressure: 'mmHg' },
     perMinute: '/min',
     pulse: 'pulse',
+    steps: 'steps',
+    hours: 'h',
+    minutes: 'min',
+    dailyAverage: (count: number) => `daily average (days with data: ${count})`,
     average: (count: number) => `average (readings: ${count})`,
     highest: 'highest',
     lowest: 'lowest',
@@ -66,19 +75,28 @@ export function measurementLines(
     const iso = new Date(at).toISOString().slice(0, 10);
     return locale === 'hu' ? `${iso.replace(/-/g, '. ')}.` : iso;
   };
-  const withUnit = (value: string) =>
-    kind === 'pulse'
-      ? `${value}${words.perMinute}`
-      : `${value} ${words.units[kind]}`;
-  const text = (values: MeasurementValues) => {
-    if (kind !== 'blood_pressure') {
-      return withUnit(number(values[KIND_METRIC[kind]]));
+  const withUnit = (value: number | undefined): string => {
+    switch (kind) {
+      case 'pulse':
+        return `${number(value)}${words.perMinute}`;
+      case 'steps':
+        return `${number(value)} ${words.steps}`;
+      case 'sleep': {
+        const minutes = Math.abs(value ?? 0);
+        const sign = (value ?? 0) < 0 ? '-' : '';
+        return `${sign}${Math.floor(minutes / 60)} ${words.hours} ${minutes % 60} ${words.minutes}`;
+      }
+      default:
+        return `${number(value)} ${words.units[kind]}`;
     }
+  };
+  const text = (values: MeasurementValues) => {
+    if (kind !== 'blood_pressure') return withUnit(values[KIND_METRIC[kind]]);
     const pulse =
       values.heart_rate === undefined
         ? ''
         : `, ${words.pulse} ${values.heart_rate}${words.perMinute}`;
-    return `${withUnit(`${values.bp_systolic}/${values.bp_diastolic}`)}${pulse}`;
+    return `${values.bp_systolic}/${values.bp_diastolic} ${words.units[kind]}${pulse}`;
   };
   const extreme = (name: string, values: MeasurementValues) => {
     const value = values[KIND_METRIC[kind]];
@@ -88,7 +106,7 @@ export function measurementLines(
   };
 
   const lines = [
-    `${words.average(stats.count)}: ${text(stats.average)}`,
+    `${(isDailyKind(kind) ? words.dailyAverage : words.average)(stats.count)}: ${text(stats.average)}`,
     extreme(words.highest, stats.highest),
     extreme(words.lowest, stats.lowest),
   ];
@@ -98,7 +116,7 @@ export function measurementLines(
     const change = mainValue(kind, newest) - mainValue(kind, oldest);
     const values = [oldest, newest].map((r) => text(r.values)).join(' → ');
     lines.push(
-      `${words.change(day(oldest.measuredAt), day(newest.measuredAt))}: ${withUnit(number(change))} (${values})`,
+      `${words.change(day(oldest.measuredAt), day(newest.measuredAt))}: ${withUnit(change)} (${values})`,
     );
   }
   const weeks = weekly(kind, readings, to);

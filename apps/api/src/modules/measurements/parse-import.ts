@@ -118,7 +118,9 @@ export function parseImport(
   return { columns, dateOrderNeeded, dateOrder, readings, problems };
 }
 
-function isMetric(role: ImportRole): role is MeasurementMetric {
+function isMetric(
+  role: ImportRole,
+): role is Extract<ImportRole, MeasurementMetric> {
   return (measurementMetrics as readonly string[]).includes(role);
 }
 

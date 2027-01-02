@@ -16,9 +16,11 @@ const KIND_METRICS: Record<MeasurementKind, readonly MeasurementMetric[]> = {
   body_fat: ['body_fat_pct'],
   blood_pressure: ['bp_systolic', 'bp_diastolic', 'heart_rate'],
   pulse: ['heart_rate'],
+  sleep: ['sleep_minutes'],
+  steps: ['steps'],
 };
 
-const mean = (values: readonly number[]) =>
+export const mean = (values: readonly number[]) =>
   values.reduce((sum, value) => sum + value, 0) / values.length;
 
 function round(metric: MeasurementMetric, value: number): number {

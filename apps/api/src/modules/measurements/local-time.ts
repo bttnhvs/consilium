@@ -1,3 +1,5 @@
+import { TIME_ZONE } from '../conversations/day';
+
 /** Wall-clock parts as they are written in a file. Month is 1-12. */
 export interface LocalTime {
   year: number;
@@ -60,4 +62,13 @@ export function zonedTime(t: LocalTime, timeZone: string): Date {
   // Twice: the first guess may fall on the other side of a clock change.
   const guess = wall - offsetAt(wall, timeZone);
   return new Date(wall - offsetAt(guess, timeZone));
+}
+
+/** Midnight in Hungary at the start of a YYYY-MM-DD day. */
+export function startOfDay(iso: string): Date {
+  const [year = 0, month = 1, day = 1] = iso.split('-').map(Number);
+  return zonedTime(
+    { year, month, day, hour: 0, minute: 0, second: 0 },
+    TIME_ZONE,
+  );
 }

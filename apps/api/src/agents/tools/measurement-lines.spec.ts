@@ -56,3 +56,22 @@ it('adds weekly averages when there are several weeks', () => {
     'average of 2026-12-14 – 2026-12-21 (readings: 1): 130/84 mmHg, pulse 66/min',
   );
 });
+
+it('writes sleep in hours and minutes, and days instead of readings', () => {
+  expect(
+    lines('sleep', [
+      reading('2026-12-27', { sleep_minutes: 425 }),
+      reading('2026-12-26', { sleep_minutes: 455 }),
+    ]),
+  ).toEqual([
+    'napi átlag (2 nap adatából): 7 óra 20 perc',
+    'legmagasabb (2026. 12. 26.): 7 óra 35 perc',
+    'legalacsonyabb (2026. 12. 27.): 7 óra 5 perc',
+    'változás 2026. 12. 26. és 2026. 12. 27. között: -0 óra 30 perc (7 óra 35 perc → 7 óra 5 perc)',
+    '2026. 12. 27.: 7 óra 5 perc',
+    '2026. 12. 26.: 7 óra 35 perc',
+  ]);
+  expect(
+    lines('steps', [reading('2026-12-27', { steps: 7058 })], 'en')[0],
+  ).toBe('daily average (days with data: 1): 7058 steps');
+});

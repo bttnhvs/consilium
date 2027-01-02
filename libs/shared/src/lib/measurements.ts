@@ -7,6 +7,8 @@ export const measurementMetrics = [
   'bp_systolic',
   'bp_diastolic',
   'heart_rate',
+  'sleep_minutes',
+  'steps',
 ] as const;
 export type MeasurementMetric = (typeof measurementMetrics)[number];
 
@@ -16,9 +18,17 @@ export const measurementKinds = [
   'body_fat',
   'blood_pressure',
   'pulse',
+  'sleep',
+  'steps',
 ] as const;
 export const measurementKindSchema = z.enum(measurementKinds);
 export type MeasurementKind = z.infer<typeof measurementKindSchema>;
+
+/** Looked at as the total of a day, not as single readings. */
+export const dailyKinds = ['sleep', 'steps'] as const;
+export type DailyKind = (typeof dailyKinds)[number];
+export const isDailyKind = (kind: MeasurementKind): kind is DailyKind =>
+  (dailyKinds as readonly MeasurementKind[]).includes(kind);
 
 /** The metric that makes a reading belong to a kind. */
 export const KIND_METRIC: Record<MeasurementKind, MeasurementMetric> = {
@@ -26,6 +36,8 @@ export const KIND_METRIC: Record<MeasurementKind, MeasurementMetric> = {
   body_fat: 'body_fat_pct',
   blood_pressure: 'bp_systolic',
   pulse: 'heart_rate',
+  sleep: 'sleep_minutes',
+  steps: 'steps',
 };
 
 export const METRIC_UNITS: Record<MeasurementMetric, string> = {
@@ -34,6 +46,8 @@ export const METRIC_UNITS: Record<MeasurementMetric, string> = {
   bp_systolic: 'mmHg',
   bp_diastolic: 'mmHg',
   heart_rate: '1/min',
+  sleep_minutes: 'min',
+  steps: '1',
 };
 
 /** What a home device can show; anything else is a typing or reading error. */
@@ -46,6 +60,8 @@ export const METRIC_LIMITS: Record<
   bp_systolic: { min: 60, max: 260, decimals: 0 },
   bp_diastolic: { min: 30, max: 160, decimals: 0 },
   heart_rate: { min: 30, max: 220, decimals: 0 },
+  sleep_minutes: { min: 1, max: 1440, decimals: 0 },
+  steps: { min: 1, max: 100_000, decimals: 0 },
 };
 
 export const measurementSources = [
@@ -110,6 +126,8 @@ const valuesSchema = z
     bp_systolic: z.optional(z.number()),
     bp_diastolic: z.optional(z.number()),
     heart_rate: z.optional(z.number()),
+    sleep_minutes: z.optional(z.number()),
+    steps: z.optional(z.number()),
   })
   .check(z.refine((values) => valuesProblem(values) === null));
 
@@ -168,6 +186,15 @@ export interface MeasurementSeriesDto {
   stats: MeasurementStats | null;
 }
 
+/** The total of a calendar day, which is the one in Hungary. */
+export interface DailyTotalDto {
+  /** YYYY-MM-DD; sleep belongs to the day of waking. */
+  day: string;
+  value: number;
+  /** Of the seven days up to this one; null for a day that is not over. */
+  average: number | null;
+}
+
 export interface MeasurementsDto {
   kind: MeasurementKind;
   days: number;
@@ -175,6 +202,8 @@ export interface MeasurementsDto {
   readings: ReadingDto[];
   /** Average of the seven days before each reading, oldest first. */
   weekly: { at: string; value: number }[];
+  /** Sleep and steps: one per day with data, oldest first. */
+  daily: DailyTotalDto[];
   stats: MeasurementStats | null;
   /** False when nothing is stored of any kind. */
   hasAny: boolean;
@@ -191,7 +220,7 @@ export interface MeasurementCardDto {
   stats: MeasurementStats | null;
   /** Latest minus the first one within 30 days. */
   change: number | null;
-  /** Main value of each reading in 30 days, oldest first. */
+  /** Main value of each reading (or whole day) in 30 days, oldest first. */
   points: number[];
 }
 export interface MeasurementsOverviewDto {

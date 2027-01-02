@@ -148,6 +148,13 @@ Minden tábla `user_id`-vel szűr, az elsődleges kulcs UUID, az időbélyeg `ti
 
 `weight_kg`, `body_fat_pct`, `muscle_mass_kg`, `bmi`, `bp_systolic`, `bp_diastolic`, `heart_rate`, `resting_heart_rate`, `spo2`, `temperature_c`, `glucose_mmol`, `steps`, `sleep_minutes`, `hrv_ms`. Egy vérnyomásmérés három sor (szisztolés, diasztolés, pulzus) azonos `measured_at` értékkel és `external_id`-val. A 6. fázis az első öt otthoni értéket kezeli (testsúly, testzsír, szisztolés, diasztolés, pulzus).
 
+**Alvás és lépésszám** (`sleep_minutes`, `steps`) napi összegként jelenik meg, a nap határa Magyarországon éjfél:
+
+- A lépésszám naponta egy sor. A mai szám még nő, ezért a szinkron felülírja; az átlagba és a szakértők válaszába csak lezárt nap kerül.
+- Az alvás az ébredés napjához tartozik, az éjszakai ébrenlét nélkül. A telefon minden alvást külön sorként küld, ezek összeadódnak; ha két app ugyanazt az éjszakát rögzítette, a hosszabb számít.
+- Ha egy napról kézi és telefonos adat is van, a telefoné számít. Két kézi adat közül a későbbi.
+- Az app egyiket sem minősíti, és nem ad napi célt.
+
 ### A `documents.doc_type` értékei
 
 `lab`, `discharge_summary`, `outpatient_note`, `imaging_report`, `imaging_image`, `prescription`, `referral`, `vaccination`, `invoice`, `other`.
@@ -350,7 +357,7 @@ REST, `/api/v1` előtaggal, JSON-nal; a két streamelt végpont SSE. Minden vég
 | Keresés | `GET /search?q=&type=&specialty=&from=&to=` | Hibrid keresés. Dokumentumonként egy találat a legjobb részlettel: `{ mode, items, countsByType }`; a részlet `{ text, match }` darabokból áll, nem HTML-ből. |
 | Labor | `GET /labs/analytes`, `GET /labs/trend?analyte=` | Elérhető laborelemek és egy elem idősora. |
 | Mérések | `GET /measurements/series?kind=&from=&to=` | Egy válasz forrása: az időszak végéig felvett mérések, a törölteket kivéve, összesítéssel. |
-|  | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
+|  | `GET /measurements?kind=&days=` | Egy mérésfajta (`weight`, `body_fat`, `blood_pressure`, `pulse`, `sleep`, `steps`) 7, 30 vagy 90 napja: mérések, 7 napos átlag, összesítés; alvásnál és lépésszámnál a `daily` a napi összegeket adja. Az összesítést a szerver számolja, ugyanaz a kód, amit az ágensek kapnak. |
 |  | `GET /measurements/overview` | A legutóbbi érték fajtánként, az irányítópultnak. |
 |  | `POST /measurements`, `DELETE /measurements/:id` | Kézi bevitel. |
 |  | `POST /measurements/import/preview`, `POST /measurements/import`, `DELETE /measurements/imports/:id` | CSV-import (`multipart`, legfeljebb 2 MB és 20 000 sor, percenként 60 kérés): az előnézet nem ment semmit, a fájlt egyik sem tárolja. |
