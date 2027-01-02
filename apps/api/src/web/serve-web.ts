@@ -22,7 +22,7 @@ const CONTENT_SECURITY_POLICY = [
 const HASHED = /-[A-Z0-9]{8}\.(js|css|woff2?)$/;
 
 export function securityHeaders(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction,
 ): void {
@@ -35,6 +35,10 @@ export function securityHeaders(
   );
   // Ignored over plain http, so it does no harm on localhost.
   res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  // Health data: the browser must not keep a copy on the disk of the device.
+  if (req.path.startsWith(`/${API_PREFIX}`)) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  }
   next();
 }
 
