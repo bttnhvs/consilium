@@ -1193,7 +1193,7 @@ function openMeasureForm(kind) {
 }
 /* Very high blood pressure is answered by fixed text, never by a model. */
 const VERY_HIGH = `<div class="urgent" role="alert"><span class="ico">${icon('alert')}</span><div><strong>Ez nagyon magas érték. Ülj le, pihenj 5 percet, és mérd meg újra.</strong>
-  <p class="small" style="margin-top:4px">Ha másodszor is ilyen magas, még ma beszélj orvossal. Ha mellkasi fájdalmat, légszomjat, gyengeséget, beszéd- vagy látászavart érzel, ne mérj újra, hívd a 112-t.</p></div></div>`;
+  <p class="small" style="margin-top:4px">Ha másodszor is ilyen magas, még ma beszélj orvossal. Ha mellkasi fájdalmat, légszomjat, hátfájást, zsibbadást, gyengeséget, beszéd- vagy látászavart érzel, ne mérj újra, hívd a 112-t.</p></div></div>`;
 function saveMeasure(f) {
   const v = {}; let bad = null;
   for (const k of Object.keys(LIMITS)) {

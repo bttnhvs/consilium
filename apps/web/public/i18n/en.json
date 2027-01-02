@@ -814,7 +814,7 @@
     "deleted": "Reading deleted.",
     "veryHigh": {
       "title": "This is a very high value. Sit down, rest for 5 minutes and measure again.",
-      "text": "If it is this high again, talk to a doctor today. If you feel chest pain, shortness of breath, weakness, or trouble speaking or seeing, do not measure again: call 112."
+      "text": "If it is this high again, talk to a doctor today. If you feel chest pain, shortness of breath, back pain, numbness, weakness, or trouble speaking or seeing, do not measure again: call 112."
     },
     "error": {
       "title": "Could not load your readings",

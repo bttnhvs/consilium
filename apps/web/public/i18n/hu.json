@@ -814,7 +814,7 @@
     "deleted": "Mérés törölve.",
     "veryHigh": {
       "title": "Ez nagyon magas érték. Ülj le, pihenj 5 percet, és mérd meg újra.",
-      "text": "Ha másodszor is ilyen magas, még ma beszélj orvossal. Ha mellkasi fájdalmat, légszomjat, gyengeséget, beszéd- vagy látászavart érzel, ne mérj újra, hívd a 112-t."
+      "text": "Ha másodszor is ilyen magas, még ma beszélj orvossal. Ha mellkasi fájdalmat, légszomjat, hátfájást, zsibbadást, gyengeséget, beszéd- vagy látászavart érzel, ne mérj újra, hívd a 112-t."
     },
     "error": {
       "title": "Nem sikerült betölteni a méréseidet",

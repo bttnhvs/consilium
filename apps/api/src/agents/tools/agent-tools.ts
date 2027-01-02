@@ -63,7 +63,7 @@ const MAX_ENTRIES = 60;
 
 /** The same advice the app shows by itself after such a reading. */
 const VERY_HIGH_NOTE =
-  'The newest reading is very high (180/110 or above). Set attention for it. Say that it is worth resting for five minutes and measuring again, talking to a doctor today if it stays that high, and calling 112 with chest pain, shortness of breath, weakness, or trouble with speech or sight.';
+  'The newest reading is very high (180/110 or above). Set attention for it. Say that it is worth resting for five minutes and measuring again, talking to a doctor today if it stays that high, and calling 112 with chest pain, shortness of breath, back pain, numbness, weakness, or trouble with speech or sight.';
 
 const NOTHING_ENTERED =
   'The user has entered nothing here. Say so in "missing" if the answer would need it; make no finding of it.';

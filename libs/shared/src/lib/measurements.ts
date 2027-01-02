@@ -79,14 +79,14 @@ export function valuesProblem(values: MeasurementValues): ValuesProblem | null {
 }
 
 /**
- * At or above this the app shows a fixed notice. To be confirmed before
- * release (docs/ux/05-screens.md, screen 5).
+ * At or above this the app shows a fixed notice: grade 3 in the 2023 ESH
+ * guidelines, table 1 (sources in docs/ux/05-screens.md, screen 5).
  */
 export function isVeryHighPressure(values: MeasurementValues): boolean {
   return (values.bp_systolic ?? 0) >= 180 || (values.bp_diastolic ?? 0) >= 110;
 }
 
-/** Tagged "Magasabb" in the list. */
+/** Tagged "Magasabb" in the list: "high-normal" or above (ESH 2023). */
 export function isHigherPressure(values: MeasurementValues): boolean {
   return (values.bp_systolic ?? 0) >= 130 || (values.bp_diastolic ?? 0) >= 85;
 }

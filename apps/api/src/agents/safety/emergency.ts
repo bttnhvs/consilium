@@ -43,11 +43,18 @@ const PHYSICAL = [
   /\btuladagol|\boverdos/,
 ];
 
-/** 180/120 or higher. */
+/**
+ * 180 or higher, or 120 or higher below it: one of the two is enough (CDC).
+ * A strength such as "200/50 mg" is a medicine, not a pressure.
+ */
 function dangerousPressure(text: string): boolean {
-  return [...text.matchAll(/\b(\d{3})\s?\/\s?(\d{2,3})\b/g)].some(
+  return [
+    ...text.matchAll(/\b(\d{3})\s?\/\s?(\d{2,3})\b(?!\s?(mg|mcg|µg|ug)\b)/g),
+  ].some(
     ([, high, low]) =>
-      Number(high) >= 180 && Number(high) < 300 && Number(low) >= 120,
+      Number(high) < 300 &&
+      Number(low) < Number(high) &&
+      (Number(high) >= 180 || Number(low) >= 120),
   );
 }
 

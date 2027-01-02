@@ -65,7 +65,6 @@ Approved on: ____________ by: ____________
 
 ## Open points
 
-- Blood-pressure reference lines (120/80, ESH 2023): confirm the source and label before release.
-- Very high blood pressure (180/110): confirm the limit and the wording before release.
+- Blood-pressure limits and wording: checked against published guidelines (`05-screens.md`, screen 5); a doctor has not reviewed them.
 - Whether OMRON connect and Zepp Life write to Health Connect has to be checked on the phone; the Devices screen offers a file or manual entry if not.
 - Screens not designed yet: multi-page capture in the Android app. Sign-in and registration were added in Phase 0 search results in Phase 2, timeline, profile and first steps in Phase 3, medications in Phase 5, devices, import and measurement sources in Phase 6, insights, reminders, symptom diary, visit summary, photo diary and rehabilitation in Phase 7, demo entrance, settings, sharing and the emergency card in Phase 8, see `05-screens.md`.

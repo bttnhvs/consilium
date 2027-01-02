@@ -131,7 +131,9 @@ Every state is in the prototype under "Példa".
 
 **Adding a reading (drawer).** Vérnyomás (systolic, diastolic, pulse optional), Testsúly (body fat optional) or Pulzus, and when it was measured, now by default and never in the future. Values outside what a device can show, or a diastolic at or above the systolic, get an error under the field.
 
-**Very high blood pressure.** At 180/110 or above, after saving, a fixed text asks for a rest and a second measurement, says when to see a doctor the same day and when to call 112. It is code, not a model. The same text stands above the chart while the newest synced reading of today is that high. Limits and wording are to be confirmed before release, like the reference lines.
+**Very high blood pressure.** At 180/110 or above, after saving, a fixed text asks for a rest and a second measurement, says when to see a doctor the same day and when to call 112. It is code, not a model. The same text stands above the chart while the newest synced reading of today is that high.
+
+Sources, checked on 2 January 2027: [2023 ESH guidelines](https://mdosz.hu/hun/wp-content/uploads/2023/06/2023-esh-hypertension.pdf) (the draft edition), table 1: optimal below 120 and below 80, high-normal from 130 and/or 85, grade 3 from 180 and/or 110. The limit of the notice is lower than the 180 and/or 120 of the [CDC](https://www.cdc.gov/high-blood-pressure/about/index.html), whose list of symptoms it follows. These classes are for readings at a doctor's; at home hypertension starts at an average of 135/85 (table 4), so the tag says only "Magasabb". No doctor has reviewed the wording.
 
 **Deleting.** Any reading can be deleted (someone else stood on the scale). A deleted synced reading does not come back with the next sync.
 
