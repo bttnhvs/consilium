@@ -378,8 +378,9 @@ The sentence about questions ends "…leletrészletek, mérések és naplóbejeg
 
 ## Beállítások `/settings` (Phase 8)
 
-**Job:** appearance, privacy and the user's own data. Blocks: language, theme (system, light, dark), AI consent with its date and provider, usage this month by purpose, link to Megosztás, data download, account.
+**Job:** appearance, privacy and the user's own data. Blocks: language, theme (system, light, dark), installing, AI consent with its date and provider, usage this month by purpose, link to Megosztás, data download, account.
 
+- **Installing, "Consilium a készülékeden":** the app icon, what it brings (an own icon, no browser bar) and one of three: the button, when the browser offers to install; three steps for the Share menu on an iPhone or iPad; otherwise a sentence naming browsers that can. Hidden once installed and in the Android app. It works in the demo too. A note says that no data is kept on the device, so nothing shows without internet.
 - Withdrawing the consent asks for confirmation: uploads and questions stop, what was made so far stays.
 - The ZIP holds documents, photos, measurements, diaries and conversations. A note says that the downloaded file is not encrypted.
 - Deleting the account asks for the password. It removes every row and file and ends the shared links.
@@ -393,3 +394,7 @@ The sentence about questions ends "…leletrészletek, mérések és naplóbejeg
 ## Sürgősségi kártya `/emergency-card` (Phase 8)
 
 **Job:** one printable page for the wallet, opened from Profil. Every label is in Hungarian and English. Allergies, medication, conditions and blood type come from the profile; blood type is marked as self-reported. The name and the contact person are typed in only for the page and are not stored; left empty, a line to write on is printed. Missing data reads "Nincs megadva", never "nincs allergia". In the Android app the page can be read but not downloaded as a PDF.
+
+## No connection
+
+**Job:** stand in for the browser's error page when the app is opened without internet. "Nincs kapcsolat", that the data is safe in the account, and "Újra". It is the only page kept on the device; records, measurements and answers are never stored by the browser. In Hungarian or English by the language of the browser, in light and dark. The icon is `app-icon.svg`; its drawing stays in the middle, so that round and square masks both fit.

@@ -1039,6 +1039,11 @@ a.sync-status { text-decoration: none; }
 .share-form .pick { border: 0; padding: 0; }
 .consult:not(:has(.consult-side)) { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
 
+/* ---------- Installing the web app ---------- */
+.app-icon { width: 48px; height: 48px; flex: none; }
+.inst-head { display: flex; gap: 14px; align-items: center; }
+.inst-head p { margin-top: 2px; }
+
 </style>
 </head>
 <body>
@@ -1093,6 +1098,8 @@ a.sync-status { text-decoration: none; }
   <div class="proto-group"><span id="pd">Hol nyitod meg</span><div class="seg" role="group" aria-labelledby="pd"><button data-proto="phone:web">Böngésző</button><button data-proto="phone:app">Android app</button><button data-proto="phone:first">App, első indítás</button><button data-proto="phone:denied">App, engedély nélkül</button></div></div>
   <div class="proto-group"><span id="pm">Fiók</span><div class="seg" role="group" aria-labelledby="pm"><button data-proto="demo:own">Saját</button><button data-proto="demo:demo">Demó</button></div></div>
   <div class="proto-group"><span id="pl">Megosztott link</span><div class="seg" role="group" aria-labelledby="pl"><button data-proto="share:live">Él</button><button data-proto="share:over">Lejárt</button></div></div>
+  <div class="proto-group"><span id="pi">Telepítés</span><div class="seg" role="group" aria-labelledby="pi"><button data-proto="install:ready">Gombbal</button><button data-proto="install:iphone">iPhone</button><button data-proto="install:other">Nem megy</button><button data-proto="install:done">Telepítve</button></div></div>
+  <a class="proto-link" href="#offline">Nincs kapcsolat</a>
   <a class="proto-link" href="#start">Demó belépője</a>
   <a class="proto-link" href="#shared">Amit az orvos lát</a>
   <a class="proto-link" href="#consent">AI-hozzájárulás</a>
@@ -1427,7 +1434,7 @@ const sp = id => SPECIALISTS[id];
 
 /* ---------- prototype state ---------- */
 const S = {
-  view: 'desktop', theme: 'light', state: 'normal',
+  view: 'desktop', theme: 'light', state: 'normal', install: 'ready',
   docFilter: 'all', docQuery: '',
   search: { q: '', type: 'all', sp: '', when: '', wordsOnly: false },
   uploads: [], failedFixed: false,
@@ -2684,10 +2691,26 @@ function renderDemoConsult() {
 
 /* Settings */
 const USAGE = [['Kérdések', 34, '612 ezer'], ['Leletek feldolgozása', 9, '148 ezer'], ['Magyarázatok', 6, '21 ezer'], ['Keresés', 41, '3 ezer']];
+/* Installing the web app. Not shown in the Android app, nor when it is installed. */
+const APP_ICON = `<svg class="app-icon" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#2b6a5c"/><g transform="translate(25.2 25.2) scale(2.4)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2M8.5 2h7M14.5 16h-5"/></g></svg>`;
+function installCard() {
+  if (S.install === 'done' || inApp()) return '';
+  const how = S.install === 'iphone'
+    ? '<ol class="steps"><li>Nyisd meg ezt az oldalt a Safariban.</li><li>Koppints a Megosztás gombra.</li><li>Válaszd a „Főképernyőhöz adás” lehetőséget.</li></ol>'
+    : S.install === 'other' ? '<p class="small">Ez a böngésző nem ajánl fel telepítést. Chrome-ban vagy Edge-ben megnyitva itt egy gombot találsz hozzá.</p>'
+    : '<div><button class="btn btn-secondary btn-sm" data-action="install">Telepítés</button></div>';
+  return `<section class="panel panel-pad set8" aria-labelledby="s-i"><div class="inst-head">${APP_ICON}<div><h2 class="section-title" id="s-i">Consilium a készülékeden</h2><p>Saját ikont kap, és böngészősáv nélkül nyílik meg.</p></div></div>${how}
+    <p class="small muted pf-privacy">${icon('shield', 'sm')}<span>Az adataid nem kerülnek a készülékre, ezért internet nélkül nem látszanak.</span></p></section>`;
+}
+/* Shown instead of the browser's own error page. */
+function renderOffline() {
+  return `<div class="welcome"><div class="wl-brand"><span class="brand-mark">${icon('tube', 'sm')}</span>Consilium</div><section class="panel wl-card"><h1 tabindex="-1">Nincs kapcsolat</h1><p>Az adataid biztonságban vannak a fiókodban. Nézd meg, van-e internetkapcsolatod, aztán próbáld újra.</p><div><button class="btn btn-primary" data-go="dashboard">Újra</button></div></section></div>`;
+}
 function renderSettings() {
   const d = inDemo();
   return `<div class="screen">${head7('Beállítások', 'Megjelenés, adatvédelem és az adataid.')}<div class="two-col"><div class="stack">
     <section class="panel panel-pad set8" aria-labelledby="s-a"><h2 class="section-title" id="s-a">Megjelenés</h2><div><h3 class="small">Nyelv</h3>${segUi('Nyelv', 'lang', [['hu', 'Magyar'], ['en', 'English']])}</div><div><h3 class="small">Téma</h3>${segUi('Téma', 'themePick', [['system', 'Rendszer'], ['light', 'Világos'], ['dark', 'Sötét']])}</div></section>
+    ${installCard()}
     <section class="panel panel-pad set8" aria-labelledby="s-ai"><h2 class="section-title" id="s-ai">AI-hozzájárulás</h2>
       ${d ? '<p>A demóban nem fut AI, ezért hozzájárulás sem kell. A válaszok előre készültek, kitalált adatokból.</p>' : S.consent ? `<p><span class="status done">${icon('check', 'sm')}Megadva</span> 2026. nov. 3-án, a Google Gemini szolgáltatásához.</p><p class="small muted">Enélkül nem tudunk leletet fogadni és kérdésre válaszolni. A méréseid és a naplóid mennek tovább.</p><div class="ins-actions"><a class="btn btn-quiet btn-sm" href="#consent">Mihez járultam hozzá?</a><button class="btn btn-secondary btn-sm" data-action="consent-off">Visszavonás</button></div>` : '<p>Nincs megadva. Az AI most semmit nem kap az adataidból.</p><div><a class="btn btn-secondary btn-sm" href="#consent">Elolvasom és megadom</a></div>'}</section>
     <section class="panel panel-pad set8" aria-labelledby="s-u"><h2 class="section-title" id="s-u">AI-használat ebben a hónapban</h2>
@@ -2763,6 +2786,7 @@ document.addEventListener('click', e => {
   else if (ds.action === 'demo-qs') { S.gp.run = null; gpTimers.forEach(clearTimeout); S.gp.turns = 0; render(); $('#main').scrollTop = 0; }
   else if (ds.action === 'consent-off') confirmOff('Visszavonod a hozzájárulásodat?', 'Az AI ezután semmit nem kap az adataidból: nem tudsz leletet feltölteni és kérdezni. Ami eddig elkészült, megmarad, és bármikor újra engedélyezheted.', 'Visszavonás', () => { S.consent = false; render(); toast('Hozzájárulás visszavonva.'); });
   else if (ds.action === 'zip') { S.zip = true; render(); setTimeout(() => { S.zip = false; if (location.hash === '#settings') render(); toast('Elkészült a ZIP, indul a letöltés.'); }, 1800); }
+  else if (ds.action === 'install') { setProto('install', 'done'); toast('A Consilium telepítve. Az ikonjáról is megnyithatod.'); }
   else if (ds.action === 'acc-del') openAccountDelete();
   else if (ds.action === 'share-new') openShare();
 });
@@ -2780,6 +2804,7 @@ document.addEventListener('input', e => { const k = e.target.dataset?.em; if (!k
 
 const ROUTES = {
   start: { title: 'Demó', nav: '', bare: true, render: renderStart },
+  offline: { title: 'Nincs kapcsolat', nav: '', bare: true, render: renderOffline },
   shared: { title: 'Megosztott leletek', nav: '', bare: true, render: renderShared },
   settings: { title: 'Beállítások', nav: 'settings', render: renderSettings },
   shares: { title: 'Megosztás', nav: 'shares', render: renderShares },
@@ -2902,7 +2927,7 @@ document.addEventListener('click', e => {
   if (ds.later) { e.preventDefault(); toast(`${el.textContent.trim()}: ez a képernyő a prototípus következő körében készül el.`); closeDrawer(); return; }
   if (ds.proto) {
     const [k, v] = ds.proto.split(':'); S[k] = v;
-    if (k === 'demo' || k === 'share') { setProto(k, v); return; }
+    if (k === 'demo' || k === 'share' || k === 'install') { setProto(k, v); return; }
     if (k === 'view') $('#stage').dataset.view = v;
     if (k === 'theme') document.documentElement.dataset.theme = v;
     $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === ds.proto));

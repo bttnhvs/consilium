@@ -36,10 +36,26 @@ function renderDemoConsult() {
 
 /* Settings */
 const USAGE = [['Kérdések', 34, '612 ezer'], ['Leletek feldolgozása', 9, '148 ezer'], ['Magyarázatok', 6, '21 ezer'], ['Keresés', 41, '3 ezer']];
+/* Installing the web app. Not shown in the Android app, nor when it is installed. */
+const APP_ICON = `<svg class="app-icon" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#2b6a5c"/><g transform="translate(25.2 25.2) scale(2.4)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2M8.5 2h7M14.5 16h-5"/></g></svg>`;
+function installCard() {
+  if (S.install === 'done' || inApp()) return '';
+  const how = S.install === 'iphone'
+    ? '<ol class="steps"><li>Nyisd meg ezt az oldalt a Safariban.</li><li>Koppints a Megosztás gombra.</li><li>Válaszd a „Főképernyőhöz adás” lehetőséget.</li></ol>'
+    : S.install === 'other' ? '<p class="small">Ez a böngésző nem ajánl fel telepítést. Chrome-ban vagy Edge-ben megnyitva itt egy gombot találsz hozzá.</p>'
+    : '<div><button class="btn btn-secondary btn-sm" data-action="install">Telepítés</button></div>';
+  return `<section class="panel panel-pad set8" aria-labelledby="s-i"><div class="inst-head">${APP_ICON}<div><h2 class="section-title" id="s-i">Consilium a készülékeden</h2><p>Saját ikont kap, és böngészősáv nélkül nyílik meg.</p></div></div>${how}
+    <p class="small muted pf-privacy">${icon('shield', 'sm')}<span>Az adataid nem kerülnek a készülékre, ezért internet nélkül nem látszanak.</span></p></section>`;
+}
+/* Shown instead of the browser's own error page. */
+function renderOffline() {
+  return `<div class="welcome"><div class="wl-brand"><span class="brand-mark">${icon('tube', 'sm')}</span>Consilium</div><section class="panel wl-card"><h1 tabindex="-1">Nincs kapcsolat</h1><p>Az adataid biztonságban vannak a fiókodban. Nézd meg, van-e internetkapcsolatod, aztán próbáld újra.</p><div><button class="btn btn-primary" data-go="dashboard">Újra</button></div></section></div>`;
+}
 function renderSettings() {
   const d = inDemo();
   return `<div class="screen">${head7('Beállítások', 'Megjelenés, adatvédelem és az adataid.')}<div class="two-col"><div class="stack">
     <section class="panel panel-pad set8" aria-labelledby="s-a"><h2 class="section-title" id="s-a">Megjelenés</h2><div><h3 class="small">Nyelv</h3>${segUi('Nyelv', 'lang', [['hu', 'Magyar'], ['en', 'English']])}</div><div><h3 class="small">Téma</h3>${segUi('Téma', 'themePick', [['system', 'Rendszer'], ['light', 'Világos'], ['dark', 'Sötét']])}</div></section>
+    ${installCard()}
     <section class="panel panel-pad set8" aria-labelledby="s-ai"><h2 class="section-title" id="s-ai">AI-hozzájárulás</h2>
       ${d ? '<p>A demóban nem fut AI, ezért hozzájárulás sem kell. A válaszok előre készültek, kitalált adatokból.</p>' : S.consent ? `<p><span class="status done">${icon('check', 'sm')}Megadva</span> 2026. nov. 3-án, a Google Gemini szolgáltatásához.</p><p class="small muted">Enélkül nem tudunk leletet fogadni és kérdésre válaszolni. A méréseid és a naplóid mennek tovább.</p><div class="ins-actions"><a class="btn btn-quiet btn-sm" href="#consent">Mihez járultam hozzá?</a><button class="btn btn-secondary btn-sm" data-action="consent-off">Visszavonás</button></div>` : '<p>Nincs megadva. Az AI most semmit nem kap az adataidból.</p><div><a class="btn btn-secondary btn-sm" href="#consent">Elolvasom és megadom</a></div>'}</section>
     <section class="panel panel-pad set8" aria-labelledby="s-u"><h2 class="section-title" id="s-u">AI-használat ebben a hónapban</h2>
@@ -115,6 +131,7 @@ document.addEventListener('click', e => {
   else if (ds.action === 'demo-qs') { S.gp.run = null; gpTimers.forEach(clearTimeout); S.gp.turns = 0; render(); $('#main').scrollTop = 0; }
   else if (ds.action === 'consent-off') confirmOff('Visszavonod a hozzájárulásodat?', 'Az AI ezután semmit nem kap az adataidból: nem tudsz leletet feltölteni és kérdezni. Ami eddig elkészült, megmarad, és bármikor újra engedélyezheted.', 'Visszavonás', () => { S.consent = false; render(); toast('Hozzájárulás visszavonva.'); });
   else if (ds.action === 'zip') { S.zip = true; render(); setTimeout(() => { S.zip = false; if (location.hash === '#settings') render(); toast('Elkészült a ZIP, indul a letöltés.'); }, 1800); }
+  else if (ds.action === 'install') { setProto('install', 'done'); toast('A Consilium telepítve. Az ikonjáról is megnyithatod.'); }
   else if (ds.action === 'acc-del') openAccountDelete();
   else if (ds.action === 'share-new') openShare();
 });

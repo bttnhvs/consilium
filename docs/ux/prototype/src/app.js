@@ -27,7 +27,7 @@ const sp = id => SPECIALISTS[id];
 
 /* ---------- prototype state ---------- */
 const S = {
-  view: 'desktop', theme: 'light', state: 'normal',
+  view: 'desktop', theme: 'light', state: 'normal', install: 'ready',
   docFilter: 'all', docQuery: '',
   search: { q: '', type: 'all', sp: '', when: '', wordsOnly: false },
   uploads: [], failedFixed: false,
@@ -1029,6 +1029,7 @@ function renderWelcome() {
 
 const ROUTES = {
   start: { title: 'Demó', nav: '', bare: true, render: renderStart },
+  offline: { title: 'Nincs kapcsolat', nav: '', bare: true, render: renderOffline },
   shared: { title: 'Megosztott leletek', nav: '', bare: true, render: renderShared },
   settings: { title: 'Beállítások', nav: 'settings', render: renderSettings },
   shares: { title: 'Megosztás', nav: 'shares', render: renderShares },
@@ -1151,7 +1152,7 @@ document.addEventListener('click', e => {
   if (ds.later) { e.preventDefault(); toast(`${el.textContent.trim()}: ez a képernyő a prototípus következő körében készül el.`); closeDrawer(); return; }
   if (ds.proto) {
     const [k, v] = ds.proto.split(':'); S[k] = v;
-    if (k === 'demo' || k === 'share') { setProto(k, v); return; }
+    if (k === 'demo' || k === 'share' || k === 'install') { setProto(k, v); return; }
     if (k === 'view') $('#stage').dataset.view = v;
     if (k === 'theme') document.documentElement.dataset.theme = v;
     $$(`[data-proto^="${k}:"]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.proto === ds.proto));
