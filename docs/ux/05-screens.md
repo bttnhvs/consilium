@@ -40,6 +40,13 @@ UI copy is Hungarian here because it is the default locale; it goes into the i18
 | Filters | Chips with counts: Mind, Labor, Zárójelentés, Képalkotó, Ambuláns, Egyéb |
 | List | Grouped by year, newest first; rows show processing, failed and needs-check states |
 
+**Photographed pages, before the upload.** The chosen photos stand in place of the drop zone in the order they will have in the document; they can be moved, deleted and added to. A page opens in a drawer:
+
+- **Crop:** four corners, by finger, mouse or arrow keys. What falls outside is shaded and is not uploaded, so the table or somebody else's paper stays on the phone. "Mégis a teljes kép kell" takes it back.
+- **Forgatás** turns a quarter to the right, and the crop turns along. **Nagyítás** shows the page large and scrollable, to see whether the writing can be read. **Újrafotózás** puts a new photo in the place of this page; on a computer it opens the file chooser.
+- "Kész" keeps the changes, "Mégse" drops them. Everything happens in the browser; the original photo is not sent when it was changed.
+- A format the browser cannot show (HEIC outside Safari) says so, and can only be taken again, moved or deleted.
+
 **States**
 - Processing row: step label ("Átírás: 1/2 oldal", "Adatok kinyerése", "Indexelés a kereséshez") and a progress bar.
 - Failed row: "Nem sikerült kiolvasni: a kép elmosódott. Fotózd le újra jó fényben, vagy próbáld újra." + "Újra".

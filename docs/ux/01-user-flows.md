@@ -56,7 +56,7 @@ flowchart TD
 | --- | --- | --- |
 | 1 | Drop zone with "Take photo" (mobile) and "Choose file" | Accepts PDF, JPG, PNG, HEIC up to 25 MB |
 | 2 | Native camera via `capture="environment"`; multi-page capture in the Android app | Pages kept in order |
-| 3 | Page strip to reorder or retake | Nothing uploaded yet |
+| 3 | Page strip to reorder, crop, rotate, zoom or retake | Nothing uploaded yet |
 | 4 | New row at the top with a progress bar | `POST /documents`, job queued |
 | 5 | Live status: "Transcribing: page 1 of 2", "Extracting data", "Indexing for search" | SSE `document.status` events |
 | 6 | Toast "Processing finished. Check the extracted data." | Status `ready` |

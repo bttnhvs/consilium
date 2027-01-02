@@ -1026,6 +1026,7 @@ function renderWelcome() {
 /* ---------- router ---------- */
 /*PHASE7*/
 /*PHASE8*/
+/*PAGES*/
 
 const ROUTES = {
   start: { title: 'Demó', nav: '', bare: true, render: renderStart },
@@ -1043,6 +1044,7 @@ const ROUTES = {
   dashboard: { title: 'Áttekintés', nav: 'dashboard', render: renderDashboard },
   documents: { title: 'Dokumentumok', nav: 'documents', render: renderDocuments },
   search: { title: 'Keresés', nav: 'search', render: renderSearch },
+  pages: { title: 'Dokumentumok', nav: 'documents', render: renderPages },
   consult: { title: 'Konzultáció', nav: 'consult', render: () => (inDemo() ? renderDemoConsult() : renderConsult(false)) },
   measurements: { title: 'Mérések', nav: 'measurements', render: renderMeasurements },
   devices: { title: 'Eszközök', nav: 'devices', render: renderDevices },
