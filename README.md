@@ -27,6 +27,8 @@ Consilium informs and organises. It does not diagnose and never tells anyone to 
 
 ![Search results: the matching words are marked, and each hit opens at its page](docs/screenshots/search-desktop.png)
 
+![Sleep over 30 days: a bar for each day and the seven-day average](docs/screenshots/measurements-desktop.png)
+
 ![Lab trend: vitamin D from two laboratories on one line, with the reference range](docs/screenshots/labs-desktop.png)
 
 All data shown is fictional. A 90-second walkthrough, captioned and without sound: [docs/demo.webm](docs/demo.webm).

@@ -46,6 +46,7 @@ async function shots() {
   await shot('overview-desktop', '/');
   await shot('search-desktop', '/search?q=ferritin', 760);
   await shot('labs-desktop', '/labs', 1100);
+  await shot('measurements-desktop', '/measurements?kind=sleep&days=30', 1000);
   await shot(
     'consult-desktop',
     '/consult?q=tired',
